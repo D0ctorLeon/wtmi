@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#C#",
+    "BBB",
+    "B B"
+  ],
+  "key": {
+    "#": {
+      "tag": "minecraft:wool"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "B": {
+      "item": "minecraft:crimson_planks"
+    }
+  },
+  "result": {
+    "id": "wtmi:crimson_picnic_table"
+  },
+  "group": "picnic_tables"
+}

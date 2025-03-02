@@ -1,0 +1,327 @@
+{
+  "1": [
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 1
+        },
+        "sell": {
+          "item": "wtmi:lettuce",
+          "count": 6
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 16,
+        "experience": 1
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 1
+        },
+        "sell": {
+          "item": "wtmi:tomato",
+          "count": 6
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 16,
+        "experience": 1
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 1
+        },
+        "sell": {
+          "item": "wtmi:cucumber",
+          "count": 6
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 16,
+        "experience": 1
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 1
+        },
+        "sell": {
+          "item": "wtmi:cheese",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 16,
+        "experience": 1
+      }
+    }
+  ],
+  "2": [
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 2
+        },
+        "sell": {
+          "item": "wtmi:avocado",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 12,
+        "experience": 5
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 2
+        },
+        "sell": {
+          "item": "wtmi:pineapple",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 12,
+        "experience": 5
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 1
+        },
+        "sell": {
+          "item": "wtmi:mayonnaise",
+          "count": 6
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 12,
+        "experience": 5
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 1
+        },
+        "sell": {
+          "item": "wtmi:ketchup",
+          "count": 6
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 12,
+        "experience": 5
+      }
+    }
+  ],
+  "3": [
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 3
+        },
+        "sell": {
+          "item": "wtmi:chorizo",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 10,
+        "experience": 10
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 2
+        },
+        "sell": {
+          "item": "wtmi:butter",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 10,
+        "experience": 10
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 2
+        },
+        "sell": {
+          "item": "wtmi:peanut_butter",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 10,
+        "experience": 10
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 3
+        },
+        "sell": {
+          "item": "wtmi:klawf_stick",
+          "count": 4
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 10,
+        "experience": 10
+      }
+    }
+  ],
+  "4": [
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 5
+        },
+        "sell": {
+          "item": "wtmi:rice",
+          "count": 2
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 8,
+        "experience": 15
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 5
+        },
+        "sell": {
+          "item": "wtmi:noodles",
+          "count": 2
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 8,
+        "experience": 15
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        "sell": {
+          "item": "wtmi:curry_powder",
+          "count": 2
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 8,
+        "experience": 15
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        "sell": {
+          "item": "wtmi:horseradish",
+          "count": 2
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 8,
+        "experience": 15
+      }
+    }
+  ],
+  "5": [
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 30
+        },
+        "sell": {
+          "item": "wtmi:sweet_herba_mystica",
+          "count": 1
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 3,
+        "experience": 20
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 30
+        },
+        "sell": {
+          "item": "wtmi:spicy_herba_mystica",
+          "count": 1
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 3,
+        "experience": 20
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 30
+        },
+        "sell": {
+          "item": "wtmi:sour_herba_mystica",
+          "count": 1
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 3,
+        "experience": 20
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 30
+        },
+        "sell": {
+          "item": "wtmi:salty_herba_mystica",
+          "count": 1
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 3,
+        "experience": 20
+      }
+    },
+    {
+      "trade": {
+        "buy": {
+          "item": "minecraft:emerald",
+          "count": 30
+        },
+        "sell": {
+          "item": "wtmi:bitter_herba_mystica",
+          "count": 1
+        },
+        "price_multiplier": 0.05,
+        "max_uses": 3,
+        "experience": 20
+      }
+    }
+  ]
+}

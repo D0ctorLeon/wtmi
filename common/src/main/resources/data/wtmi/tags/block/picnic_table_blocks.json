@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "wtmi:oak_picnic_table",
+    "wtmi:birch_picnic_table",
+    "wtmi:spruce_picnic_table",
+    "wtmi:jungle_picnic_table",
+    "wtmi:acacia_picnic_table",
+    "wtmi:dark_oak_picnic_table",
+    "wtmi:crimson_picnic_table",
+    "wtmi:warped_picnic_table",
+    "wtmi:cherry_picnic_table",
+    "wtmi:bamboo_picnic_table",
+    "wtmi:mangrove_picnic_table"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_acacia_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": ["minecraft:acacia_planks"]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_wool": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "minecraft:wool"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_acacia_planks",
+      "has_wool"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wtmi:acacia_picnic_table"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+accessWidener v2 named
+
+accessible field net/minecraft/world/poi/PointOfInterestType blockStates Ljava/util/Set;
+mutable field net/minecraft/world/poi/PointOfInterestType blockStates Ljava/util/Set;
+accessible field net/minecraft/world/poi/PointOfInterestType ticketCount I
+mutable field net/minecraft/world/poi/PointOfInterestType ticketCount I
+accessible field net/minecraft/world/poi/PointOfInterestTypes POI_STATES_TO_TYPE Ljava/util/Map;
+mutable field net/minecraft/world/poi/PointOfInterestTypes POI_STATES_TO_TYPE Ljava/util/Map;
+accessible method net/minecraft/world/poi/PointOfInterestTypes getStatesOfBlock (Lnet/minecraft/block/Block;)Ljava/util/Set;
+accessible class net/minecraft/village/TradeOffers$BuyItemFactory
+accessible method net/minecraft/village/TradeOffers$BuyItemFactory <init> (Lnet/minecraft/item/ItemConvertible;IIII)V
+accessible method net/minecraft/village/TradeOffers copyToFastUtilMap (Lcom/google/common/collect/ImmutableMap;)Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;

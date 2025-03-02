@@ -1,0 +1,45 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+#issueTrackerURL = ""
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "wtmi"
+version = "${version}"
+displayName = "WayTooManyIngredients"
+authors = "D0ctorLeon"
+description = '''
+    New villagers, new trades and new beautiful and useful workstations.
+'''
+#logoFile = ""
+
+[[dependencies.wtmi]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.wtmi]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.wtmi]]
+modId = "architectury"
+type = "required"
+versionRange = "[13.0.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.wtmi]]
+modId = "cobblemon"
+type = "required"
+versionRange = "[1.6.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "wtmi.mixins.json"

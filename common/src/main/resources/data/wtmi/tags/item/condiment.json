@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "wtmi:bitter_herba_mystica",
+    "wtmi:butter",
+    "wtmi:chili_sauce",
+    "wtmi:cream_cheese",
+    "wtmi:curry_powder",
+    "wtmi:horseradish",
+    "wtmi:jam",
+    "wtmi:ketchup",
+    "wtmi:marmalade",
+    "wtmi:mayonnaise",
+    "wtmi:mustard",
+    "wtmi:olive_oil",
+    "wtmi:peanut_butter",
+    "wtmi:pepper",
+    "wtmi:salty_herba_mystica",
+    "wtmi:salt",
+    "wtmi:sour_herba_mystica",
+    "wtmi:spicy_herba_mystica",
+    "wtmi:sweet_herba_mystica",
+    "wtmi:vinegar",
+    "wtmi:wasabi",
+    "wtmi:whipped_cream"
+  ]
+}

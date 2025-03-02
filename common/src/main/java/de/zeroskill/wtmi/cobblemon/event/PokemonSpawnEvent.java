@@ -1,0 +1,228 @@
+package de.zeroskill.wtmi.cobblemon.event;
+
+import com.cobblemon.mod.common.api.Priority;
+import com.cobblemon.mod.common.api.events.CobblemonEvents;
+import com.cobblemon.mod.common.api.events.entity.SpawnEvent;
+import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner;
+import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
+import com.cobblemon.mod.common.api.types.ElementalType;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import com.cobblemon.mod.common.pokemon.Pokemon;
+import de.zeroskill.wtmi.Wtmi;
+import de.zeroskill.wtmi.enums.PowerType;
+import de.zeroskill.wtmi.statuseffect.SandwichPowerEffect;
+import kotlin.Unit;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+import java.util.Random;
+
+public class PokemonSpawnEvent {
+
+    // Define the minimum and maximum scale modifiers (80% and 120% of normal size)
+    private static float MIN_SCALE; // Now loaded from Wtmi.configData
+    private static float MAX_SCALE; // Now loaded from Wtmi.configData
+    // Define the minimum and maximum integer scale values (0 and 255)
+    private static final int MIN_SCALE_INT = 0;
+    private static final int MAX_SCALE_INT = 255;
+
+
+
+    // Register the Pokemon spawn event listener
+    public static void registerPokemonSpawnEvent(Priority priority) {// Load the Wtmi.configData for the first time
+        CobblemonEvents.POKEMON_ENTITY_SPAWN.subscribe(
+                priority,
+                event -> {
+                    onPokemonSpawn(event); // Call the onPokemonSpawn method when a Pokemon spawns
+                    return Unit.INSTANCE; // Return a Unit instance (Kotlin equivalent of void)
+                }
+        );
+    }
+
+    // Method called when a Pokemon spawns
+    public static void onPokemonSpawn(SpawnEvent<PokemonEntity> event) {
+        PokemonEntity pokemonEntity = event.getEntity(); // Get the Pokemon entity
+        Pokemon pokemon = pokemonEntity.getPokemon(); // Get the Pokemon data
+
+        ElementalType primaryType = pokemon.getPrimaryType(); // Get the Pokemon's primary type
+        ElementalType secondaryType = pokemon.getSecondaryType(); // Get the Pokemon's secondary type
+        int scale = floatToScale(pokemon.getScaleModifier()); // Get existing scale, default to 1.0f if none, then convert to int.
+
+        Spawner spawner = event.getCtx().getSpawner(); // Get the spawner that caused the Pokemon to spawn
+        // Check if the spawner is a PlayerSpawner (meaning the Pokemon spawned near a player)
+        boolean effectApplied = false;
+        if (spawner instanceof PlayerSpawner playerSpawner) {
+            ServerPlayerEntity serverPlayerEntity = playerSpawner.getCauseEntity(); // Get the player entity
+
+            // Iterate through the player's status effects
+            assert serverPlayerEntity != null;
+            for (StatusEffectInstance effectInstance : serverPlayerEntity.getStatusEffects()) {
+                RegistryEntry<StatusEffect> effectEntry = effectInstance.getEffectType(); // Get the status effect type
+                StatusEffect effect = effectEntry.value(); // Get the actual status effect
+
+                // Check if the effect is a SandwichPowerEffect
+                if (effect instanceof SandwichPowerEffect sandwichPowerEffect) {
+                    PowerType powerType = sandwichPowerEffect.getPowerType(); // Get the type of power (Teensy or Humungo)
+                    ElementalType effectType = sandwichPowerEffect.getElementalType(); // Get the elemental type the power affects
+                    int amplifier = effectInstance.getAmplifier(); // Get the power level (0, 1, or 2)
+
+                    // Check if the power's type matches the Pokemon's type
+                    if (effectType == primaryType || effectType == secondaryType) {
+                        // Apply Teensy or Humungo Power based on the power type
+                        if (powerType == PowerType.TEENSY_POWER) {
+                            scale = getTeensyScale(amplifier); // Get the scale based on Teensy Power
+                            effectApplied = true; // Set the flag to true
+                        } else if (powerType == PowerType.HUMUNGO_POWER) {
+                            scale = getHumungoScale(amplifier); // Get the scale based on Humungo Power
+                            effectApplied = true; // Set the flag to true
+                        }
+                        // If an effect was applied, update the Pokemon's scale and break the loop
+                        if (effectApplied) {
+                            pokemon.setScaleModifier(scaleToFloat(scale)); // Set the scale modifier (converted to float)
+                            pokemon.updateAspects();  //needed to update
+                            pokemon.updateForm(); //needed to update
+                            break; // Exit the loop since we've applied the effect
+                        }
+                    }
+                }
+            }
+        }
+        // If no sandwich power effect was applied, use the default scale distribution
+        if (spawner instanceof PlayerSpawner && !effectApplied) {
+            scale = getDefaultScale(); // Recalculate only if spawned by player and no sandwich effect.
+            pokemon.setScaleModifier(scaleToFloat(scale)); // Set the scale modifier (converted to float)
+        }
+        //If it's not a player spawner, the scale is already set to the default value at the beginning.
+
+    }
+
+    // Calculate the default scale based on the specified probabilities
+    private static int getDefaultScale() {
+        float randomValue = new Random().nextFloat() * 100; // Generate a random number between 0 and 100
+
+        // Use values from the Wtmi.configData
+        float xxxsMax = Wtmi.configData.defaultScale.XXXS;
+        float xxsMax = xxxsMax + Wtmi.configData.defaultScale.XXS;
+        float xsMax = xxsMax + Wtmi.configData.defaultScale.XS;
+        float sMax = xsMax + Wtmi.configData.defaultScale.S;
+        float mMax = sMax + Wtmi.configData.defaultScale.M;
+        float lMax = mMax + Wtmi.configData.defaultScale.L;
+        float xlMax = lMax + Wtmi.configData.defaultScale.XL;
+        float xxlMax = xlMax + Wtmi.configData.defaultScale.XXL;
+
+
+        // Determine the size category based on the random value and return the corresponding scale
+        if (randomValue <= xxxsMax) return MIN_SCALE_INT;        // XXXS (0)
+        else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);     // XXS (1-30)
+        else if (randomValue <= xsMax) return randomIntFromRange(31, 60);    // XS (31-60)
+        else if (randomValue <= sMax) return randomIntFromRange(61, 99);   // S (61-99)
+        else if (randomValue <= mMax) return randomIntFromRange(100, 159);  // M (100-159)
+        else if (randomValue <= lMax) return randomIntFromRange(160, 195); // L (160-195)
+        else if (randomValue <= xlMax) return randomIntFromRange(196, 241);// XL (196-241)
+        else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);  // XXL (242-254)
+        else return MAX_SCALE_INT; // XXXL (255)
+    }
+
+    // Calculate the scale based on Teensy Power and its level
+    private static int getTeensyScale(int amplifier) {
+        float randomValue = new Random().nextFloat() * 100; // Generate a random number between 0 and 100
+
+        // Use values from the Wtmi.configData
+        float xxxsMax, xxsMax, xsMax;
+
+        switch (amplifier) {
+            case 0 -> { // Teensy Lv. 1
+                xxxsMax = Wtmi.configData.teensyScale.amplifier0.XXXS;
+                xxsMax = xxxsMax + Wtmi.configData.teensyScale.amplifier0.XXS;
+                xsMax = xxsMax + Wtmi.configData.teensyScale.amplifier0.XS;
+                if (randomValue <= xxxsMax) return MIN_SCALE_INT;
+                else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);
+                else if (randomValue <= xsMax) return randomIntFromRange(31, 60);
+                else return randomIntFromRange(61, 99);
+            }
+            case 1 -> { // Teensy Lv. 2
+                xxxsMax = Wtmi.configData.teensyScale.amplifier1.XXXS;
+                xxsMax = xxxsMax + Wtmi.configData.teensyScale.amplifier1.XXS;
+                xsMax = xxsMax + Wtmi.configData.teensyScale.amplifier1.XS;
+                if (randomValue <= xxxsMax) return MIN_SCALE_INT;
+                else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);
+                else if (randomValue <= xsMax) return randomIntFromRange(31, 60);
+                else return randomIntFromRange(61, 99);
+            }
+            case 2 -> { // Teensy Lv. 3
+                xxxsMax = Wtmi.configData.teensyScale.amplifier2.XXXS;
+                xxsMax = xxxsMax + Wtmi.configData.teensyScale.amplifier2.XXS;
+                xsMax = xxsMax + Wtmi.configData.teensyScale.amplifier2.XS;
+                if (randomValue <= xxxsMax) return MIN_SCALE_INT;
+                else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);
+                else if (randomValue <= xsMax) return randomIntFromRange(31, 60);
+                else return randomIntFromRange(61, 99);
+            }
+            default -> {
+                return MAX_SCALE_INT / 2;
+            } // Default to M (127) if the amplifier is invalid
+        }
+    }
+
+    // Calculate the scale based on Humungo Power and its level
+    private static int getHumungoScale(int amplifier) {
+        float randomValue = new Random().nextFloat() * 100;  // Generate a random number between 0 and 100
+
+        //Use values from the Wtmi.configData
+        float lMax, xlMax, xxlMax;
+
+        switch (amplifier) {
+            case 0 -> { // Humungo Lv. 1
+                lMax = Wtmi.configData.humungoScale.amplifier0.L;
+                xlMax = lMax + Wtmi.configData.humungoScale.amplifier0.XL;
+                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier0.XXXL;
+                if (randomValue <= lMax) return randomIntFromRange(161, 195);
+                else if (randomValue <= xlMax) return randomIntFromRange(196, 241);
+                else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);
+                else return MAX_SCALE_INT;
+            }
+            case 1 -> { // Humungo Lv. 2
+                lMax = Wtmi.configData.humungoScale.amplifier1.L;
+                xlMax = lMax + Wtmi.configData.humungoScale.amplifier1.XL;
+                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier1.XXXL;
+                if (randomValue <= lMax) return randomIntFromRange(161, 195);
+                else if (randomValue <= xlMax) return randomIntFromRange(196, 241);
+                else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);
+                else return MAX_SCALE_INT;
+            }
+            case 2 -> { // Humungo Lv. 3
+                xlMax = Wtmi.configData.humungoScale.amplifier2.XL;
+                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier2.XXXL;
+                if (randomValue <= xlMax) return randomIntFromRange(196, 241);
+                else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);
+                else return MAX_SCALE_INT;
+            }
+            default -> {
+                return MAX_SCALE_INT / 2;
+            }  // Default to M (127) if the amplifier is invalid
+        }
+    }
+
+    // Generate a random integer within an inclusive range [min, max]
+    private static int randomIntFromRange(int min, int max) {
+        if (min >= max) {
+            return min; // Return min if min is greater or equal to max, to prevent errors.
+        }
+        return min + new Random().nextInt(max - min + 1); // Generate a random integer within the range
+    }
+
+    // Convert an integer scale (0-255) to a float scale modifier (0.8-1.2)
+    private static float scaleToFloat(int scale) {
+        return MIN_SCALE + (MAX_SCALE - MIN_SCALE) * (scale / (float)MAX_SCALE_INT);
+    }
+
+    // Convert a float scale modifier (0.8-1.2) to an integer scale (0-255)
+    private static int floatToScale(float scale) {
+        // Clamp the float value to be within the valid range [0.8, 1.2]
+        scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale));
+        // Convert the clamped float to an integer scale
+        return (int) Math.round(((scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)) * MAX_SCALE_INT);
+    }
+}

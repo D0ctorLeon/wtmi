@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "wtmi",
+  "version": "${version}",
+  "name": "Way too many Ingredients",
+  "description": "",
+  "authors": [
+    "D0ctorLeon"
+  ],
+  "contact": {
+    "homepage": ""
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/wtmi/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "de.zeroskill.wtmi.fabric.WtmiFabric"
+    ],
+    "client": [
+      "de.zeroskill.wtmi.fabric.client.WtmiFabricClient"
+    ]
+  },
+  "mixins": [
+    "wtmi.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.8",
+    "fabric-api": "*",
+    "cobblemon" : "1.6.1"
+  },
+  "suggests": {
+    "another-mod": "*"
+  },
+  "accessWidener": "wtmi.accesswidener"
+}

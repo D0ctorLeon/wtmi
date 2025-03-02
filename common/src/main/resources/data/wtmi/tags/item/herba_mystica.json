@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wtmi:bitter_herba_mystica",
+    "wtmi:salty_herba_mystica",
+    "wtmi:sour_herba_mystica",
+    "wtmi:spicy_herba_mystica",
+    "wtmi:sweet_herba_mystica"
+  ]
+}

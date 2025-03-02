@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "wtmi:block/acacia_picnic_table", "y": 0 },
+    "facing=east": { "model": "wtmi:block/acacia_picnic_table", "y": 90 },
+    "facing=south": { "model": "wtmi:block/acacia_picnic_table", "y": 180 },
+    "facing=west": { "model": "wtmi:block/acacia_picnic_table", "y": 270 }
+  }
+}
