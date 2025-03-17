@@ -9,7 +9,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 public class ConfigManager {
@@ -146,6 +145,8 @@ public class ConfigManager {
         defaultConfig.itemDropPower.baseAdditionalItemDrop = 2.0f;  //base additional Item Drop
         defaultConfig.itemDropPower.extraItemDropPerAmplifier = 0.5f;   // Extra Item Drop Per Amplifier
 
+        defaultConfig.debugMode = false;
+
         return defaultConfig;
     }
 
@@ -227,6 +228,8 @@ public class ConfigManager {
         itemDropPowerMap.put("extraItemDropPerAmplifier", configData.itemDropPower.extraItemDropPerAmplifier);
         tomlMap.put("itemDropPower", itemDropPowerMap);
 
+        // --- DEBUG SETTINGS
+        tomlMap.put("debugMode", configData.debugMode);
 
         StringBuilder tomlContent = new StringBuilder();
 
@@ -292,6 +295,9 @@ public class ConfigManager {
         tomlContent.append("# Level 3: 100% increase\n");
         tomlContent.append(tomlWriter.write(Map.of("itemDropPower", itemDropPowerMap))).append("\n");
 
+        tomlContent.append("# Enables or disables debug mode. When enabled, more detailed information is printed.\n");
+        tomlContent.append(tomlWriter.write(Map.of("debugMode", configData.debugMode))).append("\n"); // Add debugMode to the file content
+
 
         // Write the constructed content to the configuration file
         try (FileWriter writer = new FileWriter(configFile)) {
@@ -314,6 +320,7 @@ public class ConfigManager {
         public ExperiencePowerSettings experiencePower;
         public CatchRatePowerSettings catchRatePower;
         public ItemDropPowerSettings itemDropPower;
+        public boolean debugMode;
 
         public static class DefaultScaleSettings {
             public float XXXS;

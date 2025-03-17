@@ -6,10 +6,17 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOffers;
+import net.minecraft.village.TradedItem;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStreamReader;
 import java.util.*;
@@ -59,11 +66,21 @@ public class TradeOfferUtil {
         }
     }
 
-
     private static TradeOffers.Factory createTradeOfferFactory(Item buyItem, int buyCount, Item sellItem, int sellCount, int maxUses, int experience, float priceMultiplier) {
-        //This is a two-way trade (villager buys AND sells)
-        return new TradeOffers.SellItemFactory(sellItem, buyCount, sellCount, maxUses, experience,priceMultiplier);
+        // Check if villager is *buying* emeralds.  If so, use SellItemFactory.
+        if (buyItem == Items.EMERALD) {
+            return new TradeOffers.SellItemFactory(sellItem, buyCount, sellCount, maxUses, experience, priceMultiplier);
+        }
+        // Check if villager is *selling* emeralds. If so, use BuyItemFactory.
+        else if (sellItem == Items.EMERALD) {
+            return new TradeOffers.BuyItemFactory(buyItem, buyCount, maxUses, experience, sellCount);
+        }
+        // Otherwise, it's an item-for-item trade.  Use ItemForOtherItemFactory
+        else {
+            return new ItemForOtherItemFactory(buyItem, buyCount, sellItem, sellCount, maxUses, experience, priceMultiplier);
+        }
     }
+
 
     private static Item getItem(String id) {
         Identifier identifier = Identifier.of(id);
@@ -79,5 +96,28 @@ public class TradeOfferUtil {
     public static Int2ObjectMap<TradeOffers.Factory[]> copyToFastUtilMap(Map<Integer, TradeOffers.Factory[]> map) {
         return new Int2ObjectOpenHashMap<>(map);
     }
+
+    //NEW CLASS
+    private static class ItemForOtherItemFactory implements TradeOffers.Factory {
+        private final TradedItem buy;
+        private final TradedItem sell;
+        private final int maxUses;
+        private final int experience;
+        private final float priceMultiplier;
+
+        public ItemForOtherItemFactory(Item buyItem, int buyCount, Item sellItem, int sellCount, int maxUses, int experience, float priceMultiplier) {
+            this.buy = new TradedItem(buyItem, buyCount);
+            this.sell = new TradedItem(sellItem, sellCount);
+            this.maxUses = maxUses;
+            this.experience = experience;
+            this.priceMultiplier = priceMultiplier;
+        }
+
+        @Override
+        public @Nullable TradeOffer create(Entity entity, net.minecraft.util.math.random.Random random) {
+            return new TradeOffer(this.buy, this.sell.itemStack(), this.maxUses, this.experience, this.priceMultiplier);
+        }
+    }
+
 }
 

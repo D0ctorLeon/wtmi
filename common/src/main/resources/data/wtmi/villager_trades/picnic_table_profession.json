@@ -3,7 +3,7 @@
     {
       "trade": {
         "buy": {
-          "item": "minecraft:emerald",
+          "item": "wtmi:lettuce",
           "count": 1
         },
         "sell": {
@@ -18,7 +18,7 @@
     {
       "trade": {
         "buy": {
-          "item": "minecraft:emerald",
+          "item": "wtmi:cheese",
           "count": 1
         },
         "sell": {
@@ -33,7 +33,7 @@
     {
       "trade": {
         "buy": {
-          "item": "minecraft:emerald",
+          "item": "wtmi:tomato",
           "count": 1
         },
         "sell": {
@@ -48,7 +48,7 @@
     {
       "trade": {
         "buy": {
-          "item": "minecraft:emerald",
+          "item": "wtmi:avocado",
           "count": 1
         },
         "sell": {

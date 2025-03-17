@@ -1,8 +1,12 @@
 {
   "variants": {
-    "facing=north": { "model": "wtmi:block/mangrove_picnic_table", "y": 0 },
-    "facing=east": { "model": "wtmi:block/mangrove_picnic_table", "y": 90 },
-    "facing=south": { "model": "wtmi:block/mangrove_picnic_table", "y": 180 },
-    "facing=west": { "model": "wtmi:block/mangrove_picnic_table", "y": 270 }
+    "facing=north,part=left": { "model": "wtmi:block/mangrove_picnic_table_left" },
+    "facing=south,part=left": { "model": "wtmi:block/mangrove_picnic_table_left", "y": 180 },
+    "facing=west,part=left":  { "model": "wtmi:block/mangrove_picnic_table_left", "y": 270 },
+    "facing=east,part=left":  { "model": "wtmi:block/mangrove_picnic_table_left", "y": 90 },
+    "facing=north,part=right": { "model": "wtmi:block/mangrove_picnic_table_right" },
+    "facing=south,part=right": { "model": "wtmi:block/mangrove_picnic_table_right", "y": 180 },
+    "facing=west,part=right":  { "model": "wtmi:block/mangrove_picnic_table_right", "y": 270 },
+    "facing=east,part=right":  { "model": "wtmi:block/mangrove_picnic_table_right", "y": 90 }
   }
 }
