@@ -1,5 +1,6 @@
 package de.zeroskill.wtmi.neoforge.client;
 
+import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.client.screen.SandwichScreen;
 import de.zeroskill.wtmi.init.ScreenInit;
 import net.neoforged.api.distmarker.Dist;
@@ -15,7 +16,6 @@ public class WtmiNeoForgeClient {
 
     @SubscribeEvent
     public static void clientInit(final FMLClientSetupEvent event) {
-
     }
 
     @SubscribeEvent

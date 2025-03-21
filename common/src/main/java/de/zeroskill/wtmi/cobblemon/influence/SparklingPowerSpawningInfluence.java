@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnAction;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnAction;
+import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.pokemon.Species;
 import de.zeroskill.wtmi.Wtmi;
@@ -81,4 +82,5 @@ public class SparklingPowerSpawningInfluence extends SpawningInfluences {
             Wtmi.getLogger().debug("Spawn action is not a PokemonSpawnAction, skipping SparklingPowerSpawningInfluence.");
         }
     }
+
 }

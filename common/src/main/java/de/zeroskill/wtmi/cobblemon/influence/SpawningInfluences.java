@@ -6,13 +6,14 @@ import com.cobblemon.mod.common.api.spawning.context.calculators.SpawningContext
 import com.cobblemon.mod.common.api.spawning.detail.SpawnAction;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import com.cobblemon.mod.common.api.spawning.influence.SpawningInfluence;
+import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import org.jetbrains.annotations.NotNull;
 
-public abstract class SpawningInfluences implements SpawningInfluence {
+public class SpawningInfluences implements SpawningInfluence {
     protected final ServerPlayerEntity player;
 
     public SpawningInfluences(ServerPlayerEntity player) {

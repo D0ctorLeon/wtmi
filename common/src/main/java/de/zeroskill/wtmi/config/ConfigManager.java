@@ -50,6 +50,13 @@ public class ConfigManager {
     private ConfigData createDefaultConfig() {
         ConfigData defaultConfig = new ConfigData();
 
+        //Default values for Sandwich Effects
+        defaultConfig.sandwichEffectDurationLevel1 = 600;    // Level 1: 600 ticks (30 seconds).
+        defaultConfig.sandwichEffectDurationLevel2 = 1200;   // Level 2: 1200 ticks (1 minute).
+        defaultConfig.sandwichEffectDurationLevel3 = 1800;  //  Level 3: 1800 ticks (1 minute 30 seconds).
+        defaultConfig.maxConcurrentSandwichEffects = 3;      // Maximum number of concurrent sandwich effects.
+        defaultConfig.preventEatingWithMaxEffects = true;   // Prevent eating another sandwich when max effects are active.
+
         // Default values for Pokemon sizes
         defaultConfig.pokemonSizesMIN_SCALE = 0.8f;  // Minimum scale modifier for Pokemon sizes (0.8 = 80% of normal size).
         defaultConfig.pokemonSizesMAX_SCALE = 1.2f;  // Maximum scale modifier for Pokemon sizes (1.2 = 120% of normal size).
@@ -147,12 +154,20 @@ public class ConfigManager {
 
         defaultConfig.debugMode = false;
 
+        defaultConfig.experimentalSettings = false;
+
         return defaultConfig;
     }
 
     private void saveConfigWithGeneralDescriptions(File configFile) {
         TomlWriter tomlWriter = new TomlWriter();
         Map<String, Object> tomlMap = new LinkedHashMap<>();
+
+        tomlMap.put("sandwichEffectDurationLevel1", configData.sandwichEffectDurationLevel1);
+        tomlMap.put("sandwichEffectDurationLevel2", configData.sandwichEffectDurationLevel2);
+        tomlMap.put("sandwichEffectDurationLevel3", configData.sandwichEffectDurationLevel3);
+        tomlMap.put("maxConcurrentSandwichEffects", configData.maxConcurrentSandwichEffects);
+        tomlMap.put("preventEatingWithMaxEffects", configData.preventEatingWithMaxEffects);
 
         tomlMap.put("pokemonSizesMIN_SCALE", configData.pokemonSizesMIN_SCALE);
         tomlMap.put("pokemonSizesMAX_SCALE", configData.pokemonSizesMAX_SCALE);
@@ -231,7 +246,19 @@ public class ConfigManager {
         // --- DEBUG SETTINGS
         tomlMap.put("debugMode", configData.debugMode);
 
+        // --- EXPERIMENTAL SETTINGS
+        tomlMap.put("experimentalSettings", configData.experimentalSettings);
+
         StringBuilder tomlContent = new StringBuilder();
+
+        tomlContent.append("# Duration of sandwich effects for each level in ticks (20 ticks = 1 second).\n");
+        tomlContent.append(tomlWriter.write(Map.of("sandwichEffectDurationLevel1", configData.sandwichEffectDurationLevel1))).append("\n");
+        tomlContent.append(tomlWriter.write(Map.of("sandwichEffectDurationLevel2", configData.sandwichEffectDurationLevel2))).append("\n");
+        tomlContent.append(tomlWriter.write(Map.of("sandwichEffectDurationLevel3", configData.sandwichEffectDurationLevel3))).append("\n");
+        tomlContent.append("# Maximum number of concurrent sandwich effects allowed.\n");
+        tomlContent.append(tomlWriter.write(Map.of("maxConcurrentSandwichEffects", configData.maxConcurrentSandwichEffects))).append("\n");
+        tomlContent.append("# Prevent eating another sandwich when the maximum number of effects are already active.\n");
+        tomlContent.append(tomlWriter.write(Map.of("preventEatingWithMaxEffects", configData.preventEatingWithMaxEffects))).append("\n");
 
         tomlContent.append("# Minimum and maximum scale modifiers for Pokemon sizes.\n");
         tomlContent.append("# These values act as multipliers to the default Pokemon size. For example:\n");
@@ -295,9 +322,13 @@ public class ConfigManager {
         tomlContent.append("# Level 3: 100% increase\n");
         tomlContent.append(tomlWriter.write(Map.of("itemDropPower", itemDropPowerMap))).append("\n");
 
+        // --- DEBUG SETTINGS
         tomlContent.append("# Enables or disables debug mode. When enabled, more detailed information is printed.\n");
         tomlContent.append(tomlWriter.write(Map.of("debugMode", configData.debugMode))).append("\n"); // Add debugMode to the file content
 
+        // --- EXPERIMENTAL SETTINGS
+        tomlContent.append("# Enables or disables experimental settings. Turning this on might result in undocumented changes and should only be used in a development environment to compare results.\n");
+        tomlContent.append(tomlWriter.write(Map.of("experimentalSettings", configData.experimentalSettings))).append("\n");
 
         // Write the constructed content to the configuration file
         try (FileWriter writer = new FileWriter(configFile)) {
@@ -321,6 +352,13 @@ public class ConfigManager {
         public CatchRatePowerSettings catchRatePower;
         public ItemDropPowerSettings itemDropPower;
         public boolean debugMode;
+        public boolean experimentalSettings;
+        public int sandwichEffectDurationLevel1;
+        public int sandwichEffectDurationLevel2;
+        public int sandwichEffectDurationLevel3;
+        public int maxConcurrentSandwichEffects;
+        public boolean preventEatingWithMaxEffects;
+
 
         public static class DefaultScaleSettings {
             public float XXXS;

@@ -1,6 +1,7 @@
 plugins {
     id 'com.github.johnrengelman.shadow'
     id 'org.jetbrains.kotlin.jvm'
+    id "architectury-plugin"
 }
 
 architectury {
@@ -69,3 +70,9 @@ shadowJar {
 remapJar {
     input.set shadowJar.archiveFile
 }
+
+// Converts the Access Widener to NeoForge Access Transformer
+tasks.remapJar {
+    atAccessWideners.add("wtmi.accesswidener")
+}
+

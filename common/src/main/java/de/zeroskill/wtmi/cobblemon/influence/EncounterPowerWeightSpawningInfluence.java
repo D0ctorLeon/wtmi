@@ -1,10 +1,10 @@
 package de.zeroskill.wtmi.cobblemon.influence;
 
-import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.api.spawning.context.SpawningContext;
 import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnDetail;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
+import com.cobblemon.mod.common.api.spawning.detail.SpawnPool;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner;
 import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
 import com.cobblemon.mod.common.api.types.ElementalType;
@@ -14,153 +14,152 @@ import de.zeroskill.wtmi.enums.PowerType;
 import de.zeroskill.wtmi.statuseffect.SandwichPowerEffect;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.jetbrains.annotations.NotNull;
 
 public class EncounterPowerWeightSpawningInfluence extends SpawningInfluences {
 
-    // Configurable target encounter percentages.
-    private static final double TARGET_ENCOUNTER_LOW = 0.34; // 34%
-    private static final double TARGET_ENCOUNTER_HIGH = 0.66; // 66%
+    private static final double TARGET_ENCOUNTER_LOW = 0.34;
+    private static final double TARGET_ENCOUNTER_HIGH = 0.66;
+    private static final int MAX_AMPLIFIER = 255; // For level 3+ dynamic scaling
 
-    // Boolean flag to toggle between original and dynamic scaling.
-    private final boolean useDynamicWeighting;
+    private long lastUpdateTick = -1;
+    private SpawnPool originalPool = null;
 
-    public EncounterPowerWeightSpawningInfluence(ServerPlayerEntity player, boolean useDynamicWeighting) {
+    public EncounterPowerWeightSpawningInfluence(ServerPlayerEntity player) {
         super(player);
-        this.useDynamicWeighting = useDynamicWeighting;
-        Wtmi.getLogger().debug("EncounterPowerWeightSpawningInfluence initialized for player: " + player.getName().getString() + ", useDynamicWeighting: " + useDynamicWeighting);
+        Wtmi.getLogger().info("EncounterPowerWeightSpawningInfluence initialized - Dynamic Weighting: {}", Wtmi.configData.experimentalSettings);
     }
 
     @Override
     public float affectWeight(@NotNull SpawnDetail spawnDetail, @NotNull SpawningContext spawningContext, float weight) {
-        assert spawnDetail.getDisplayName() != null;
-        Wtmi.getLogger().debug("affectWeight called for spawn detail: {}, useDynamicWeighting: {}", spawnDetail.getDisplayName(), useDynamicWeighting);
         Spawner spawner = spawningContext.getSpawner();
-
-        if (spawner instanceof PlayerSpawner playerSpawner) {
-            Wtmi.getLogger().debug("Spawner is PlayerSpawner.");
-            if (spawnDetail instanceof PokemonSpawnDetail pokemonSpawnDetail) {
-                String speciesName = pokemonSpawnDetail.getPokemon().getSpecies();
-                assert speciesName != null;
-                Species species = PokemonSpecies.INSTANCE.getByName(speciesName);
-                Wtmi.getLogger().debug("Pokemon species: {}", speciesName);
-
-                if (species != null) {
-                    ElementalType primaryType = species.getPrimaryType();
-                    ElementalType secondaryType = species.getSecondaryType();
-                    Wtmi.getLogger().debug("Pokemon types - Primary: {}, Secondary: {}", primaryType.getName(), secondaryType != null ? secondaryType.getName() : "None");
-
-                    // Iterate over player's status effects to find Encounter Power effect
-                    for (StatusEffectInstance effectInstance : player.getStatusEffects()) {
-                        RegistryEntry<StatusEffect> effectEntry = effectInstance.getEffectType();
-                        StatusEffect effect = effectEntry.value();
-                        Wtmi.getLogger().debug("Checking status effect: {}", effect.getName().getString());
-
-                        if (effect instanceof SandwichPowerEffect sandwichPowerEffect) {
-                            Wtmi.getLogger().debug("Status effect is a SandwichPowerEffect.");
-
-                            // Check if the effect is Encounter Power and matches either ElementalType
-                            if (sandwichPowerEffect.getPowerType() == PowerType.ENCOUNTER_POWER &&
-                                    (sandwichPowerEffect.getElementalType() == primaryType ||
-                                            sandwichPowerEffect.getElementalType() == secondaryType)) {
-
-                                Wtmi.getLogger().info("Encounter Power effect found matching Pokemon type.");
-
-                                // Calculate the new weight based on the amplifier level and weighting mode
-                                int amplifier = effectInstance.getAmplifier();
-                                Wtmi.getLogger().debug("Encounter Power amplifier level: {}, useDynamicWeighting: {}", amplifier, useDynamicWeighting);
-
-                                if (useDynamicWeighting) {
-                                    // Dynamic Scaling Logic
-                                    float totalOriginalWeight = calculateTotalOriginalWeight(playerSpawner, sandwichPowerEffect.getElementalType());
-                                    Wtmi.getLogger().debug("Total original weight for type {}: {}", sandwichPowerEffect.getElementalType().getName(), totalOriginalWeight);
-
-                                    if (totalOriginalWeight == 0f) {
-                                        Wtmi.getLogger().info("No Pokémon of the target type found in the biome. Skipping modification.");
-                                        return weight; // No Pokémon of this type, so don't modify.
-                                    }
-
-                                    float newWeight;
-                                    if (amplifier == 0) {
-                                        newWeight = totalOriginalWeight * (float) TARGET_ENCOUNTER_LOW;
-                                    } else if (amplifier == 1) {
-                                        newWeight = totalOriginalWeight * (float) TARGET_ENCOUNTER_HIGH;
-                                    } else { // amplifier >= 2
-                                        // For level 3 and above, maximize the encounter type.
-                                        newWeight = Float.MAX_VALUE;
-                                    }
-                                    Wtmi.getLogger().info("Dynamic - Original weight: {}, New weight: {}", weight, newWeight);
-                                    return newWeight;
-
-                                } else {
-                                    // Original Logic (from config)
-                                    float multiplier;
-                                    if (amplifier >= 0 && amplifier <= 2) {
-                                        multiplier = switch (amplifier) {
-                                            case 0 -> Wtmi.configData.encounterPower.amplifier0;
-                                            case 1 -> Wtmi.configData.encounterPower.amplifier1;
-                                            case 2 -> Wtmi.configData.encounterPower.amplifier2;
-                                            default ->
-                                                    Wtmi.configData.encounterPower.defaultMultiplier; // Should not happen
-                                        };
-                                        Wtmi.getLogger().debug("Multiplier from switch case: {}", multiplier);
-                                    } else {
-                                        // Calculate multiplier for higher levels (amplifier > 2)
-                                        multiplier = Wtmi.configData.encounterPower.defaultMultiplier + (amplifier - 2) * Wtmi.configData.encounterPower.increasePerLevel;
-                                        Wtmi.getLogger().debug("Multiplier for higher levels: {}", multiplier);
-                                    }
-
-                                    // Apply the new spawn weight
-                                    float newWeight = weight * multiplier;
-                                    Wtmi.getLogger().info("Original Logic - Original weight: {}, New weight: {}", weight, newWeight);
-                                    return newWeight;
-                                }
-                            }
-                        }
-                    }
-                    Wtmi.getLogger().debug("No matching Encounter Power found for the Pokemon's type.");
-
-                } else {
-                    Wtmi.getLogger().debug("Species not found in PokemonSpecies registry.");
-                }
-            } else {
-                Wtmi.getLogger().debug("Spawn detail is not a PokemonSpawnDetail.");
-            }
-        } else {
-            Wtmi.getLogger().debug("Spawner is not a PlayerSpawner. Using super.affectWeight().");
+        if (!(spawner instanceof PlayerSpawner playerSpawner)) {
+            return weight;
         }
-        return super.affectWeight(spawnDetail, spawningContext, weight);
+
+        ServerPlayerEntity player = (ServerPlayerEntity) playerSpawner.getCauseEntity();
+        if (player == null || player.getWorld().isClient()) {
+            return weight;
+        }
+
+        long currentTick = player.getWorld().getTime();
+        if (currentTick == lastUpdateTick) {
+            return weight;
+        }
+        lastUpdateTick = currentTick;
+
+        StatusEffectInstance encounterPowerEffect = getEncounterPowerEffect(player);
+
+        if (encounterPowerEffect == null) {
+            restoreOriginalSpawnPool(playerSpawner);
+            return weight;
+        }
+
+        ElementalType encounterPowerType = ((SandwichPowerEffect) encounterPowerEffect.getEffectType().value()).getElementalType();
+        int amplifier = encounterPowerEffect.getAmplifier();
+
+        modifySpawnPool(playerSpawner, encounterPowerType, amplifier);
+        return weight;
     }
 
-    /**
-     * Calculates the total original weight of all Pokémon of the given type in the current biome.
-     * This is necessary for the dynamic scaling to function correctly.
-     *
-     * @param playerSpawner The PlayerSpawner instance.
-     * @param targetType    The ElementalType we're calculating the total weight for.
-     * @return The total original weight of all Pokémon of the target type.
-     */
-    private float calculateTotalOriginalWeight(PlayerSpawner playerSpawner, ElementalType targetType) {
-        float totalWeight = 0f;
+    private StatusEffectInstance getEncounterPowerEffect(ServerPlayerEntity player) {
+        for (StatusEffectInstance effectInstance : player.getStatusEffects()) {
+            StatusEffect effect = effectInstance.getEffectType().value();
+            if (effect instanceof SandwichPowerEffect sandwichPowerEffect &&
+                    sandwichPowerEffect.getPowerType() == PowerType.ENCOUNTER_POWER) {
+                return effectInstance; // Return the entire effect instance
+            }
+        }
+        return null;
+    }
 
-        for (SpawnDetail detail : playerSpawner.getSpawns().getDetails()) {
+    private void modifySpawnPool(PlayerSpawner playerSpawner, ElementalType targetType, int amplifier) {
+        if (originalPool == null) {
+            originalPool = playerSpawner.getSpawnPool().copy("original_" + playerSpawner.getName());
+            Wtmi.getLogger().debug("Cached original SpawnPool for spawner: {}", playerSpawner.getName());
+        }
+
+        SpawnPool modifiedPool = originalPool.copy("modified_" + playerSpawner.getName());
+        float totalOriginalWeight = calculateTotalOriginalWeight(modifiedPool, targetType);
+
+        if (totalOriginalWeight == 0f) {
+            Wtmi.getLogger().info("No Pokémon of type {} found. Restoring original pool.", targetType.getName());
+            restoreOriginalSpawnPool(playerSpawner);
+            return;
+        }
+        Wtmi.getLogger().debug("Total original weight for {}: {}", targetType.getName(), totalOriginalWeight); // log this
+
+        for (SpawnDetail detail : modifiedPool.getDetails()) {
             if (detail instanceof PokemonSpawnDetail pokemonSpawnDetail) {
-                assert pokemonSpawnDetail.getPokemon().getSpecies() != null;
-                Species species = PokemonSpecies.INSTANCE.getByName(pokemonSpawnDetail.getPokemon().getSpecies());
+                Species species = PokemonSpecies.INSTANCE.getByName(pokemonSpawnDetail.getId());
+                if (species == null) {
+                    continue;
+                }
 
-                // Check if the species matches the target type (either primary or secondary)
-                assert species != null;
                 if (species.getPrimaryType() == targetType || (species.getSecondaryType() != null && species.getSecondaryType() == targetType)) {
-                    // Use the original, unmodified weight of the spawn detail.
-                    // The 'weight' parameter passed to affectWeight might already be modified,
-                    // so we need the *original* weight from the SpawnDetail itself.
-                    totalWeight += pokemonSpawnDetail.getWeight(); // Use getWeight()
-                    Wtmi.getLogger().debug("Adding weight {} for {} to total weight, species: {}", pokemonSpawnDetail.getWeight(), targetType, species.getName());
+                    float newWeight;
+
+                    if (Wtmi.configData.experimentalSettings) {
+                        if (amplifier == 0) {
+                            newWeight = totalOriginalWeight * (float) TARGET_ENCOUNTER_LOW;
+                        } else if (amplifier == 1) {
+                            newWeight = totalOriginalWeight * (float) TARGET_ENCOUNTER_HIGH;
+                        } else {
+                            newWeight = totalOriginalWeight * MAX_AMPLIFIER;
+                        }
+                        Wtmi.getLogger().debug("Dynamic - New weight for {}: {}", species.getName(), newWeight); //log
+                    } else {
+                        // Original Logic
+                        float multiplier = getMultiplier(amplifier);
+                        newWeight = detail.getWeight() * multiplier;
+                        Wtmi.getLogger().debug("Original - New weight for {}: {}", species.getName(), newWeight); //log
+                    }
+                    pokemonSpawnDetail.setWeight(newWeight); // Set the calculated weight
+
+                }
+            }
+        }
+
+        modifiedPool.precalculate();
+        playerSpawner.setSpawns(modifiedPool);
+        Wtmi.getLogger().debug("Applied modified SpawnPool to spawner: {}", playerSpawner.getName());
+    }
+
+
+    private float getMultiplier(int amplifier) {
+        if (amplifier >= 0 && amplifier <= 2) {
+            return switch (amplifier) {
+                case 0 -> Wtmi.configData.encounterPower.amplifier0;
+                case 1 -> Wtmi.configData.encounterPower.amplifier1;
+                case 2 -> Wtmi.configData.encounterPower.amplifier2;
+                default -> Wtmi.configData.encounterPower.defaultMultiplier; // Should not happen
+            };
+        } else {
+            return Wtmi.configData.encounterPower.defaultMultiplier + (amplifier - 2) * Wtmi.configData.encounterPower.increasePerLevel;
+        }
+    }
+    private float calculateTotalOriginalWeight(SpawnPool pool, ElementalType targetType) {
+        float totalWeight = 0f;
+        for (SpawnDetail detail : pool.getDetails()) {
+            if (detail instanceof PokemonSpawnDetail pokemonSpawnDetail) {
+                Species species = PokemonSpecies.INSTANCE.getByName(pokemonSpawnDetail.getId());
+                if (species == null) {
+                    continue;
+                }
+                if (species.getPrimaryType() == targetType || (species.getSecondaryType() != null && species.getSecondaryType() == targetType)) {
+                    totalWeight += detail.getWeight();
                 }
             }
         }
         return totalWeight;
     }
+
+    private void restoreOriginalSpawnPool(PlayerSpawner playerSpawner) {
+        if (originalPool != null) {
+            playerSpawner.setSpawns(originalPool);
+            Wtmi.getLogger().debug("Restored original SpawnPool for spawner: {}", playerSpawner.getName());
+        }
+    }
+
 }

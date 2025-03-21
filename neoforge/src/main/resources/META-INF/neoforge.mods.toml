@@ -12,6 +12,8 @@ description = '''
     New villagers, new trades and new beautiful and useful workstations.
 '''
 #logoFile = ""
+constructor = "de.zeroskill.wtmi.neoforge.WtmiNeoForge"
+
 
 [[dependencies.wtmi]]
 modId = "neoforge"

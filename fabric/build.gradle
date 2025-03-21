@@ -1,6 +1,7 @@
 plugins {
     id 'com.github.johnrengelman.shadow'
     id "org.jetbrains.kotlin.jvm" version "2.0.0"
+    id "architectury-plugin"
 }
 
 architectury {
@@ -61,4 +62,14 @@ remapJar {
 }
 loom {
     accessWidenerPath = project(":common").loom.accessWidenerPath
+
+    runs {
+        client {
+            runDir = "runClient"
+            programArgs "--username=AshKetchum", "--uuid=93e4e551-589a-41cb-ab2d-435266c8e035"
+        }
+        server {
+            runDir = "runServer"
+        }
+    }
 }
