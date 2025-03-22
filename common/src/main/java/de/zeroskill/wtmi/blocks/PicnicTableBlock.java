@@ -142,24 +142,18 @@ public class PicnicTableBlock extends BlockWithEntity {
         if (!world.isClient) {
             TablePart part = state.get(PART);
             Direction facing = state.get(FACING);
-            //Get other block
             BlockPos otherBlockPos = pos.offset(part.getDirection(facing));
 
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            BlockEntity secondBlockEntity = world.getBlockEntity(otherBlockPos);
+            PicnicTableBlockEntity blockEntity = getBlockEntity(world, pos, state); // Use getBlockEntity
 
-            if (blockEntity instanceof PicnicTableBlockEntity picnicTableBlockEntity) {
-                DefaultedList<ItemStack> inventory = picnicTableBlockEntity.getItems();
+            if (blockEntity != null) { // Null check here too
+                DefaultedList<ItemStack> inventory = blockEntity.getItems(); // Access through the master entity
                 for (ItemStack stack : inventory) {
                     if (!stack.isEmpty()) {
                         ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), stack);
                     }
                 }
-                picnicTableBlockEntity.clear();
-            }
-            if(secondBlockEntity instanceof  PicnicTableBlockEntity picnicTableBlockEntity)
-            {
-                picnicTableBlockEntity.clear();
+                blockEntity.clear(); // Clear through the master entity
             }
 
             BlockState otherBlockState = world.getBlockState(otherBlockPos);
@@ -167,9 +161,9 @@ public class PicnicTableBlock extends BlockWithEntity {
                 world.setBlockState(otherBlockPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
             }
         }
-
         return super.onBreak(world, pos, state, player);
     }
+
     @Override
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         TablePart part = state.get(PART);
@@ -192,15 +186,15 @@ public class PicnicTableBlock extends BlockWithEntity {
             return ActionResult.SUCCESS;
         }
 
-        BlockEntity blockEntity = world.getBlockEntity(pos);
+        PicnicTableBlockEntity blockEntity = getBlockEntity(world, pos, state); // Use the new method
 
-        if (blockEntity instanceof PicnicTableBlockEntity picnicTableBlockEntity) {
+        if (blockEntity != null) { // Important null check!
             int currentPlayers = state.get(PLAYER_COUNT);
             if (currentPlayers < 2) {
                 world.setBlockState(pos, state.with(PLAYER_COUNT, currentPlayers + 1), Block.NOTIFY_ALL);
             }
 
-            player.openHandledScreen(picnicTableBlockEntity);
+            player.openHandledScreen(blockEntity);
             return ActionResult.CONSUME;
         }
 
@@ -290,5 +284,26 @@ public class PicnicTableBlock extends BlockWithEntity {
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new PicnicTableBlockEntity(pos, state);
     }
+    private PicnicTableBlockEntity getBlockEntity(World world, BlockPos pos, BlockState state) {
+        if (state.getBlock() != this) {
+            return null; // Not our block, so no entity
+        }
 
+        TablePart part = state.get(PART);
+        Direction facing = state.get(FACING);
+        BlockPos otherBlockPos;
+        BlockEntity blockEntity;
+
+        if(part == TablePart.RIGHT) {
+            otherBlockPos = pos.offset(part.getDirection(facing));
+            blockEntity = world.getBlockEntity(otherBlockPos);
+        } else {
+            blockEntity = world.getBlockEntity(pos);
+        }
+
+        if (blockEntity instanceof PicnicTableBlockEntity) {
+            return (PicnicTableBlockEntity) blockEntity;
+        }
+        return null; // No valid PicnicTableBlockEntity
+    }
 }

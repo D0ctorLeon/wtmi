@@ -16,6 +16,8 @@ import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 @Environment(EnvType.CLIENT)
 public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
     private static final Identifier TEXTURE = Identifier.of(MOD_ID, "textures/gui/picnic_table_gui.png");
+    private int ticksSinceButtonPress = 0; // Add a tick counter
+    private ButtonWidget sandwichButton; // Store the button as a field
 
     public SandwichScreen(SandwichScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
@@ -37,10 +39,16 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
         int sandwichButtonX = this.x + (this.backgroundWidth - sandwichButtonWidth) / 2 + 64; // Center horizontally
         int sandwichButtonY = this.y + this.backgroundHeight - sandwichButtonHeight - 135; // Position near the bottom with some margin
 
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("gui.wtmi.create_sandwich_button_text"), button -> makeSandwich())
+        // Create the button and store it in a variable
+        sandwichButton = ButtonWidget.builder(Text.translatable("gui.wtmi.create_sandwich_button_text"), button -> {
+                    makeSandwich();
+                    ticksSinceButtonPress = 1; // Reset the counter on press
+                })
                 .position(sandwichButtonX, sandwichButtonY)
                 .size(sandwichButtonWidth, sandwichButtonHeight)
-                .build());
+                .build();
+
+        this.addDrawableChild(sandwichButton); // Add the button to the screen
     }
 
     @Override
@@ -68,7 +76,16 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
         this.renderBackground(context, mouseX, mouseY, delta);
         this.drawBackground(context, delta, mouseX, mouseY);
         super.render(context, mouseX, mouseY, delta);
+
+        // Tick-based unfocusing
+        if (ticksSinceButtonPress > 0) {
+            ticksSinceButtonPress++;
+            if (ticksSinceButtonPress > 3) { // Wait a few ticks (adjust as needed)
+                sandwichButton.setFocused(false);
+                ticksSinceButtonPress = 0; // Reset the counter
+            }
+        }
+
         this.drawMouseoverTooltip(context, mouseX, mouseY);
     }
 }
-

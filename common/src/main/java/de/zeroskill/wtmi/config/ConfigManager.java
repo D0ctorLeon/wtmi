@@ -51,9 +51,9 @@ public class ConfigManager {
         ConfigData defaultConfig = new ConfigData();
 
         //Default values for Sandwich Effects
-        defaultConfig.sandwichEffectDurationLevel1 = 600;    // Level 1: 600 ticks (30 seconds).
-        defaultConfig.sandwichEffectDurationLevel2 = 1200;   // Level 2: 1200 ticks (1 minute).
-        defaultConfig.sandwichEffectDurationLevel3 = 1800;  //  Level 3: 1800 ticks (1 minute 30 seconds).
+        defaultConfig.sandwichEffectDurationLevel1 = 3600;    // Level 1: 600 ticks (30 seconds).
+        defaultConfig.sandwichEffectDurationLevel2 = 3600;   // Level 2: 1200 ticks (1 minute).
+        defaultConfig.sandwichEffectDurationLevel3 = 36000;  //  Level 3: 1800 ticks (1 minute 30 seconds).
         defaultConfig.maxConcurrentSandwichEffects = 3;      // Maximum number of concurrent sandwich effects.
         defaultConfig.preventEatingWithMaxEffects = true;   // Prevent eating another sandwich when max effects are active.
 
@@ -251,7 +251,7 @@ public class ConfigManager {
 
         StringBuilder tomlContent = new StringBuilder();
 
-        tomlContent.append("# Duration of sandwich effects for each level in ticks (20 ticks = 1 second).\n");
+        tomlContent.append("# Duration of sandwich effects for each level in ticks (20 ticks = 1 second) (36000 = 30 minutes).\n");
         tomlContent.append(tomlWriter.write(Map.of("sandwichEffectDurationLevel1", configData.sandwichEffectDurationLevel1))).append("\n");
         tomlContent.append(tomlWriter.write(Map.of("sandwichEffectDurationLevel2", configData.sandwichEffectDurationLevel2))).append("\n");
         tomlContent.append(tomlWriter.write(Map.of("sandwichEffectDurationLevel3", configData.sandwichEffectDurationLevel3))).append("\n");

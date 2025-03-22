@@ -69,9 +69,9 @@ public class SandwichItem extends Item {
 
             Identifier statusEffectId = Identifier.of(MOD_ID, powerType.name().toLowerCase() + "_" + elementType.name().toLowerCase());
             StatusEffect statusEffect = Registries.STATUS_EFFECT.get(statusEffectId);
-            RegistryEntry<StatusEffect> effectEntry = Registries.STATUS_EFFECT.getEntry(statusEffect);
+            RegistryEntry<StatusEffect> effectEntry = Registries.STATUS_EFFECT.getEntry(statusEffectId).get();
 
-            if (effectEntry != null && effectEntry.value() instanceof SandwichPowerEffect) {
+            if (effectEntry.value() instanceof SandwichPowerEffect) {
                 int amplifier = level - 1;
                 int duration = getDurationForAmplifier(amplifier);
                 StatusEffectInstance instance = new StatusEffectInstance(effectEntry, duration, amplifier);
@@ -142,19 +142,4 @@ public class SandwichItem extends Item {
         return TypedActionResult.consume(user.getStackInHand(hand));
     }
 
-    @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        for (SandwichPower sandwichPower : sandwichPowers) {
-            int amplifier = sandwichPower.getLevel() - 1;
-            int duration = getDurationForAmplifier(amplifier) / 20; // Convert ticks to seconds
-            int minutes = duration / 60;
-            int seconds = duration % 60;
-
-            tooltip.add(Text.translatable("tooltip.wtmi.power." + sandwichPower.getPowerType().name().toLowerCase())
-                    .append(" " + (amplifier + 1)) // Display level (amplifier + 1)
-                    .append(" (" + sandwichPower.getElementType().name() + ")")
-                    .append(Text.translatable("tooltip.wtmi.duration", minutes, seconds).getString())
-                    .formatted(Formatting.RED));
-        }
-    }
 }

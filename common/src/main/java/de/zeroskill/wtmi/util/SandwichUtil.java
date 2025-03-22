@@ -1,5 +1,6 @@
 package de.zeroskill.wtmi.util;
 
+import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.enums.FlavorType;
 import de.zeroskill.wtmi.enums.PowerType;
@@ -134,6 +135,7 @@ public class SandwichUtil {
 
         return sandwichPowers;
     }
+
     private static void applyFlavorCombinationBonus(Map<FlavorType, Integer> totalFlavors, Map<PowerType, Integer> totalPowers) {
         List<Map.Entry<FlavorType, Integer>> sortedFlavors = new ArrayList<>(totalFlavors.entrySet());
         sortedFlavors.sort(Map.Entry.<FlavorType, Integer>comparingByValue().reversed());
@@ -152,6 +154,7 @@ public class SandwichUtil {
             }
         }
     }
+
     private static List<ElementType> determineFinalTypes(List<Map.Entry<ElementType, Integer>> sortedTypes, int deliciousness) {
         List<ElementType> finalTypes = new ArrayList<>();
 
@@ -202,7 +205,7 @@ public class SandwichUtil {
             for (Map.Entry<ElementType, Integer> modifiedType : modifiedTypes) {
                 if (finalTypes.size() < 3 && !finalTypes.contains(modifiedType.getKey())) { // Avoid duplicates
                     finalTypes.add(modifiedType.getKey());
-                } else if (finalTypes.size() >= 3){
+                } else if (finalTypes.size() >= 3) {
                     break;
                 }
             }
@@ -231,6 +234,7 @@ public class SandwichUtil {
             totalTypes.merge(type, value, Integer::sum);
         }
     }
+
     public static void accumulateCondimentValues(CondimentItem foodItem, Map<FlavorType, Integer> totalFlavors, Map<PowerType, Integer> totalPowers, Map<ElementType, Integer> totalTypes) {
         if (foodItem == null) {
             return;
@@ -253,6 +257,7 @@ public class SandwichUtil {
     public static boolean isBreadOrBaguette(ItemStack stack) {
         return stack.isOf(Items.BREAD) || stack.isOf(Registries.ITEM.get(Identifier.of(MOD_ID, "baguette")));
     }
+
     public static void createSandwichAndConsumeIngredients(Inventory inventory, Slot resultSlot) {
         boolean hasBread = false;
         int ingredientCount = 0;
@@ -274,8 +279,7 @@ public class SandwichUtil {
             ItemStack stack = inventory.getStack(i);
             if (!stack.isEmpty() && stack.getItem() instanceof BaseFoodItem foodItem) {
                 ingredientCount++;
-                if (foodItem instanceof CondimentItem condiment && ItemTagUtils.isHerbaMystica(stack))
-                {
+                if (foodItem instanceof CondimentItem condiment && ItemTagUtils.isHerbaMystica(stack)) {
                     herbaMysticaCount++;
                     // Determine power based on flavor.  This is a simplification;
                     // you might need a more robust way to map Herba flavors to powers.
@@ -285,9 +289,9 @@ public class SandwichUtil {
                         herbaPowerOrder.add(PowerType.EGG_POWER); // Example
                     } else if (condiment.getFlavorValue(FlavorType.SOUR) > 0) {
                         herbaPowerOrder.add(PowerType.CATCHING_POWER); // Example
-                    }else if (condiment.getFlavorValue(FlavorType.BITTER) > 0) {
+                    } else if (condiment.getFlavorValue(FlavorType.BITTER) > 0) {
                         herbaPowerOrder.add(PowerType.ITEM_DROP_POWER); // Example
-                    }else if (condiment.getFlavorValue(FlavorType.HOT) > 0) {
+                    } else if (condiment.getFlavorValue(FlavorType.HOT) > 0) {
                         herbaPowerOrder.add(PowerType.HUMUNGO_POWER); // Example
                     }
 
@@ -360,31 +364,53 @@ public class SandwichUtil {
         inventory.setStack(11, sandwich);
     }
 
-public static @NotNull ItemStack getSandwichStack(Item sandwichItem, List<SandwichPower> sandwichPowers, String sandwichName, int modelData) {
-    ItemStack sandwichStack = new ItemStack(sandwichItem);
-    sandwichStack.set(DataComponentTypes.CUSTOM_NAME, Text.of(sandwichName));
-    sandwichStack.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(modelData)); //Example
+    public static @NotNull ItemStack getSandwichStack(Item sandwichItem, List<SandwichPower> sandwichPowers, String sandwichName, int modelData) {
+        ItemStack sandwichStack = new ItemStack(sandwichItem);
+        sandwichStack.set(DataComponentTypes.CUSTOM_NAME, Text.of(sandwichName));
+        sandwichStack.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(modelData));
 
-    List<Text> loreTexts = sandwichPowers.stream()
-            .map(power -> Text.of("Power: " + power.getPowerType().name() + ", Level: " + power.getLevel() + ", Element: " + power.getElementType().name()))
-            .collect(Collectors.toList());
-    sandwichStack.set(DataComponentTypes.LORE, new LoreComponent(loreTexts)); //Example
+        List<Text> loreTexts = sandwichPowers.stream()
+                .map(power -> {
+                    int durationTicks = getDurationForPowerLevel(power.getLevel());
+                    int durationSeconds = durationTicks / 20;
+                    int minutes = durationSeconds / 60;
+                    int seconds = durationSeconds % 60;
+                    String durationFormatted = minutes + "m " + seconds + "s";
 
-    NbtCompound powerNbt = new NbtCompound();
-    NbtList powersList = new NbtList();
+                    return Text.of("Power: " + power.getPowerType().name()
+                            + ", Duration: " + durationFormatted
+                            + ", Level: " + power.getLevel()
+                            + ", Element: " + power.getElementType().name());
+                })
+                .collect(Collectors.toList());
 
-    for (SandwichPower power : sandwichPowers) {
-        NbtCompound powerData = new NbtCompound();
-        powerData.putString("PowerType", power.getPowerType().name());
-        powerData.putString("ElementType", power.getElementType().name());
-        powerData.putInt("Level", power.getLevel());
-        powersList.add(powerData);
+        sandwichStack.set(DataComponentTypes.LORE, new LoreComponent(loreTexts));
+
+        NbtCompound powerNbt = new NbtCompound();
+        NbtList powersList = new NbtList();
+
+        for (SandwichPower power : sandwichPowers) {
+            NbtCompound powerData = new NbtCompound();
+            powerData.putString("PowerType", power.getPowerType().name());
+            powerData.putInt("Duration", getDurationForPowerLevel(power.getLevel()));
+            powerData.putString("ElementType", power.getElementType().name());
+            powerData.putInt("Level", power.getLevel());
+            powersList.add(powerData);
+        }
+
+        powerNbt.put("Powers", powersList);
+        sandwichStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(powerNbt));
+
+        return sandwichStack;
     }
 
-    powerNbt.put("Powers", powersList);
-    sandwichStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(powerNbt)); //Example
-
-    return sandwichStack;
+    private static int getDurationForPowerLevel(int level) {
+        return switch (level) {
+            case 1 -> Wtmi.configData.sandwichEffectDurationLevel1;
+            case 2 -> Wtmi.configData.sandwichEffectDurationLevel2;
+            case 3 -> Wtmi.configData.sandwichEffectDurationLevel3;
+            default -> 36000; // Default duration for levels higher than 3
+        };
     }
 }
 

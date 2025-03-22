@@ -5,7 +5,6 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnAction;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnAction;
-import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.pokemon.Species;
 import de.zeroskill.wtmi.Wtmi;
@@ -17,9 +16,9 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.jetbrains.annotations.NotNull;
 
-public class SparklingPowerSpawningInfluence extends SpawningInfluences {
+public class SparklingPowerHandler extends SpawningInfluences {
 
-    public SparklingPowerSpawningInfluence(ServerPlayerEntity player) {
+    public SparklingPowerHandler(ServerPlayerEntity player) {
         super(player);
         Wtmi.getLogger().debug("SparklingPowerSpawningInfluence created for player: {}", player.getName().getString());
     }

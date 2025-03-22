@@ -17,19 +17,19 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 
-public class CatchRateEvent {
+public class CatchingPowerEventHandler {
 
     public static void registerPokemonCatchRateEvent(Priority priority) {
-        Wtmi.getLogger().info("Registering Pokemon Catch Rate Event Listener");
+        Wtmi.getLogger().info("Registering CatchingPowerEventHandler");
         CobblemonEvents.POKEMON_CATCH_RATE.subscribe(
                 priority,
                 event -> {
-                    Wtmi.getLogger().debug("PokemonCatchRateEvent triggered with priority: {}", priority);
+                    Wtmi.getLogger().debug("CatchingPowerEventHandler triggered with priority: {}", priority);
                     onPokemonCatchRateEvent(event);
                     return Unit.INSTANCE;
                 }
         );
-        Wtmi.getLogger().info("Pokemon Catch Rate Event Listener Registered");
+        Wtmi.getLogger().info("CatchingPowerEventHandler Registered");
     }
 
     private static void onPokemonCatchRateEvent(PokemonCatchRateEvent event) {

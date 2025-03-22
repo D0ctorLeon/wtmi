@@ -22,7 +22,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import java.util.List;
 import java.util.Set;
 
-public class ExperienceEvents {
+public class ExperiencePowerEventHandler {
 
     // Method to register ExperiencePreEvent
     public static void registerExperiencePreEvent(Priority priority) {
@@ -167,7 +167,7 @@ public class ExperienceEvents {
         Wtmi.getLogger().debug("Final experience set for event={}", experience);
 
         // Example logic to handle the event
-        Wtmi.getLogger().info("Experience Pre-Gained: Pokemon={}, SourceBattle={}, Experience={}", pokemon.getDisplayName(), source.isBattle(), experience);
+        Wtmi.getLogger().debug("Experience Pre-Gained: Pokemon={}, SourceBattle={}, Experience={}", pokemon.getDisplayName(), source.isBattle(), experience);
     }
 
 
@@ -181,6 +181,6 @@ public class ExperienceEvents {
         Set<MoveTemplate> learnedMoves = event.getLearnedMoves();
 
         // Example logic to handle the event
-        Wtmi.getLogger().info("Experience Post-Gained: Pokemon={}, SourceBattle={}, Experience={}, Previous Level={}, Current Level={}, Learned Moves={}", pokemon.getDisplayName(), source.isBattle(), experience, previousLevel, currentLevel, learnedMoves.size());
+        Wtmi.getLogger().debug("Experience Post-Gained: Pokemon={}, SourceBattle={}, Experience={}, Previous Level={}, Current Level={}, Learned Moves={}", pokemon.getDisplayName(), source.isBattle(), experience, previousLevel, currentLevel, learnedMoves.size());
     }
 }

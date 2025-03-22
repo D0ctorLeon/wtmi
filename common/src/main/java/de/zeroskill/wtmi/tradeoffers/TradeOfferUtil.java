@@ -23,7 +23,7 @@ import java.util.*;
 
 public class TradeOfferUtil {
 
-    private static final String TRADES_PATH = "/data/wtmi/villager_trades/picnic_table_profession.json";
+    private static final String TRADES_PATH = "/data/wtmi/villager_trades/sandwich_maker_profession_trades.json";
     private static final Map<Integer, List<TradeOffers.Factory>> tradeMap = new HashMap<>();
 
     public static void loadTrades() {

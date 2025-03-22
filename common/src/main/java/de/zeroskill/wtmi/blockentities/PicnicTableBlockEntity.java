@@ -97,4 +97,6 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
     public void clear() {
         inventory.clear();
     }
+
+
 }

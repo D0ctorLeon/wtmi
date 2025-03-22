@@ -2,17 +2,15 @@ package de.zeroskill.wtmi;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawnerFactory;
-import de.zeroskill.wtmi.cobblemon.event.CatchRateEvent;
-import de.zeroskill.wtmi.cobblemon.event.DroppedLootEvent;
-import de.zeroskill.wtmi.cobblemon.event.ExperienceEvents;
+import de.zeroskill.wtmi.cobblemon.event.CatchingPowerEventHandler;
+import de.zeroskill.wtmi.cobblemon.event.ItemDropPowerEventHandler;
+import de.zeroskill.wtmi.cobblemon.event.ExperiencePowerEventHandler;
 import de.zeroskill.wtmi.cobblemon.event.PokemonSpawnEvent;
 import de.zeroskill.wtmi.cobblemon.influence.EncounterPowerHandler;
-import de.zeroskill.wtmi.cobblemon.influence.EncounterPowerHandlerAlternative;
-import de.zeroskill.wtmi.cobblemon.influence.SparklingPowerSpawningInfluence;
+import de.zeroskill.wtmi.cobblemon.influence.SparklingPowerHandler;
 import de.zeroskill.wtmi.config.ConfigManager;
 import de.zeroskill.wtmi.init.*;
 import de.zeroskill.wtmi.net.WtmiNetworking;
-import de.zeroskill.wtmi.cobblemon.influence.WtmiTest;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.slf4j.Logger;
@@ -60,16 +58,16 @@ public final class Wtmi {
     public static void registerCobblemonEventListener() {
 
         Wtmi.getLogger().info("Registering Cobblemon Event Listeners");
-        CatchRateEvent.registerPokemonCatchRateEvent(Priority.HIGHEST);
+        CatchingPowerEventHandler.registerPokemonCatchRateEvent(Priority.HIGHEST);
         Wtmi.getLogger().debug("Registering PokemonCatchRateEvent with HIGHEST priority");
 
         PokemonSpawnEvent.registerPokemonSpawnEvent(Priority.HIGHEST);
         Wtmi.getLogger().debug("Registering PokemonSpawnEvent with HIGHEST priority");
 
-        ExperienceEvents.registerAllExperienceEvents(Priority.HIGHEST);
+        ExperiencePowerEventHandler.registerAllExperienceEvents(Priority.HIGHEST);
         Wtmi.getLogger().debug("Registering all ExperienceEvents with HIGHEST priority");
 
-        DroppedLootEvent.registerDroppedLootEvent(Priority.HIGHEST);
+        ItemDropPowerEventHandler.registerDroppedLootEvent(Priority.HIGHEST);
         Wtmi.getLogger().debug("Registering DroppedLootEvent with HIGHEST priority");
         Wtmi.getLogger().info("Cobblemon Event Listeners Registered");
 
@@ -79,9 +77,9 @@ public final class Wtmi {
         Wtmi.getLogger().info("Registering Spawning Influences");
         //PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(EncounterPowerWeightSpawningInfluence2::new);
         //new WtmiTest();
-        new EncounterPowerHandlerAlternative();
+        new EncounterPowerHandler();
         Wtmi.getLogger().debug("Added EncounterPowerWeightSpawningInfluence to PlayerSpawnerFactory");
-        PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(SparklingPowerSpawningInfluence::new);
+        PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(SparklingPowerHandler::new);
         Wtmi.getLogger().debug("Added SparklingPowerSpawningInfluence to PlayerSpawnerFactory");
         Wtmi.getLogger().info("Spawning Influences Registered");
 

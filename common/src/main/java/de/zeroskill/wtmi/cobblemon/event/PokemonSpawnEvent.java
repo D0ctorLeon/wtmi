@@ -43,8 +43,8 @@ public class PokemonSpawnEvent {
         );
         MAX_SCALE = Wtmi.configData.pokemonSizesMAX_SCALE;
         MIN_SCALE  = Wtmi.configData.pokemonSizesMIN_SCALE;
-        Wtmi.getLogger().info("Applied {} MAX_SCALE SETTING |  Result : {}", Wtmi.configData.pokemonSizesMAX_SCALE, MAX_SCALE); //INFO
-        Wtmi.getLogger().info("Applied {} MIN_SCALE SETTING |  Result : {}", Wtmi.configData.pokemonSizesMIN_SCALE, MIN_SCALE);
+        Wtmi.getLogger().debug("Applied {} MAX_SCALE SETTING |  Result : {}", Wtmi.configData.pokemonSizesMAX_SCALE, MAX_SCALE); //INFO
+        Wtmi.getLogger().debug("Applied {} MIN_SCALE SETTING |  Result : {}", Wtmi.configData.pokemonSizesMIN_SCALE, MIN_SCALE);
     }
 
     // Method called when a Pokemon spawns

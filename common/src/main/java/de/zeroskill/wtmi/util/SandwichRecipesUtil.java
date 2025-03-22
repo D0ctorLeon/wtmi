@@ -25,7 +25,7 @@ public class SandwichRecipesUtil {
 
     private static List<SandwichRecipe> loadRecipes() {
         try (InputStreamReader reader = new InputStreamReader(
-                Objects.requireNonNull(SandwichRecipesUtil.class.getResourceAsStream("/assets/wtmi/sandwich_recipes/sandwich_recipes.json")))) {
+                Objects.requireNonNull(SandwichRecipesUtil.class.getResourceAsStream("/data/wtmi/sandwich_recipes/sandwich_recipes.json")))) {
 
             JsonObject jsonObject = JsonParser.parseReader(reader).getAsJsonObject();
             JsonArray jsonRecipes = jsonObject.getAsJsonArray("recipes");
@@ -48,18 +48,25 @@ public class SandwichRecipesUtil {
                     for (String key : powerObject.keySet()) {
                         int level = powerObject.get(key).getAsInt();
                         String[] parts = key.split("_");
-                        // Error Handling: Make sure the key is valid
-                        if (parts.length == 3) {
+                        // Corrected PowerType and ElementType parsing:
+                        if (parts.length >= 2) { // Must have at least two parts
                             try {
-                                PowerType powerType = PowerType.valueOf(parts[0].toUpperCase() + "_" + parts[1].toUpperCase());
-                                ElementType elementType = ElementType.valueOf(parts[2].toUpperCase());
-                                powers.add(new SandwichPower(powerType, elementType, level));
+                                // Join all but the last part for PowerType
+                                String powerTypeStr = String.join("_", Arrays.copyOfRange(parts, 0, parts.length - 1));
+                                String elementTypeStr = parts[parts.length - 1]; // Last part is ElementType
+
+                                // Use helper methods (still recommended)
+                                PowerType powerType = parsePowerType(powerTypeStr);
+                                ElementType elementType = parseElementType(elementTypeStr);
+
+                                if (powerType != null && elementType != null) {
+                                    powers.add(new SandwichPower(powerType, elementType, level));
+                                } // Else:  Error messages handled in parsing methods
                             } catch (IllegalArgumentException e) {
-                                // Handle invalid enum values (e.g., log an error)
-                                System.err.println("Invalid power type or element type in recipe: " + key);
+                                System.err.println("Invalid enum value in recipe: " + key + ".  Error: " + e.getMessage());
                             }
                         } else {
-                            // Handle invalid key format
+                            // Handle invalid key format (less than two parts)
                             System.err.println("Invalid power key format in recipe: " + key);
                         }
                     }
@@ -74,7 +81,26 @@ public class SandwichRecipesUtil {
         }
     }
 
-    // ... (rest of your SandwichRecipesUtil methods - no changes needed here)
+    // Helper methods for robust enum parsing (no changes needed here)
+    private static PowerType parsePowerType(String powerTypeStr) {
+        try {
+            return PowerType.valueOf(powerTypeStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid PowerType: " + powerTypeStr);
+            return null;
+        }
+    }
+
+    private static ElementType parseElementType(String elementTypeStr) {
+        try {
+            return ElementType.valueOf(elementTypeStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid ElementType: " + elementTypeStr);
+            return null;
+        }
+    }
+
+
     public static Optional<SandwichRecipe> findMatchingRecipe(List<Identifier> ingredients, List<Identifier> condiments) {
         for (SandwichRecipe recipe : recipes) {
             if (recipe.matches(ingredients, condiments)) {

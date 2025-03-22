@@ -1,11 +1,15 @@
 package de.zeroskill.wtmi.recipe;
 
+import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.misc.SandwichPower;
 import de.zeroskill.wtmi.util.SandwichRecipePower;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class SandwichRecipe {
 
@@ -36,13 +40,16 @@ public class SandwichRecipe {
     }
 
     public boolean matches(List<Identifier> inputIngredients, List<Identifier> inputCondiments) {
-        List<Identifier> recipeIngredients = ingredients.stream()
-                .map(Identifier::of)
-                .toList();
-        List<Identifier> recipeCondiments = condiments.stream()
-                .map(Identifier::of)
-                .toList();
+        // Convert recipe strings to Identifiers AND KEEP ORDER
+        List<Identifier> recipeIngredientsList = ingredients.stream()
+        .map(Identifier::of)
+        .toList();
+        List<Identifier> recipeCondimentsList = condiments.stream()
+        .map(Identifier::of)
+        .toList();
 
-        return new HashSet<>(recipeIngredients).containsAll(inputIngredients) && new HashSet<>(recipeCondiments).containsAll(inputCondiments);
+        // Check for equality, PRESERVING ORDER
+        return recipeIngredientsList.equals(inputIngredients) && recipeCondimentsList.equals(inputCondiments);
     }
+
 }

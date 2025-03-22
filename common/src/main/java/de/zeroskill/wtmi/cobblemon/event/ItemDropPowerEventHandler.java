@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class DroppedLootEvent {
+public class ItemDropPowerEventHandler {
     public static void registerDroppedLootEvent(Priority priority) {
         CobblemonEvents.LOOT_DROPPED.subscribe(
                 priority,
