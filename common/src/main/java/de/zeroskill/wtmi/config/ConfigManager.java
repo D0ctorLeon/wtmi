@@ -51,11 +51,12 @@ public class ConfigManager {
         ConfigData defaultConfig = new ConfigData();
 
         //Default values for Sandwich Effects
-        defaultConfig.sandwichEffectDurationLevel1 = 3600;    // Level 1: 600 ticks (30 seconds).
-        defaultConfig.sandwichEffectDurationLevel2 = 3600;   // Level 2: 1200 ticks (1 minute).
+        defaultConfig.sandwichEffectDurationLevel1 = 36000;    // Level 1: 600 ticks (30 seconds).
+        defaultConfig.sandwichEffectDurationLevel2 = 36000;   // Level 2: 1200 ticks (1 minute).
         defaultConfig.sandwichEffectDurationLevel3 = 36000;  //  Level 3: 1800 ticks (1 minute 30 seconds).
         defaultConfig.maxConcurrentSandwichEffects = 3;      // Maximum number of concurrent sandwich effects.
         defaultConfig.preventEatingWithMaxEffects = true;   // Prevent eating another sandwich when max effects are active.
+        defaultConfig.enableDynamicPokemonSizes = true;   // Enable dynamic Pokemon sizes ( Note : If you disable this Teensy Power Humongous Power and the default size variations dont apply.
 
         // Default values for Pokemon sizes
         defaultConfig.pokemonSizesMIN_SCALE = 0.8f;  // Minimum scale modifier for Pokemon sizes (0.8 = 80% of normal size).
@@ -64,13 +65,13 @@ public class ConfigManager {
         // Default values for Default Scale
         defaultConfig.defaultScale = new ConfigData.DefaultScaleSettings();
         defaultConfig.defaultScale.XXXS = 0.006f; // Percent chance for XXXS size on the default scale.
-        defaultConfig.defaultScale.XXS = 2.998f;  // Percent chance for XXS size on the default scale.
-        defaultConfig.defaultScale.XS = 8.448f;   // Percent chance for XS size on the default scale.
-        defaultConfig.defaultScale.S = 19.132f;    // Percent chance for S size on the default scale.
-        defaultConfig.defaultScale.M = 41.8f;     // Percent chance for M size on the default scale.
-        defaultConfig.defaultScale.L = 16.533f;    // Percent chance for L size on the default scale.
-        defaultConfig.defaultScale.XL = 10.447f;   // Percent chance for XL size on the default scale.
-        defaultConfig.defaultScale.XXL = 0.63f;   // Percent chance for XXL size on the default scale.
+        defaultConfig.defaultScale.XXS = 1.962f;  // Percent chance for XXS size on the default scale.
+        defaultConfig.defaultScale.XS = 9.115f;   // Percent chance for XS size on the default scale.
+        defaultConfig.defaultScale.S = 19.501f;    // Percent chance for S size on the default scale.
+        defaultConfig.defaultScale.M = 38.832f;     // Percent chance for M size on the default scale.
+        defaultConfig.defaultScale.L = 19.501f;    // Percent chance for L size on the default scale.
+        defaultConfig.defaultScale.XL = 9.115f;   // Percent chance for XL size on the default scale.
+        defaultConfig.defaultScale.XXL = 1.926f;   // Percent chance for XXL size on the default scale.
         defaultConfig.defaultScale.XXXL = 0.006f;  // Percent chance for XXXL size on the default scale.
 
         // Default values for Teensy Scale
@@ -78,34 +79,38 @@ public class ConfigManager {
         // Teensy Power increases the chance of small size Pokémon appearing.
         defaultConfig.teensyScale.amplifier0 = new ConfigData.TeensyScaleAmplifierSettings();
         defaultConfig.teensyScale.amplifier0.XXXS = 0.781f; // Level 1 (Scale 0-127): Percent chance for XXXS.
-        defaultConfig.teensyScale.amplifier0.XXS = 24.219f;  // Level 1 (Scale 0-127): Percent chance for XXS.
-        defaultConfig.teensyScale.amplifier0.XS = 47.657f;   // Level 1 (Scale 0-127): Percent chance for XS.
-        defaultConfig.teensyScale.amplifier0.S = 27.343f;    // Level 1 (Scale 0-127): Percent chance for S.
+        defaultConfig.teensyScale.amplifier0.XXS = 18.75f;  // Level 1 (Scale 0-127): Percent chance for XXS.
+        defaultConfig.teensyScale.amplifier0.XS = 27.344f;   // Level 1 (Scale 0-127): Percent chance for XS.
+        defaultConfig.teensyScale.amplifier0.S = 31.25f;    // Level 1 (Scale 0-127): Percent chance for S.
         defaultConfig.teensyScale.amplifier1 = new ConfigData.TeensyScaleAmplifierSettings();
         defaultConfig.teensyScale.amplifier1.XXXS = 1.042f; // Level 2 (Scale 0-95): Percent chance for XXXS.
-        defaultConfig.teensyScale.amplifier1.XXS = 32.292f;  // Level 2 (Scale 0-95): Percent chance for XXS.
-        defaultConfig.teensyScale.amplifier1.XS = 63.542f;   // Level 2 (Scale 0-95): Percent chance for XS.
-        defaultConfig.teensyScale.amplifier1.S = 3.124f;    // Level 2 (Scale 0-95): Percent chance for S.
+        defaultConfig.teensyScale.amplifier1.XXS = 25f;  // Level 2 (Scale 0-95): Percent chance for XXS.
+        defaultConfig.teensyScale.amplifier1.XS = 36.458f;   // Level 2 (Scale 0-95): Percent chance for XS.
+        defaultConfig.teensyScale.amplifier1.S = 37.5f;    // Level 2 (Scale 0-95): Percent chance for S.
         defaultConfig.teensyScale.amplifier2 = new ConfigData.TeensyScaleAmplifierSettings();
         defaultConfig.teensyScale.amplifier2.XXXS = 1.563f; // Level 3 (Scale 0-63): Percent chance for XXXS.
-        defaultConfig.teensyScale.amplifier2.XXS = 48.438f;  // Level 3 (Scale 0-63): Percent chance for XXS.
-        defaultConfig.teensyScale.amplifier2.XS = 95.313f;   // Level 3 (Scale 0-63): Percent chance for XS.
-        defaultConfig.teensyScale.amplifier2.S = 4.686f;    // Level 3 (Scale 0-63): Percent chance for S.
+        defaultConfig.teensyScale.amplifier2.XXS = 37.5f;  // Level 3 (Scale 0-63): Percent chance for XXS.
+        defaultConfig.teensyScale.amplifier2.XS = 54.688f;   // Level 3 (Scale 0-63): Percent chance for XS.
+        defaultConfig.teensyScale.amplifier2.S = 6.25f;    // Level 3 (Scale 0-63): Percent chance for S.
 
         // Default values for Humungo Scale
         defaultConfig.humungoScale = new ConfigData.HumungoScaleSettings();
         // Humungo Power increases the chance of large size Pokémon appearing.
         defaultConfig.humungoScale.amplifier0 = new ConfigData.HumungoScaleAmplifierSettings();
-        defaultConfig.humungoScale.amplifier0.L = 25.781f;    // Level 1 (Scale 128-255): Percent chance for L.
-        defaultConfig.humungoScale.amplifier0.XL = 53.125f;   // Level 1 (Scale 128-255): Percent chance for XL.
-        defaultConfig.humungoScale.amplifier0.XXXL = 89.063f;  // Level 1 (Scale 128-255): Percent chance for XXXL.
+        defaultConfig.humungoScale.amplifier0.L = 21.875f;    // Level 1 : Percent chance for L.
+        defaultConfig.humungoScale.amplifier0.XL = 31.25f;   // Level 1 : Percent chance for XL.
+        defaultConfig.humungoScale.amplifier0.XXL = 27.344f;  // Level 1 : Percent chance for XXL.
+        defaultConfig.humungoScale.amplifier0.XXXL = 18.75f; // Level 1: Percent chance for XXXL
         defaultConfig.humungoScale.amplifier1 = new ConfigData.HumungoScaleAmplifierSettings();
-        defaultConfig.humungoScale.amplifier1.L = 1.042f;    // Level 2 (Scale 160-255): Percent chance for L.
-        defaultConfig.humungoScale.amplifier1.XL = 37.5f;   // Level 2 (Scale 160-255): Percent chance for XL.
-        defaultConfig.humungoScale.amplifier1.XXXL = 85.417f;  // Level 2 (Scale 160-255): Percent chance for XXXL.
+        defaultConfig.humungoScale.amplifier1.L = 37.5f;    // Level 2 : Percent chance for L.
+        defaultConfig.humungoScale.amplifier1.XL = 36.458f;   // Level 2 : Percent chance for XL.
+        defaultConfig.humungoScale.amplifier1.XXL = 25f;  // Level 2 : Percent chance for XXL.
+        defaultConfig.humungoScale.amplifier1.XXXL = 1.042f;// Level 2: Percent chance for XXXL
         defaultConfig.humungoScale.amplifier2 = new ConfigData.HumungoScaleAmplifierSettings();
-        defaultConfig.humungoScale.amplifier2.XL = 6.25f;   // Level 3 (Scale 192-255): Percent chance for XL.
-        defaultConfig.humungoScale.amplifier2.XXXL = 78.125f;  // Level 3 (Scale 192-255): Percent chance for XXXL.
+        defaultConfig.humungoScale.amplifier2.L = 6.25f; // Level 3 : Percent chance for L.
+        defaultConfig.humungoScale.amplifier2.XL = 54.688f;   // Level 3 : Percent chance for XL.
+        defaultConfig.humungoScale.amplifier2.XXL = 37.5f;  // Level 3 : Percent chance for XXL.
+        defaultConfig.humungoScale.amplifier2.XXXL = 1.563f;// Level 3: Percent chance for XXXL
 
         // Default values for Encounter Power
         defaultConfig.encounterPower = new ConfigData.EncounterPowerSettings();
@@ -168,6 +173,7 @@ public class ConfigManager {
         tomlMap.put("sandwichEffectDurationLevel3", configData.sandwichEffectDurationLevel3);
         tomlMap.put("maxConcurrentSandwichEffects", configData.maxConcurrentSandwichEffects);
         tomlMap.put("preventEatingWithMaxEffects", configData.preventEatingWithMaxEffects);
+        tomlMap.put("enableDynamicPokemonSizes", configData.enableDynamicPokemonSizes);
 
         tomlMap.put("pokemonSizesMIN_SCALE", configData.pokemonSizesMIN_SCALE);
         tomlMap.put("pokemonSizesMAX_SCALE", configData.pokemonSizesMAX_SCALE);
@@ -259,6 +265,8 @@ public class ConfigManager {
         tomlContent.append(tomlWriter.write(Map.of("maxConcurrentSandwichEffects", configData.maxConcurrentSandwichEffects))).append("\n");
         tomlContent.append("# Prevent eating another sandwich when the maximum number of effects are already active.\n");
         tomlContent.append(tomlWriter.write(Map.of("preventEatingWithMaxEffects", configData.preventEatingWithMaxEffects))).append("\n");
+        tomlContent.append("# Enable(true) or Disable(false) dynamic size changes of Pokemon. | Note: Disabling will turn Teensy and Humungo non functional & wild Pokemon wont spawn in different sizes! \n");
+        tomlContent.append(tomlWriter.write(Map.of("enableDynamicPokemonSizes", configData.enableDynamicPokemonSizes))).append("\n");
 
         tomlContent.append("# Minimum and maximum scale modifiers for Pokemon sizes.\n");
         tomlContent.append("# These values act as multipliers to the default Pokemon size. For example:\n");
@@ -358,6 +366,7 @@ public class ConfigManager {
         public int sandwichEffectDurationLevel3;
         public int maxConcurrentSandwichEffects;
         public boolean preventEatingWithMaxEffects;
+        public boolean enableDynamicPokemonSizes;
 
 
         public static class DefaultScaleSettings {
@@ -394,6 +403,7 @@ public class ConfigManager {
         public static class HumungoScaleAmplifierSettings {
             public float L;
             public float XL;
+            public float XXL;
             public float XXXL;
         }
 

@@ -5,7 +5,7 @@ import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawnerFactory;
 import de.zeroskill.wtmi.cobblemon.event.CatchingPowerEventHandler;
 import de.zeroskill.wtmi.cobblemon.event.ItemDropPowerEventHandler;
 import de.zeroskill.wtmi.cobblemon.event.ExperiencePowerEventHandler;
-import de.zeroskill.wtmi.cobblemon.event.PokemonSpawnEvent;
+import de.zeroskill.wtmi.cobblemon.event.PokemonSpawnEventHandler;
 import de.zeroskill.wtmi.cobblemon.influence.EncounterPowerHandler;
 import de.zeroskill.wtmi.cobblemon.influence.SparklingPowerHandler;
 import de.zeroskill.wtmi.config.ConfigManager;
@@ -61,7 +61,7 @@ public final class Wtmi {
         CatchingPowerEventHandler.registerPokemonCatchRateEvent(Priority.HIGHEST);
         Wtmi.getLogger().debug("Registering PokemonCatchRateEvent with HIGHEST priority");
 
-        PokemonSpawnEvent.registerPokemonSpawnEvent(Priority.HIGHEST);
+        PokemonSpawnEventHandler.registerPokemonSpawnEvent(Priority.HIGHEST);
         Wtmi.getLogger().debug("Registering PokemonSpawnEvent with HIGHEST priority");
 
         ExperiencePowerEventHandler.registerAllExperienceEvents(Priority.HIGHEST);

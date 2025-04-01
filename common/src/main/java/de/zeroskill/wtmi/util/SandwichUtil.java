@@ -349,7 +349,7 @@ public class SandwichUtil {
             ItemStack stack = inventory.getStack(i);
             if (!stack.isEmpty()) {
                 stack.decrement(1);
-                inventory.setStack(i, stack);
+                // NO setStack here!  decrement() is sufficient.
             }
         }
         String sandwichName = matchingRecipe.map(SandwichRecipe::getName).orElse("Custom Sandwich");
@@ -359,9 +359,9 @@ public class SandwichUtil {
         Item sandwichItem = Registries.ITEM.get(Identifier.of(MOD_ID, "sandwich")).asItem();
         ItemStack sandwich = getSandwichStack(sandwichItem, sandwichPowers, sandwichName, modelData);
 
-        inventory.markDirty();
-        resultSlot.markDirty();
         inventory.setStack(11, sandwich);
+        inventory.markDirty();
+        //resultSlot.markDirty();
     }
 
     public static @NotNull ItemStack getSandwichStack(Item sandwichItem, List<SandwichPower> sandwichPowers, String sandwichName, int modelData) {

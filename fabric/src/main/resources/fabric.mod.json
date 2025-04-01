@@ -11,7 +11,7 @@
     "homepage": ""
   },
   "license": "All-Rights-Reserved",
-  "icon": "assets/wtmi/icon.png",
+  "icon": "assets/wtmi/icon.jpg",
   "environment": "*",
   "entrypoints": {
     "main": [

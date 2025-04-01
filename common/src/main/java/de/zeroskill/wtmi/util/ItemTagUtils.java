@@ -29,4 +29,6 @@ public class ItemTagUtils {
         Wtmi.getLogger().debug("Checking if " + stack.getItem().toString() + " is a herba mystica: " + stack.isIn(HERBA_MYSTICA_TAG));
         return stack.isIn(HERBA_MYSTICA_TAG);
     }
+
+
 }

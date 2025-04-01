@@ -20,7 +20,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import java.util.Objects;
 import java.util.Random;
 
-public class PokemonSpawnEvent {
+public class PokemonSpawnEventHandler {
 
     // Define the minimum and maximum scale modifiers (80% and 120% of normal size)
     private static float MIN_SCALE; // Now loaded from Wtmi.configData
@@ -45,10 +45,16 @@ public class PokemonSpawnEvent {
         MIN_SCALE  = Wtmi.configData.pokemonSizesMIN_SCALE;
         Wtmi.getLogger().debug("Applied {} MAX_SCALE SETTING |  Result : {}", Wtmi.configData.pokemonSizesMAX_SCALE, MAX_SCALE); //INFO
         Wtmi.getLogger().debug("Applied {} MIN_SCALE SETTING |  Result : {}", Wtmi.configData.pokemonSizesMIN_SCALE, MIN_SCALE);
+        printSizePercentages();
     }
 
     // Method called when a Pokemon spawns
     public static void onPokemonSpawn(SpawnEvent<PokemonEntity> event) {
+        if (!Wtmi.configData.enableDynamicPokemonSizes) {
+            Wtmi.getLogger().debug("Dynamic Pokemon sizes are disabled.  No size modification will occur.");
+            return; // Exit if dynamic sizes are disabled
+        }
+
         Wtmi.getLogger().debug("PokemonSpawnEvent triggered for: {}", Objects.requireNonNull(event.getEntity().getDisplayName()).getString()); //DEBUG - Log that the event fired.  Includes name for easy debugging.
 
         PokemonEntity pokemonEntity = event.getEntity(); // Get the Pokemon entity
@@ -136,13 +142,13 @@ public class PokemonSpawnEvent {
 
         // Determine the size category based on the random value and return the corresponding scale
         if (randomValue <= xxxsMax) return MIN_SCALE_INT;        // XXXS (0)
-        else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);     // XXS (1-30)
-        else if (randomValue <= xsMax) return randomIntFromRange(31, 60);    // XS (31-60)
-        else if (randomValue <= sMax) return randomIntFromRange(61, 99);   // S (61-99)
-        else if (randomValue <= mMax) return randomIntFromRange(100, 159);  // M (100-159)
-        else if (randomValue <= lMax) return randomIntFromRange(160, 195); // L (160-195)
-        else if (randomValue <= xlMax) return randomIntFromRange(196, 241);// XL (196-241)
-        else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);  // XXL (242-254)
+        else if (randomValue <= xxsMax) return randomIntFromRange(1, 24);     // XXS (1-24)
+        else if (randomValue <= xsMax) return randomIntFromRange(25, 59);    // XS (25-59)
+        else if (randomValue <= sMax) return randomIntFromRange(60, 99);   // S (60-99)
+        else if (randomValue <= mMax) return randomIntFromRange(100, 155);  // M (100-155)
+        else if (randomValue <= lMax) return randomIntFromRange(156, 195); // L (156-195)
+        else if (randomValue <= xlMax) return randomIntFromRange(196, 230);// XL (196-230)
+        else if (randomValue <= xxlMax) return randomIntFromRange(231, 254);  // XXL (231-254)
         else return MAX_SCALE_INT; // XXXL (255)
     }
 
@@ -161,9 +167,9 @@ public class PokemonSpawnEvent {
                 xsMax = xxsMax + Wtmi.configData.teensyScale.amplifier0.XS;
                 Wtmi.getLogger().debug("Teensy scale thresholds (Lv. 1) - XXXS: {}, XXS: {}, XS: {}", xxxsMax, xxsMax, xsMax); //DEBUG
                 if (randomValue <= xxxsMax) return MIN_SCALE_INT;
-                else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);
-                else if (randomValue <= xsMax) return randomIntFromRange(31, 60);
-                else return randomIntFromRange(61, 99);
+                else if (randomValue <= xxsMax) return randomIntFromRange(1, 24);
+                else if (randomValue <= xsMax) return randomIntFromRange(25, 59);
+                else return randomIntFromRange(60, 99);
             }
             case 1 -> { // Teensy Lv. 2
                 xxxsMax = Wtmi.configData.teensyScale.amplifier1.XXXS;
@@ -171,9 +177,9 @@ public class PokemonSpawnEvent {
                 xsMax = xxsMax + Wtmi.configData.teensyScale.amplifier1.XS;
                 Wtmi.getLogger().debug("Teensy scale thresholds (Lv. 2) - XXXS: {}, XXS: {}, XS: {}", xxxsMax, xxsMax, xsMax); //DEBUG
                 if (randomValue <= xxxsMax) return MIN_SCALE_INT;
-                else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);
-                else if (randomValue <= xsMax) return randomIntFromRange(31, 60);
-                else return randomIntFromRange(61, 99);
+                else if (randomValue <= xxsMax) return randomIntFromRange(1, 24);
+                else if (randomValue <= xsMax) return randomIntFromRange(25, 59);
+                else return randomIntFromRange(60, 99);
             }
             case 2 -> { // Teensy Lv. 3
                 xxxsMax = Wtmi.configData.teensyScale.amplifier2.XXXS;
@@ -181,9 +187,9 @@ public class PokemonSpawnEvent {
                 xsMax = xxsMax + Wtmi.configData.teensyScale.amplifier2.XS;
                 Wtmi.getLogger().debug("Teensy scale thresholds (Lv. 3) - XXXS: {}, XXS: {}, XS: {}", xxxsMax, xxsMax, xsMax); //DEBUG
                 if (randomValue <= xxxsMax) return MIN_SCALE_INT;
-                else if (randomValue <= xxsMax) return randomIntFromRange(1, 30);
-                else if (randomValue <= xsMax) return randomIntFromRange(31, 60);
-                else return randomIntFromRange(61, 99);
+                else if (randomValue <= xxsMax) return randomIntFromRange(1, 24);
+                else if (randomValue <= xsMax) return randomIntFromRange(25, 59);
+                else return randomIntFromRange(60, 99);
             }
             default -> {
                 Wtmi.getLogger().warn("Invalid amplifier for Teensy Power: {}.  Using default M scale.", amplifier); //WARN - Invalid amplifier.
@@ -192,42 +198,42 @@ public class PokemonSpawnEvent {
         }
     }
 
-    // Calculate the scale based on Humungo Power and its level
     private static int getHumungoScale(int amplifier) {
         float randomValue = new Random().nextFloat() * 100;  // Generate a random number between 0 and 100
         Wtmi.getLogger().debug("Generated random value for Humungo scale: {} with amplifier: {}", randomValue, amplifier); //DEBUG
 
         //Use values from the Wtmi.configData
-        float lMax, xlMax, xxlMax;
+        float lMax, xlMax, xxlMax, xxxlMax;
 
         switch (amplifier) {
             case 0 -> { // Humungo Lv. 1
                 lMax = Wtmi.configData.humungoScale.amplifier0.L;
                 xlMax = lMax + Wtmi.configData.humungoScale.amplifier0.XL;
-                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier0.XXXL;
+                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier0.XXL;
                 Wtmi.getLogger().debug("Humungo scale thresholds (Lv. 1) - L: {}, XL: {}, XXL: {}", lMax, xlMax, xxlMax); //DEBUG
-                if (randomValue <= lMax) return randomIntFromRange(161, 195);
-                else if (randomValue <= xlMax) return randomIntFromRange(196, 241);
-                else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);
-                else return MAX_SCALE_INT;
+                if (randomValue <= lMax) return randomIntFromRange(156, 195);
+                else if (randomValue <= xlMax) return randomIntFromRange(196, 230);
+                else if (randomValue <= xxlMax) return randomIntFromRange(231, 254);
+                else return MAX_SCALE_INT; // XXXL
             }
             case 1 -> { // Humungo Lv. 2
                 lMax = Wtmi.configData.humungoScale.amplifier1.L;
                 xlMax = lMax + Wtmi.configData.humungoScale.amplifier1.XL;
-                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier1.XXXL;
+                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier1.XXL;
                 Wtmi.getLogger().debug("Humungo scale thresholds (Lv. 2) - L: {}, XL: {}, XXL: {}", lMax, xlMax, xxlMax); //DEBUG
-                if (randomValue <= lMax) return randomIntFromRange(161, 195);
-                else if (randomValue <= xlMax) return randomIntFromRange(196, 241);
-                else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);
-                else return MAX_SCALE_INT;
+                if (randomValue <= lMax) return randomIntFromRange(156, 195);
+                else if (randomValue <= xlMax) return randomIntFromRange(196, 230);
+                else if (randomValue <= xxlMax) return randomIntFromRange(231, 254);
+                else return MAX_SCALE_INT; // XXXL
+
             }
             case 2 -> { // Humungo Lv. 3
                 xlMax = Wtmi.configData.humungoScale.amplifier2.XL;
-                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier2.XXXL;
+                xxlMax = xlMax + Wtmi.configData.humungoScale.amplifier2.XXL;
                 Wtmi.getLogger().debug("Humungo scale thresholds (Lv. 3) - XL: {}, XXL: {}", xlMax, xxlMax); //DEBUG
-                if (randomValue <= xlMax) return randomIntFromRange(196, 241);
-                else if (randomValue <= xxlMax) return randomIntFromRange(242, 254);
-                else return MAX_SCALE_INT;
+                if (randomValue <= xlMax) return randomIntFromRange(196, 230);
+                else if (randomValue <= xxlMax) return randomIntFromRange(231, 254);
+                else return MAX_SCALE_INT;  // XXXL
             }
             default -> {
                 Wtmi.getLogger().warn("Invalid amplifier for Humungo Power: {}. Using default M scale.", amplifier);  //WARN - Invalid amplifier.
@@ -235,6 +241,7 @@ public class PokemonSpawnEvent {
             }  // Default to M (127) if the amplifier is invalid
         }
     }
+
 
     // Generate a random integer within an inclusive range [min, max]
     private static int randomIntFromRange(int min, int max) {
@@ -265,4 +272,59 @@ public class PokemonSpawnEvent {
         Wtmi.getLogger().debug("floatToScale result: {}", converted); //DEBUG
         return converted;
     }
+
+    private static void printSizePercentages() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("\nPokemon Size Percentages:\n");
+        builder.append("----------------------------------------\n");
+        builder.append(String.format("%-8s (  %d) | %6.3f%%\n", "XXXS", MIN_SCALE_INT, Wtmi.configData.defaultScale.XXXS));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "XXS", 1, 24, Wtmi.configData.defaultScale.XXS));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "XS", 25, 59, Wtmi.configData.defaultScale.XS));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "S", 60, 99, Wtmi.configData.defaultScale.S));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "M", 100, 155, Wtmi.configData.defaultScale.M));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "L", 156, 195, Wtmi.configData.defaultScale.L));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "XL", 196, 230, Wtmi.configData.defaultScale.XL));
+        builder.append(String.format("%-8s (%d-%d) | %6.3f%%\n", "XXL", 231, 254, Wtmi.configData.defaultScale.XXL));
+        builder.append(String.format("%-8s ( %d) | %6.3f%%\n", "XXXL", MAX_SCALE_INT, 100 - (Wtmi.configData.defaultScale.XXXS + Wtmi.configData.defaultScale.XXS + Wtmi.configData.defaultScale.XS + Wtmi.configData.defaultScale.S + Wtmi.configData.defaultScale.M + Wtmi.configData.defaultScale.L+ Wtmi.configData.defaultScale.XL + Wtmi.configData.defaultScale.XXL )));
+        builder.append("----------------------------------------\n");
+
+        builder.append("Teensy Power:\n");
+        builder.append("  Lv. 1:\n");
+        builder.append(String.format("    %-8s (  %d) | %6.3f%%\n", "XXXS", MIN_SCALE_INT, Wtmi.configData.teensyScale.amplifier0.XXXS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XXS", 1, 24, Wtmi.configData.teensyScale.amplifier0.XXS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XS", 25, 59, Wtmi.configData.teensyScale.amplifier0.XS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "S", 60, 99, 100 - (Wtmi.configData.teensyScale.amplifier0.XXXS + Wtmi.configData.teensyScale.amplifier0.XXS + Wtmi.configData.teensyScale.amplifier0.XS)));
+        builder.append("  Lv. 2:\n");
+        builder.append(String.format("    %-8s (  %d) | %6.3f%%\n", "XXXS", MIN_SCALE_INT, Wtmi.configData.teensyScale.amplifier1.XXXS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XXS", 1, 24, Wtmi.configData.teensyScale.amplifier1.XXS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XS", 25, 59, Wtmi.configData.teensyScale.amplifier1.XS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "S", 60, 99, 100 - (Wtmi.configData.teensyScale.amplifier1.XXXS + Wtmi.configData.teensyScale.amplifier1.XXS + Wtmi.configData.teensyScale.amplifier1.XS)));
+        builder.append("  Lv. 3:\n");
+        builder.append(String.format("    %-8s (  %d) | %6.3f%%\n", "XXXS", MIN_SCALE_INT, Wtmi.configData.teensyScale.amplifier2.XXXS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XXS", 1, 24, Wtmi.configData.teensyScale.amplifier2.XXS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XS", 25, 59, Wtmi.configData.teensyScale.amplifier2.XS));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "S", 60, 99, 100 - (Wtmi.configData.teensyScale.amplifier2.XXXS + Wtmi.configData.teensyScale.amplifier2.XXS + Wtmi.configData.teensyScale.amplifier2.XS)));
+        builder.append("----------------------------------------\n");
+
+        builder.append("Humungo Power:\n");
+        builder.append("  Lv. 1:\n");
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "L", 156, 195, Wtmi.configData.humungoScale.amplifier0.L));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XL", 196, 230, Wtmi.configData.humungoScale.amplifier0.XL));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XXL", 231, 254, Wtmi.configData.humungoScale.amplifier0.XXL));
+        builder.append(String.format("    %-8s ( %d) | %6.3f%%\n", "XXXL", MAX_SCALE_INT, 100-(Wtmi.configData.humungoScale.amplifier0.L + Wtmi.configData.humungoScale.amplifier0.XL + Wtmi.configData.humungoScale.amplifier0.XXL)));
+        builder.append("  Lv. 2:\n");
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "L", 156, 195, Wtmi.configData.humungoScale.amplifier1.L));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XL", 196, 230, Wtmi.configData.humungoScale.amplifier1.XL));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XXL", 231, 254, Wtmi.configData.humungoScale.amplifier1.XXL));
+        builder.append(String.format("    %-8s ( %d) | %6.3f%%\n", "XXXL", MAX_SCALE_INT, 100-(Wtmi.configData.humungoScale.amplifier1.L + Wtmi.configData.humungoScale.amplifier1.XL + Wtmi.configData.humungoScale.amplifier1.XXL)));
+        builder.append("  Lv. 3:\n");
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XL", 196, 230, Wtmi.configData.humungoScale.amplifier2.XL));
+        builder.append(String.format("    %-8s (%d-%d) | %6.3f%%\n", "XXL", 231, 254, Wtmi.configData.humungoScale.amplifier2.XXL));
+        builder.append(String.format("    %-8s ( %d) | %6.3f%%\n", "XXXL", MAX_SCALE_INT, 100 - (Wtmi.configData.humungoScale.amplifier2.XL + Wtmi.configData.humungoScale.amplifier2.XXL)));
+        builder.append("----------------------------------------\n");
+
+
+        Wtmi.getLogger().info(builder.toString());
+    }
+
 }

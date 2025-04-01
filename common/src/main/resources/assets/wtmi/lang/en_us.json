@@ -324,6 +324,13 @@
   "gui.wtmi.creative_tab_text": "Creative",
   "gui.wtmi.create_sandwich_button_text": "Create",
   "gui.wtmi.sandwich_display_name": "Picnic Table",
+
   "message.wtmi.picnictable.place_fail": "Could not place Picnictable",
-  "entity.minecraft.villager.sandwich_maker": "Dedicated Picnicker"
+
+  "entity.minecraft.villager.sandwich_maker": "Dedicated Picnicker",
+  "entity.minecraft.villager.sandwich_maker.novice": "Novice Picnicker",
+  "entity.minecraft.villager.sandwich_maker.apprentice": "Apprentice Picnicker",
+  "entity.minecraft.villager.sandwich_maker.journeyman": "Journeyman Picnicker",
+  "entity.minecraft.villager.sandwich_maker.expert": "Expert Picnicker",
+  "entity.minecraft.villager.sandwich_maker.master": "Master Picnicker"
 }

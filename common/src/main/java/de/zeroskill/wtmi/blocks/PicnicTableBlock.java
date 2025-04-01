@@ -1,6 +1,7 @@
 package de.zeroskill.wtmi.blocks;
 
 import com.mojang.serialization.MapCodec;
+import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.blockentities.PicnicTableBlockEntity;
 import de.zeroskill.wtmi.enums.TablePart;
 import net.minecraft.block.*;
@@ -187,7 +188,6 @@ public class PicnicTableBlock extends BlockWithEntity {
         }
 
         PicnicTableBlockEntity blockEntity = getBlockEntity(world, pos, state); // Use the new method
-
         if (blockEntity != null) { // Important null check!
             int currentPlayers = state.get(PLAYER_COUNT);
             if (currentPlayers < 2) {

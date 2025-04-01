@@ -2,7 +2,8 @@ modLoader = "javafml"
 loaderVersion = "[2,)"
 #issueTrackerURL = ""
 license = "All Rights Reserved"
-
+# A file name (in the root of the mod JAR) containing a logo for display
+logoFile="assets/wtmi/icon.jpg" #optional
 [[mods]]
 modId = "wtmi"
 version = "${version}"

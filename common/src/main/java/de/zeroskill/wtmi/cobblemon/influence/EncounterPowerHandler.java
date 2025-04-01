@@ -2,9 +2,11 @@ package de.zeroskill.wtmi.cobblemon.influence;
 
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
+import com.cobblemon.mod.common.api.spawning.CobblemonSpawnPools;
 import com.cobblemon.mod.common.api.spawning.CobblemonWorldSpawnerManager;
 import com.cobblemon.mod.common.api.spawning.SpawnCause;
 import com.cobblemon.mod.common.api.spawning.WorldSlice;
+import com.cobblemon.mod.common.api.spawning.condition.SpawningPrecalculation;
 import com.cobblemon.mod.common.api.spawning.context.SpawningContext;
 import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnDetail;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
@@ -166,7 +168,10 @@ public class EncounterPowerHandler {
 
 
     private static Species getSpeciesFromDetail(PokemonSpawnDetail pDetail) {
-        if (pDetail.getPokemon().getSpecies() == null) return null;
+        if (pDetail.getPokemon().getSpecies() == null) {
+            Wtmi.getLogger().warn("No species found for " + pDetail.getPokemon());
+            return null;
+        }
         return PokemonSpecies.INSTANCE.getByName(pDetail.getPokemon().getSpecies());
     }
 

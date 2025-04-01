@@ -192,8 +192,7 @@
         },
         "price_multiplier": 0.05,
         "max_uses": 16,
-        "experience": 3,
-        "sell_extra": { "item": "minecraft:bucket", "count": 1 }
+        "experience": 3
       }
     },
     {
@@ -208,8 +207,7 @@
         },
         "price_multiplier": 0.05,
         "max_uses": 16,
-        "experience": 1,
-        "sell_extra": { "item": "minecraft:bucket", "count": 1 }
+        "experience": 1
       }
     }
   ],
@@ -756,8 +754,7 @@
         },
         "price_multiplier": 0.05,
         "max_uses": 16,
-        "experience": 10,
-        "sell_extra": { "item": "minecraft:bucket", "count": 1 }
+        "experience": 10
       }
     },
     {
