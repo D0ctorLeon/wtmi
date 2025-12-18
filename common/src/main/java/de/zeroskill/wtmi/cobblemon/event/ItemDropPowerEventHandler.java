@@ -31,7 +31,7 @@ public class ItemDropPowerEventHandler {
                     return Unit.INSTANCE; // Explicitly return Unit.INSTANCE for Kotlin's Unit type
                 }
         );
-        Wtmi.getLogger().info("Registered DroppedLootEvent with priority: {}", priority);
+        //Wtmi.getLogger().info("Registered DroppedLootEvent with priority: {}", priority);
     }
 
     public static void onDroppedLootEvent(LootDroppedEvent event) {
@@ -41,32 +41,32 @@ public class ItemDropPowerEventHandler {
         Entity eventEntity = event.getEntity();
 
         if (eventEntity instanceof PokemonEntity pokemonEntity) {
-            Wtmi.getLogger().debug("Loot dropped from PokemonEntity: {}", Objects.requireNonNull(pokemonEntity.getDisplayName()).getString());
+            //Wtmi.getLogger().debug("Loot dropped from PokemonEntity: {}", Objects.requireNonNull(pokemonEntity.getDisplayName()).getString());
             ElementalType primaryType = pokemonEntity.getPokemon().getPrimaryType();
             ElementalType secondaryType = pokemonEntity.getPokemon().getSecondaryType();
 
             // Check if the player is not null and has status effects
             if (player != null) {
-                Wtmi.getLogger().debug("Checking status effects for player: {}", Objects.requireNonNull(player.getDisplayName()).getString());
+                //Wtmi.getLogger().debug("Checking status effects for player: {}", Objects.requireNonNull(player.getDisplayName()).getString());
                 for (StatusEffectInstance effectInstance : player.getStatusEffects()) {
                     RegistryEntry<StatusEffect> effectEntry = effectInstance.getEffectType();
                     StatusEffect effect = effectEntry.value();
 
 
                     if (effect instanceof SandwichPowerEffect sandwichPowerEffect) {
-                        Wtmi.getLogger().debug("Found SandwichPowerEffect: {}", effect.getName().getString());
+                        //Wtmi.getLogger().debug("Found SandwichPowerEffect: {}", effect.getName().getString());
                         // Check if the effect is Item Drop Power and matches either the primary or secondary type
                         if (sandwichPowerEffect.getPowerType() == PowerType.ITEM_DROP_POWER &&
                                 (sandwichPowerEffect.getElementalType() == primaryType ||
                                         sandwichPowerEffect.getElementalType() == secondaryType)) {
 
-                            Wtmi.getLogger().info("Applying Item Drop Power to loot drops.");
+                            //Wtmi.getLogger().info("Applying Item Drop Power to loot drops.");
 
                             // Calculate the multiplier based on the amplifier level
                             int amplifier = effectInstance.getAmplifier();
                             float multiplier = calculateMultiplier(amplifier);
 
-                            Wtmi.getLogger().debug("Item Drop Power multiplier: {}, amplifier: {}", multiplier, amplifier);
+                            //Wtmi.getLogger().debug("Item Drop Power multiplier: {}, amplifier: {}", multiplier, amplifier);
 
                             // Create a new list to hold the modified drops with potential duplicates
                             List<DropEntry> modifiedDrops = calculateModifiedDrops(dropEntryList, amplifier, multiplier);
@@ -75,7 +75,7 @@ public class ItemDropPowerEventHandler {
                             dropEntryList.clear(); // Clear the existing drops
                             dropEntryList.addAll(modifiedDrops); // Add the modified drops
 
-                            Wtmi.getLogger().debug("Original drops: {}, Modified drops: {}", dropEntryList.size(), modifiedDrops.size());
+                            //Wtmi.getLogger().debug("Original drops: {}, Modified drops: {}", dropEntryList.size(), modifiedDrops.size());
 
                             // Exit the loop as we've applied the effect
                             break;
@@ -83,11 +83,11 @@ public class ItemDropPowerEventHandler {
                     }
                 }
             } else {
-                Wtmi.getLogger().debug("Player is null, no status effects to check.");
+                //Wtmi.getLogger().debug("Player is null, no status effects to check.");
             }
         } else {
             assert eventEntity != null;
-            Wtmi.getLogger().debug("Loot dropped from non-PokemonEntity: {}", Objects.requireNonNull(eventEntity.getDisplayName()).getString());
+            //Wtmi.getLogger().debug("Loot dropped from non-PokemonEntity: {}", Objects.requireNonNull(eventEntity.getDisplayName()).getString());
         }
     }
 
@@ -102,7 +102,7 @@ public class ItemDropPowerEventHandler {
             default ->
                     Wtmi.configData.itemDropPower.baseAdditionalItemDrop + (amplifier * Wtmi.configData.itemDropPower.extraItemDropPerAmplifier);
         };
-        Wtmi.getLogger().debug("Calculated multiplier: {} for amplifier: {}", multiplier, amplifier);
+        //Wtmi.getLogger().debug("Calculated multiplier: {} for amplifier: {}", multiplier, amplifier);
         return multiplier;
     }
 
@@ -111,20 +111,20 @@ public class ItemDropPowerEventHandler {
      */
     private static List<DropEntry> calculateModifiedDrops(List<DropEntry> originalDrops, int amplifier, float multiplier) {
         List<DropEntry> modifiedDrops = new ArrayList<>(originalDrops); // Start with a copy of the original drops
-        Wtmi.getLogger().debug("Calculating modified drops. Original size: {}", originalDrops.size());
+        //Wtmi.getLogger().debug("Calculating modified drops. Original size: {}", originalDrops.size());
 
         // Iterate over original drops to potentially double or more based on amplifier
         for (DropEntry dropEntry : originalDrops) {
             float originalPercentage = dropEntry.getPercentage();
             float newPercentage = originalPercentage * multiplier;
-            Wtmi.getLogger().debug("Original drop percentage: {}, New percentage: {}", originalPercentage, newPercentage);
+            //Wtmi.getLogger().debug("Original drop percentage: {}, New percentage: {}", originalPercentage, newPercentage);
 
             // Check if we should add duplicates based on amplifier
             if (amplifier >= 0 && amplifier <= 2) {
                 // Apply chance to double entries based on the new percentage
                 if (Random.Default.nextFloat() * 100F < newPercentage) {
                     modifiedDrops.add(dropEntry); // Add a duplicate
-                    Wtmi.getLogger().debug("Added duplicate drop entry based on percentage chance.");
+                    //Wtmi.getLogger().debug("Added duplicate drop entry based on percentage chance.");
                 }
             } else {
                 // Amplifier greater than 2 guarantees more drops (triples, quadruples, etc.)
@@ -132,10 +132,10 @@ public class ItemDropPowerEventHandler {
                 for (int i = 0; i < guaranteedDuplicates; i++) {
                     modifiedDrops.add(dropEntry); // Add guaranteed duplicates
                 }
-                Wtmi.getLogger().debug("Added {} guaranteed duplicate drop entries.", guaranteedDuplicates);
+                //Wtmi.getLogger().debug("Added {} guaranteed duplicate drop entries.", guaranteedDuplicates);
             }
         }
-        Wtmi.getLogger().debug("Modified drops calculated. New size: {}", modifiedDrops.size());
+        //Wtmi.getLogger().debug("Modified drops calculated. New size: {}", modifiedDrops.size());
         return modifiedDrops;
     }
 }

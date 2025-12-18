@@ -20,7 +20,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
-import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -258,7 +257,7 @@ public class SandwichUtil {
         return stack.isOf(Items.BREAD) || stack.isOf(Registries.ITEM.get(Identifier.of(MOD_ID, "baguette")));
     }
 
-    public static void createSandwichAndConsumeIngredients(Inventory inventory, Slot resultSlot) {
+    public static void createSandwichAndConsumeIngredients(Inventory inventory, int playerCount) {
         boolean hasBread = false;
         int ingredientCount = 0;
         int herbaMysticaCount = 0;
@@ -358,7 +357,8 @@ public class SandwichUtil {
         // Create sandwich item
         Item sandwichItem = Registries.ITEM.get(Identifier.of(MOD_ID, "sandwich")).asItem();
         ItemStack sandwich = getSandwichStack(sandwichItem, sandwichPowers, sandwichName, modelData);
-
+        int count = Math.min(playerCount, sandwich.getMaxCount());
+        sandwich.setCount(count);
         inventory.setStack(11, sandwich);
         inventory.markDirty();
         //resultSlot.markDirty();

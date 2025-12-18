@@ -1,4 +1,4 @@
-package de.zeroskill.wtmi.cobblemon.influence;
+package de.zeroskill.wtmi.cobblemon.spawning.influence;
 
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;

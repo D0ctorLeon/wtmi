@@ -71,7 +71,7 @@ subprojects {
         //mappings loom.officialMojangMappings()
         // Uncomment the following line to use the Yarn mappings | Note: Uncomment officialMojangMappings() above if you want to use Yarn mappings
         mappings loom.layered {
-            mappings "net.fabricmc:yarn:1.21.1+build.3:v2"
+            mappings "net.fabricmc:yarn:$rootProject.yarn_mappings:v2"
             mappings "dev.architectury:yarn-mappings-patch-neoforge:1.21+build.4"
         }
     }

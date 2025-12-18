@@ -1,6 +1,5 @@
 package de.zeroskill.wtmi.init;
 
-import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.enums.PowerType;
 import de.zeroskill.wtmi.platform.RegistryHelper;
@@ -21,7 +20,7 @@ public class StatusEffectInit {
             for (ElementType elementType : ElementType.values()) {
                 String effectName = powerType.name().toLowerCase() + "_" + elementType.name().toLowerCase();
                 Identifier effectId = Identifier.of(MOD_ID, effectName);
-                Wtmi.getLogger().debug(String.valueOf(effectId));;
+                //Wtmi.getLogger().debug(String.valueOf(effectId));;
 
                 // Register the status effect using the provided method
                 Supplier<SandwichPowerEffect> effectSupplier = RegistryHelper.registerStatusEffect(effectName,

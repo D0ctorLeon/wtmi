@@ -2,8 +2,7 @@ package de.zeroskill.wtmi.cobblemon.event;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
-import com.cobblemon.mod.common.api.events.pokemon.ExperienceGainedPostEvent;
-import com.cobblemon.mod.common.api.events.pokemon.ExperienceGainedPreEvent;
+import com.cobblemon.mod.common.api.events.pokemon.ExperienceGainedEvent;
 import com.cobblemon.mod.common.api.moves.MoveTemplate;
 import com.cobblemon.mod.common.api.pokemon.experience.BattleExperienceSource;
 import com.cobblemon.mod.common.api.pokemon.experience.ExperienceSource;
@@ -48,25 +47,25 @@ public class ExperiencePowerEventHandler {
 
     // Method to register both events
     public static void registerAllExperienceEvents(Priority priority) {
-        Wtmi.getLogger().info("Registering ExperiencePreEvent and ExperiencePostEvent");
+        //Wtmi.getLogger().info("Registering ExperiencePreEvent and ExperiencePostEvent");
         registerExperiencePreEvent(priority);
         registerExperiencePostEvent(priority);
     }
 
     // Handler for ExperiencePreEvent
-    private static void onExperiencePreGained(ExperienceGainedPreEvent event) {
+    private static void onExperiencePreGained(ExperienceGainedEvent.Pre event) {
         Pokemon pokemon = event.getPokemon();
         ExperienceSource source = event.getSource();
         int experience = event.getExperience(); // Use primitive int to avoid null handling
 
-        Wtmi.getLogger().debug("Event received for Pokemon={}, Initial Experience={}, Source={}", pokemon.getDisplayName(), experience, source);
+        //Wtmi.getLogger().debug("Event received for Pokemon={}, Initial Experience={}, Source={}", pokemon.getDisplayName(true), experience, source);
 
         // Check if the source is a BattleExperienceSource and if the battle is PvW
         if (source instanceof BattleExperienceSource battleExperienceSource) {
             if (battleExperienceSource.getBattle().isPvW()) {
                 List<BattlePokemon> facedPokemon = battleExperienceSource.getFacedPokemon();
 
-                Wtmi.getLogger().debug("Battle is PvW, facedPokemon count={}", facedPokemon.size()); //Should be 1 every time ?
+                //Wtmi.getLogger().debug("Battle is PvW, facedPokemon count={}", facedPokemon.size()); //Should be 1 every time ?
 
                 boolean experienceModified = false; // Track if experience has been modified
 
@@ -76,19 +75,19 @@ public class ExperiencePowerEventHandler {
                     Pokemon effectedPokemon = battlePokemon.getEffectedPokemon();
 
                     // Debugging message for non-null entity
-                    Wtmi.getLogger().debug("Entity is not null {}", effectedPokemon.getDisplayName());
+                    //Wtmi.getLogger().debug("Entity is not null {}", effectedPokemon.getDisplayName(true));
 
                     ElementalType primaryType = effectedPokemon.getPrimaryType();
-                    Wtmi.getLogger().debug("PokemonEntity primaryType={}", primaryType.getName());
+                    //Wtmi.getLogger().debug("PokemonEntity primaryType={}", primaryType.getName());
                     ElementalType secondaryType = effectedPokemon.getSecondaryType();
                     if (secondaryType != null) {
-                        Wtmi.getLogger().debug("PokemonEntity secondaryType={}", secondaryType.getName());
+                        //Wtmi.getLogger().debug("PokemonEntity secondaryType={}", secondaryType.getName());
                     }
 
                     // Retrieve the list of players involved in the battle
                     List<ServerPlayerEntity> players = battleExperienceSource.getBattle().getPlayers();
 
-                    Wtmi.getLogger().debug("Number of players in battle={}", players.size());
+                    //Wtmi.getLogger().debug("Number of players in battle={}", players.size());
 
                     for (ServerPlayerEntity player : players) {
                         // Check if the player has any relevant status effect
@@ -97,7 +96,7 @@ public class ExperiencePowerEventHandler {
                             StatusEffect effect = effectEntry.value();
 
                             if (effect instanceof SandwichPowerEffect sandwichPowerEffect) {
-                                Wtmi.getLogger().debug("Player has SandwichPowerEffect, checking power type...");
+                                //Wtmi.getLogger().debug("Player has SandwichPowerEffect, checking power type...");
 
                                 // Check if the effect is EXP_POINT_POWER and matches the Pokemon's type
                                 if (sandwichPowerEffect.getPowerType() == PowerType.EXP_POINT_POWER &&
@@ -105,7 +104,7 @@ public class ExperiencePowerEventHandler {
                                                 sandwichPowerEffect.getElementalType() == secondaryType)) {
 
                                     // Debugging message for matching power type
-                                    Wtmi.getLogger().debug("Matching EXP_POINT_POWER found for player, applying multiplier...");
+                                    //Wtmi.getLogger().debug("Matching EXP_POINT_POWER found for player, applying multiplier...");
 
                                     // Get the amplifier level and calculate the experience multiplier
                                     int amplifier = effectInstance.getAmplifier();
@@ -127,13 +126,13 @@ public class ExperiencePowerEventHandler {
                                     }
 
                                     // Debugging message for experience calculation
-                                    Wtmi.getLogger().debug("Amplifier={}, Multiplier={}", amplifier, multiplier);
+                                    //Wtmi.getLogger().debug("Amplifier={}, Multiplier={}", amplifier, multiplier);
 
                                     // Apply the multiplier to the experience
                                     experience = Math.round(experience * multiplier);
 
                                     // Debugging message for modified experience
-                                    Wtmi.getLogger().debug("Experience after applying multiplier={}", experience);
+                                    //Wtmi.getLogger().debug("Experience after applying multiplier={}", experience);
 
                                     // Set flag to indicate experience was modified
                                     experienceModified = true;
@@ -146,14 +145,14 @@ public class ExperiencePowerEventHandler {
 
                         // Stop checking other players if experience is already modified
                         if (experienceModified) {
-                            Wtmi.getLogger().debug("Experience has been modified, exiting player loop.");
+                            //Wtmi.getLogger().debug("Experience has been modified, exiting player loop.");
                             break;
                         }
                     }
 
                     // Stop checking other entities if experience is already modified
                     if (experienceModified) {
-                        Wtmi.getLogger().debug("Experience has been modified, exiting main loop.");
+                        //Wtmi.getLogger().debug("Experience has been modified, exiting main loop.");
                         break;
                     }
                 }
@@ -164,15 +163,15 @@ public class ExperiencePowerEventHandler {
         event.setExperience(experience);
 
         // Debugging message for final experience set in the event
-        Wtmi.getLogger().debug("Final experience set for event={}", experience);
+        //Wtmi.getLogger().debug("Final experience set for event={}", experience);
 
         // Example logic to handle the event
-        Wtmi.getLogger().debug("Experience Pre-Gained: Pokemon={}, SourceBattle={}, Experience={}", pokemon.getDisplayName(), source.isBattle(), experience);
+        //Wtmi.getLogger().debug("Experience Pre-Gained: Pokemon={}, SourceBattle={}, Experience={}", pokemon.getDisplayName(true), source.isBattle(), experience);
     }
 
 
     // Handler for ExperiencePostEvent
-    private static void onExperiencePostGained(ExperienceGainedPostEvent event) {
+    private static void onExperiencePostGained(ExperienceGainedEvent.Post event) {
         Pokemon pokemon = event.getPokemon();
         ExperienceSource source = event.getSource();
         int experience = event.getExperience();
@@ -181,6 +180,6 @@ public class ExperiencePowerEventHandler {
         Set<MoveTemplate> learnedMoves = event.getLearnedMoves();
 
         // Example logic to handle the event
-        Wtmi.getLogger().debug("Experience Post-Gained: Pokemon={}, SourceBattle={}, Experience={}, Previous Level={}, Current Level={}, Learned Moves={}", pokemon.getDisplayName(), source.isBattle(), experience, previousLevel, currentLevel, learnedMoves.size());
+        //Wtmi.getLogger().debug("Experience Post-Gained: Pokemon={}, SourceBattle={}, Experience={}, Previous Level={}, Current Level={}, Learned Moves={}", pokemon.getDisplayName(true), source.isBattle(), experience, previousLevel, currentLevel, learnedMoves.size());
     }
 }

@@ -29,9 +29,9 @@
       ],
       "powers": [
         {
-          "catching_power_normal": 3,
-          "item_drop_power_ice": 3,
-          "title_power_ghost": 3
+          "catching_power_normal": 300,
+          "item_drop_power_ice": 2,
+          "title_power_dragon": 3
         }
       ]
     }

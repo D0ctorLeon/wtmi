@@ -4,16 +4,20 @@ import com.mojang.serialization.MapCodec;
 import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.blockentities.PicnicTableBlockEntity;
 import de.zeroskill.wtmi.enums.TablePart;
+import de.zeroskill.wtmi.util.TableLimitManager;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.*;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
@@ -26,75 +30,34 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class PicnicTableBlock extends BlockWithEntity {
 
-    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<TablePart> PART = EnumProperty.of("part", TablePart.class);
     public static final IntProperty PLAYER_COUNT = IntProperty.of("player_count", 0, 2);
 
-    protected static final VoxelShape SHAPE_LEFT;
-    protected static final VoxelShape SHAPE_RIGHT;
+    // Cache to store the calculated shapes for every direction
+    private final Map<Direction, VoxelShape> leftShapes = new EnumMap<>(Direction.class);
+    private final Map<Direction, VoxelShape> rightShapes = new EnumMap<>(Direction.class);
 
-    static {
-        SHAPE_LEFT = VoxelShapes.union(
-                // LEG2
-                VoxelShapes.cuboid(12.0 / 16.0, 0.0, 12.0 / 16.0, 14.0 / 16.0, 12.0 / 16.0, 14.0 / 16.0),
-                // LEG3
-                VoxelShapes.cuboid(12.0 / 16.0, 0.0, 3.0 / 16.0, 14.0 / 16.0, 12.0 / 16.0, 5.0 / 16.0),
-                // table1
-                VoxelShapes.cuboid(0.0, 12.0 / 16.0, 1.0 / 16.0, 1.0, 14.0 / 16.0, 1.0),
-                // longtablepane1
-                VoxelShapes.cuboid(0.0, 10.0 / 16.0, 4.0 / 16.0, 12.0 / 16.0, 12.0 / 16.0, 4.0 / 16.0),
-                // longtablepane2
-                VoxelShapes.cuboid(0.0, 10.0 / 16.0, 13.0 / 16.0, 12.0 / 16.0, 12.0 / 16.0, 13.0 / 16.0),
-                // longclothpane2
-                VoxelShapes.cuboid(0.0, 12.0 / 16.0, 0.99 / 16.0, 1.0, 14.25 / 16.0, 0.99 / 16.0),
-                // longclothpane3
-                VoxelShapes.cuboid(0.0, 12.0 / 16.0, 16.01 / 16.0, 1.0, 14.25 / 16.0, 16.01 / 16.0),
-                // tablecloth
-                VoxelShapes.cuboid(0.0, 14.0 / 16.0, 1.0 / 16.0, 1.0, 14.25 / 16.0, 1.0),
-                // shortableclothpane2
-                VoxelShapes.cuboid(16.01 / 16.0, 12.0 / 16.0, 1.0 / 16.0, 16.01 / 16.0, 14.25 / 16.0, 1.0),
-                // shortablepane2
-                VoxelShapes.cuboid(13.0 / 16.0, 10.0 / 16.0, 3.0 / 16.0, 13.0 / 16.0, 12.0 / 16.0, 12.0 / 16.0)
-        );
-
-        SHAPE_RIGHT = VoxelShapes.union(
-                // tablecloth
-                VoxelShapes.cuboid(0.0 / 16.0, 14.0 / 16.0, 1.0 / 16.0, 1.0, 14.25 / 16.0, 1.0),
-                // longclothpane4
-                VoxelShapes.cuboid(0.0 / 16.0, 12.0 / 16.0, 16.01 / 16.0, 1.0, 14.25 / 16.0, 16.01 / 16.0),
-                // longclothpane3
-                VoxelShapes.cuboid(0.0 / 16.0, 12.0 / 16.0, 0.99 / 16.0, 1.0, 14.25 / 16.0, 0.99 / 16.0),
-                // shortableclothpane1
-                VoxelShapes.cuboid(-0.01 / 16.0, 12.0 / 16.0, 1.0 / 16.0, -0.01 / 16.0, 14.25 / 16.0, 1.0),
-                // table2
-                VoxelShapes.cuboid(0.0 / 16.0, 12.0 / 16.0, 1.0 / 16.0, 1.0, 14.0 / 16.0, 1.0),
-                // LEG1
-                VoxelShapes.cuboid(2.0 / 16.0, 0.0 / 16.0, 12.0 / 16.0, 4.0 / 16.0, 12.0 / 16.0, 14.0 / 16.0),
-                // shortablepane1
-                VoxelShapes.cuboid(3.0 / 16.0, 10.0 / 16.0, 3.0 / 16.0, 3.0 / 16.0, 12.0 / 16.0, 12.0 / 16.0),
-                // LEG4
-                VoxelShapes.cuboid(2.0 / 16.0, 0.0 / 16.0, 3.0 / 16.0, 4.0 / 16.0, 12.0 / 16.0, 5.0 / 16.0),
-                // longtablepane3
-                VoxelShapes.cuboid(4.0 / 16.0, 10.0 / 16.0, 13.0 / 16.0, 1.0, 12.0 / 16.0, 13.0 / 16.0),
-                // longtablepane2
-                VoxelShapes.cuboid(4.0 / 16.0, 10.0 / 16.0, 4.0 / 16.0, 1.0, 12.0 / 16.0, 4.0 / 16.0)
-        );
-    }
-
-    @Override
-    protected MapCodec<? extends BlockWithEntity> getCodec() {
-        return null;
-    }
     public PicnicTableBlock(Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState()
                 .with(FACING, Direction.NORTH)
                 .with(PART, TablePart.LEFT)
                 .with(PLAYER_COUNT, 0));
+
+        // Calculate the shapes once when the game starts
+        generateShapes();
+    }
+
+    @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return null;
     }
 
     @Override
@@ -107,73 +70,70 @@ public class PicnicTableBlock extends BlockWithEntity {
         builder.add(FACING, PART, PLAYER_COUNT);
     }
 
+    /**
+     * Calculates where the block should be placed.
+     * Logic: We place the LEFT part. The RIGHT part must be to the Clockwise direction.
+     */
     @Override
     public BlockState getPlacementState(ItemPlacementContext context) {
-        Direction direction = context.getHorizontalPlayerFacing().getOpposite();
-        BlockPos blockPos = context.getBlockPos();
-        //Correct offset
-        BlockPos otherBlockPos = blockPos.offset(TablePart.LEFT.getDirection(direction));
+        Direction playerFacing = context.getHorizontalPlayerFacing().getOpposite();
+        BlockPos pos = context.getBlockPos();
         World world = context.getWorld();
 
-        if (world.getBlockState(blockPos).canReplace(context) && world.getBlockState(otherBlockPos).canReplace(context)) {
-            return this.getDefaultState().with(FACING, direction).with(PART, TablePart.LEFT);
+        // FIX: rotateYCounterClockwise statt rotateYClockwise
+        // Damit landet der rechte Teil bei West-Facing auf Z+1 (169) statt Z-1 (167)
+        Direction sideDirection = playerFacing.rotateYCounterclockwise();
+        BlockPos otherPos = pos.offset(sideDirection);
+
+        if (world.getBlockState(pos).canReplace(context) && world.getBlockState(otherPos).canReplace(context)) {
+            return this.getDefaultState().with(FACING, playerFacing).with(PART, TablePart.LEFT);
         }
         return null;
     }
 
+    /**
+     * Logic for placing the second half (Right part)
+     */
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         super.onPlaced(world, pos, state, placer, itemStack);
         if (!world.isClient) {
             Direction facing = state.get(FACING);
-            //Place right part
-            BlockPos otherBlockPos = pos.offset(TablePart.LEFT.getDirection(facing));
-            world.setBlockState(otherBlockPos, state.with(PART, TablePart.RIGHT).with(PLAYER_COUNT, 0), Block.NOTIFY_ALL);
-            world.addBlockEntity(Objects.requireNonNull(this.createBlockEntity(otherBlockPos, world.getBlockState(otherBlockPos))));
 
-            // Set the custom name of main block
-            if (this.createBlockEntity(pos,state) instanceof PicnicTableBlockEntity) {
-                ((PicnicTableBlockEntity) Objects.requireNonNull(this.createBlockEntity(pos, state))).setCustomName(itemStack.getName());
-            }
-        }
-    }
+            // FIX: Auch hier CounterClockwise nutzen, damit der Block an der richtigen Stelle erscheint
+            BlockPos rightPartPos = pos.offset(facing.rotateYCounterclockwise());
 
-    @Override
-    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient) {
-            TablePart part = state.get(PART);
-            Direction facing = state.get(FACING);
-            BlockPos otherBlockPos = pos.offset(part.getDirection(facing));
+            world.setBlockState(rightPartPos, state.with(PART, TablePart.RIGHT).with(PLAYER_COUNT, 0), Block.NOTIFY_ALL);
 
-            PicnicTableBlockEntity blockEntity = getBlockEntity(world, pos, state); // Use getBlockEntity
-
-            if (blockEntity != null) { // Null check here too
-                DefaultedList<ItemStack> inventory = blockEntity.getItems(); // Access through the master entity
-                for (ItemStack stack : inventory) {
-                    if (!stack.isEmpty()) {
-                        ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), stack);
-                    }
+            if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity tableEntity) {
+                if (itemStack.getComponents().contains(DataComponentTypes.CUSTOM_NAME)) {
+                    tableEntity.getComponents().getOrDefault(DataComponentTypes.CUSTOM_NAME, itemStack.getName());
                 }
-                blockEntity.clear(); // Clear through the master entity
-            }
-
-            BlockState otherBlockState = world.getBlockState(otherBlockPos);
-            if (otherBlockState.getBlock() == this) {
-                world.setBlockState(otherBlockPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
             }
         }
-        return super.onBreak(world, pos, state, player);
     }
 
+    /**
+     * Prevents Ghost Blocks. If one part is broken, break the other.
+     */
     @Override
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
-        TablePart part = state.get(PART);
         Direction facing = state.get(FACING);
+        TablePart part = state.get(PART);
 
-        Direction expectedDirection = part.getDirection(facing);
+        Direction otherPartDirection;
 
-        if (direction == expectedDirection) {
-            if (!(neighborState.getBlock() == this && neighborState.get(PART) != part)) {
+        // FIX: Logik umgedreht
+        if (part == TablePart.LEFT) {
+            // Wenn ich LINKS bin, ist mein Partner jetzt GEGEN den Uhrzeigersinn (CCW)
+            otherPartDirection = facing.rotateYCounterclockwise();
+        } else {
+            // Wenn ich RECHTS bin, ist mein Partner (Main) jetzt IM Uhrzeigersinn (CW)
+            otherPartDirection = facing.rotateYClockwise();
+        }
+
+        if (direction == otherPartDirection) {
+            if (!neighborState.isOf(this) || neighborState.get(PART) == part || neighborState.get(FACING) != facing) {
                 return Blocks.AIR.getDefaultState();
             }
         }
@@ -181,129 +141,139 @@ public class PicnicTableBlock extends BlockWithEntity {
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
+    /**
+     * Drops items only when the main part is broken.
+     */
+    @Override
+    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.isOf(newState.getBlock())) {
+            // Decrement limit if broken
+            if (!world.isClient && state.get(PART) == TablePart.LEFT) {
+                if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity be && be.getOwner() != null) {
+                    TableLimitManager.get((ServerWorld)world).removeTable(be.getOwner());
+                }
+            }
+            // Only drop items if this was the LEFT (Main) part
+            if (state.get(PART) == TablePart.LEFT) {
+                BlockEntity blockEntity = world.getBlockEntity(pos);
+                if (blockEntity instanceof PicnicTableBlockEntity tableEntity) {
+                    ItemScatterer.spawn(world, pos, tableEntity.getItems());
+                    world.updateComparators(pos, this);
+                }
+            }
+            // If it was the Right part, we do nothing (the NeighborUpdate will kill the Left part, which drops items)
+
+            super.onStateReplaced(state, world, pos, newState, moved);
+        }
+    }
+
+    @Override
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (!world.isClient && player.isCreative()) {
+            TablePart part = state.get(PART);
+            Direction facing = state.get(FACING);
+
+            // FIX: Logik analog zu getStateForNeighborUpdate angepasst
+            Direction dirToOther = (part == TablePart.LEFT) ? facing.rotateYCounterclockwise() : facing.rotateYClockwise();
+
+            BlockPos otherPos = pos.offset(dirToOther);
+            BlockState otherState = world.getBlockState(otherPos);
+
+            if (otherState.isOf(this) && otherState.get(PART) != part) {
+                world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+            }
+        }
+        return super.onBreak(world, pos, state, player);
+    }
+
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (world.isClient) {
-            return ActionResult.SUCCESS;
-        }
+        if (world.isClient) return ActionResult.SUCCESS;
 
-        PicnicTableBlockEntity blockEntity = getBlockEntity(world, pos, state); // Use the new method
-        if (blockEntity != null) { // Important null check!
-            int currentPlayers = state.get(PLAYER_COUNT);
-            if (currentPlayers < 2) {
-                world.setBlockState(pos, state.with(PLAYER_COUNT, currentPlayers + 1), Block.NOTIFY_ALL);
+        if (state.get(PART) == TablePart.RIGHT) {
+            // FIX: Wenn wir RECHTS sind, liegt der Hauptblock (LINKS) jetzt IM Uhrzeigersinn (Clockwise)
+            Direction dirToMain = state.get(FACING).rotateYClockwise();
+
+            BlockPos mainPos = pos.offset(dirToMain);
+            BlockState mainState = world.getBlockState(mainPos);
+            if (mainState.isOf(this)) {
+                return this.onUse(mainState, world, mainPos, player, hit);
             }
-
-            player.openHandledScreen(blockEntity);
-            return ActionResult.CONSUME;
+            return ActionResult.PASS;
         }
 
+        PicnicTableBlockEntity blockEntity = (PicnicTableBlockEntity) world.getBlockEntity(pos);
+        if (blockEntity != null) {
+            // Try to open
+            if (blockEntity.tryOpen(player)) {
+                player.openHandledScreen(blockEntity);
+            }
+            return ActionResult.SUCCESS; // Hand swing even if denied, to show interaction
+        }
         return ActionResult.PASS;
     }
 
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            int currentPlayers = state.get(PLAYER_COUNT);
-            if (currentPlayers > 0) {
-                world.setBlockState(pos, state.with(PLAYER_COUNT, currentPlayers - 1), Block.NOTIFY_ALL);
-            }
-        }
-
-        super.onStateReplaced(state, world, pos, newState, moved);
-    }
+    /* ---------------- VOXEL SHAPE LOGIC ---------------- */
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         Direction facing = state.get(FACING);
-        TablePart part = state.get(PART);
-        return getRotatedShape(facing, part);
+        return (state.get(PART) == TablePart.LEFT) ? leftShapes.get(facing) : rightShapes.get(facing);
     }
 
-    @Override
-    public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        Direction facing = state.get(FACING);
-        TablePart part = state.get(PART);
-        return getRotatedShape(facing, part);
-    }
-    @Override
-    public VoxelShape getRaycastShape(BlockState state, BlockView world, BlockPos pos)
-    {
-        return VoxelShapes.empty();
+    private void generateShapes() {
+        // --- LEFT PART SHAPES (Filtered from JSON) ---
+        // Coordinates: x, y, z divided by 16.0
+        VoxelShape leftBase = VoxelShapes.union(
+                // Table Top (Based on "table1": 0, 12, 1 to 16, 14, 16)
+                VoxelShapes.cuboid(0.0, 12.0/16.0, 1.0/16.0, 1.0, 14.0/16.0, 1.0),
+
+                // Leg Back (Based on "LEG2": 12, 0, 12 to 14, 12, 14)
+                VoxelShapes.cuboid(12.0/16.0, 0.0, 12.0/16.0, 14.0/16.0, 12.0/16.0, 14.0/16.0),
+
+                // Leg Front (Based on "LEG3": 12, 0, 3 to 14, 12, 5)
+                VoxelShapes.cuboid(12.0/16.0, 0.0, 3.0/16.0, 14.0/16.0, 12.0/16.0, 5.0/16.0)
+        );
+
+        // --- RIGHT PART SHAPES (Filtered from JSON) ---
+        VoxelShape rightBase = VoxelShapes.union(
+                // Table Top (Based on "table2": 0, 12, 1 to 16, 14, 16)
+                VoxelShapes.cuboid(0.0, 12.0/16.0, 1.0/16.0, 1.0, 14.0/16.0, 1.0),
+
+                // Leg Back (Based on "LEG1": 2, 0, 12 to 4, 12, 14)
+                VoxelShapes.cuboid(2.0/16.0, 0.0, 12.0/16.0, 4.0/16.0, 12.0/16.0, 14.0/16.0),
+
+                // Leg Front (Based on "LEG4": 2, 0, 3 to 4, 12, 5)
+                VoxelShapes.cuboid(2.0/16.0, 0.0, 3.0/16.0, 4.0/16.0, 12.0/16.0, 5.0/16.0)
+        );
+
+        // Register rotations (North, East, South, West)
+        registerRotatedShapes(leftBase, leftShapes);
+        registerRotatedShapes(rightBase, rightShapes);
     }
 
-    private VoxelShape getRotatedShape(Direction direction, TablePart part) {
-        VoxelShape baseShape = (part == TablePart.LEFT) ? SHAPE_LEFT : SHAPE_RIGHT;
-        return switch (direction) {
-            case EAST -> rotateShape(baseShape,90);
-            case SOUTH -> rotateShape(baseShape,180);
-            case WEST -> rotateShape(baseShape,270);
-            default -> baseShape;
-        };
+    private void registerRotatedShapes(VoxelShape baseShape, Map<Direction, VoxelShape> map) {
+        map.put(Direction.NORTH, baseShape);
+        map.put(Direction.EAST, rotateShape(baseShape, 1));
+        map.put(Direction.SOUTH, rotateShape(baseShape, 2));
+        map.put(Direction.WEST, rotateShape(baseShape, 3));
     }
 
-    private VoxelShape rotateShape(VoxelShape shape,int angle) {
+    // Mathematical rotation for exact VoxelShape caching
+    private VoxelShape rotateShape(VoxelShape shape, int times) {
         VoxelShape[] buffer = new VoxelShape[]{shape, VoxelShapes.empty()};
-
-        shape.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> {
-            switch (angle) {
-                case 90 -> buffer[1] = VoxelShapes.union(buffer[1], VoxelShapes.cuboid(
-                        1 - maxZ, minY, minX,
-                        1 - minZ, maxY, maxX
-                ));
-                case 180 -> buffer[1] = VoxelShapes.union(buffer[1], VoxelShapes.cuboid(
-                        1 - maxX, minY, 1 - maxZ,
-                        1 - minX, maxY, 1 - minZ
-                ));
-                case 270 -> buffer[1] = VoxelShapes.union(buffer[1], VoxelShapes.cuboid(
-                        minZ, minY, 1 - maxX,
-                        maxZ, maxY, 1 - minX
-                ));
-                default -> buffer[1] = VoxelShapes.union(buffer[1], VoxelShapes.cuboid(
-                        minX, minY, minZ,
-                        maxX, maxY, maxZ
-                ));
-            }
-        });
-
-        return buffer[1];
-    }
-
-    @Override
-    public BlockState rotate(BlockState state, BlockRotation rotation) {
-        return state.with(FACING, rotation.rotate(state.get(FACING)));
-    }
-
-    @Override
-    public BlockState mirror(BlockState state, BlockMirror mirror) {
-        BlockState rotatedState = state.rotate(mirror.getRotation(state.get(FACING)));
-        return rotatedState.with(PART, state.get(PART) == TablePart.LEFT ? TablePart.RIGHT : TablePart.LEFT);
+        for (int i = 0; i < times; i++) {
+            buffer[1] = VoxelShapes.empty();
+            buffer[0].forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> buffer[1] = VoxelShapes.union(buffer[1],
+                    VoxelShapes.cuboid(1 - maxZ, minY, minX, 1 - minZ, maxY, maxX)));
+            buffer[0] = buffer[1];
+        }
+        return buffer[0];
     }
 
     @Nullable
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new PicnicTableBlockEntity(pos, state);
-    }
-    private PicnicTableBlockEntity getBlockEntity(World world, BlockPos pos, BlockState state) {
-        if (state.getBlock() != this) {
-            return null; // Not our block, so no entity
-        }
-
-        TablePart part = state.get(PART);
-        Direction facing = state.get(FACING);
-        BlockPos otherBlockPos;
-        BlockEntity blockEntity;
-
-        if(part == TablePart.RIGHT) {
-            otherBlockPos = pos.offset(part.getDirection(facing));
-            blockEntity = world.getBlockEntity(otherBlockPos);
-        } else {
-            blockEntity = world.getBlockEntity(pos);
-        }
-
-        if (blockEntity instanceof PicnicTableBlockEntity) {
-            return (PicnicTableBlockEntity) blockEntity;
-        }
-        return null; // No valid PicnicTableBlockEntity
     }
 }

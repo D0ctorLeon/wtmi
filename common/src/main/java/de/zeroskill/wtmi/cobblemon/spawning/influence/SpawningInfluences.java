@@ -1,11 +1,11 @@
-package de.zeroskill.wtmi.cobblemon.influence;
+package de.zeroskill.wtmi.cobblemon.spawning.influence;
 
 import com.cobblemon.mod.common.api.spawning.SpawnBucket;
-import com.cobblemon.mod.common.api.spawning.context.SpawningContext;
-import com.cobblemon.mod.common.api.spawning.context.calculators.SpawningContextCalculator;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnAction;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import com.cobblemon.mod.common.api.spawning.influence.SpawningInfluence;
+import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition;
+import com.cobblemon.mod.common.api.spawning.position.calculators.SpawnablePositionCalculator;
 import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -39,7 +39,7 @@ public class SpawningInfluences implements SpawningInfluence {
      * Returns true if the given spawn detail is able to spawn under this influence.
      */
     @Override
-    public boolean affectSpawnable(@NotNull SpawnDetail spawnDetail, @NotNull SpawningContext spawningContext) {
+    public boolean affectSpawnable(@NotNull SpawnDetail spawnDetail, @NotNull SpawnablePosition spawnablePosition) {
         return true;
     }
 
@@ -47,22 +47,7 @@ public class SpawningInfluences implements SpawningInfluence {
      * Returns the effective weight of spawning under this influence. This is after typical weight multipliers.
      */
     @Override
-    public float affectWeight(@NotNull SpawnDetail spawnDetail, @NotNull SpawningContext spawningContext, float weight) {
-        return weight;
-    }
-
-    /**
-     * Applies some influence over the entity that's been spawned.
-     */
-    @Override
-    public void affectSpawn(@NotNull Entity entity) {
-    }
-
-    /**
-     * Applies some influence over the weight of spawn buckets.
-     */
-    @Override
-    public float affectBucketWeight(@NotNull SpawnBucket spawnBucket, float weight) {
+    public float affectWeight(@NotNull SpawnDetail spawnDetail, @NotNull SpawnablePosition spawnablePosition, float weight) {
         return weight;
     }
 
@@ -70,7 +55,7 @@ public class SpawningInfluences implements SpawningInfluence {
      * Filters positions that could be usable for a spawning context calculator
      */
     @Override
-    public boolean isAllowedPosition(@NotNull ServerWorld serverWorld, @NotNull BlockPos blockPos, @NotNull SpawningContextCalculator<?, ?> spawningContextCalculator) {
+    public boolean isAllowedPosition(@NotNull ServerWorld serverWorld, @NotNull BlockPos blockPos, @NotNull SpawnablePositionCalculator<?, ?> spawnablePositionCalculator) {
         return true;
     }
 
