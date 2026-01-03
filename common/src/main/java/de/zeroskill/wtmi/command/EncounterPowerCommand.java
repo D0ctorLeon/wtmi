@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.statuseffect.SandwichPowerEffect;
-import de.zeroskill.wtmi.util.EncounterPowerManager;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -67,7 +66,7 @@ public class EncounterPowerCommand {
         });
 
         player.sendMessage(Text.literal("§cEncounter Power cleared."));
-        EncounterPowerManager.scheduleRefresh(player);
+
         return 1;
     }
 
@@ -94,7 +93,6 @@ public class EncounterPowerCommand {
         player.sendMessage(Text.literal("§aApplied Encounter Power: §e" +
                 type.name() + " Lv" + level));
 
-        EncounterPowerManager.scheduleRefresh(player);
 
         return 1;
     }

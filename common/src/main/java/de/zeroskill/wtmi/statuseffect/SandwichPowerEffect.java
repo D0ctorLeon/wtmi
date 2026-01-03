@@ -3,7 +3,6 @@ package de.zeroskill.wtmi.statuseffect;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.enums.PowerType;
-import de.zeroskill.wtmi.util.EncounterPowerManager;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -38,7 +37,6 @@ public class SandwichPowerEffect extends StatusEffect {
     public void onApplied(LivingEntity entity, int amplifier) {
         super.onApplied(entity, amplifier);
         if (entity instanceof ServerPlayerEntity player && this.powerType == PowerType.ENCOUNTER_POWER) {
-            EncounterPowerManager.scheduleRefresh(player);
         }
     }
 
@@ -63,45 +61,26 @@ public class SandwichPowerEffect extends StatusEffect {
 
     // Utility method to get color based on the ElementType
     private static int getColorForElementType(ElementType elementType) {
-        switch (elementType) {
-            case FIRE:
-                return 0xFF4500; // Orange-Red
-            case WATER:
-                return 0x1E90FF; // Dodger Blue
-            case GRASS:
-                return 0x32CD32; // Lime Green
-            case ELECTRIC:
-                return 0xFFD700; // Gold
-            case ICE:
-                return 0xADD8E6; // Light Blue
-            case FIGHTING:
-                return 0x8B4513; // Saddle Brown
-            case POISON:
-                return 0x800080; // Purple
-            case GROUND:
-                return 0xDEB887; // Burly Wood
-            case FLYING:
-                return 0x87CEEB; // Sky Blue
-            case PSYCHIC:
-                return 0xFF69B4; // Hot Pink
-            case BUG:
-                return 0x7FFF00; // Chartreuse
-            case ROCK:
-                return 0xA9A9A9; // Dark Gray
-            case GHOST:
-                return 0x4B0082; // Indigo
-            case DRAGON:
-                return 0x8A2BE2; // Blue Violet
-            case DARK:
-                return 0x000000; // Black
-            case STEEL:
-                return 0xC0C0C0; // Silver
-            case FAIRY:
-                return 0xFFB6C1; // Light Pink
-            case NORMAL:
-                return 0xF5F5F5; // White Smoke
-            default:
-                return 0xFFFFFF; // Default color (White)
-        }
+        return switch (elementType) {
+            case FIRE -> 0xFF4500; // Orange-Red
+            case WATER -> 0x1E90FF; // Dodger Blue
+            case GRASS -> 0x32CD32; // Lime Green
+            case ELECTRIC -> 0xFFD700; // Gold
+            case ICE -> 0xADD8E6; // Light Blue
+            case FIGHTING -> 0x8B4513; // Saddle Brown
+            case POISON -> 0x800080; // Purple
+            case GROUND -> 0xDEB887; // Burly Wood
+            case FLYING -> 0x87CEEB; // Sky Blue
+            case PSYCHIC -> 0xFF69B4; // Hot Pink
+            case BUG -> 0x7FFF00; // Chartreuse
+            case ROCK -> 0xA9A9A9; // Dark Gray
+            case GHOST -> 0x4B0082; // Indigo
+            case DRAGON -> 0x8A2BE2; // Blue Violet
+            case DARK -> 0x000000; // Black
+            case STEEL -> 0xC0C0C0; // Silver
+            case FAIRY -> 0xFFB6C1; // Light Pink
+            case NORMAL -> 0xF5F5F5; // White Smoke
+            default -> 0xFFFFFF; // Default color (White)
+        };
     }
 }

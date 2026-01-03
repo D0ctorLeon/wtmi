@@ -1,30 +1,31 @@
 package de.zeroskill.wtmi.event;
 
+import com.cobblemon.mod.common.api.spawning.CobblemonSpawnPools;
 import de.zeroskill.wtmi.Wtmi;
-import de.zeroskill.wtmi.cobblemon.spawning.precalc.WtmiSpawnBootstrap;
+import de.zeroskill.wtmi.cobblemon.spawning.BasePools;
 import dev.architectury.event.events.common.LifecycleEvent;
 import net.minecraft.server.MinecraftServer;
 
 public final class ServerLifecycleHooks {
+    public static volatile BasePools BASE_POOLS;
 
     private static boolean registered = false;
+
+    private ServerLifecycleHooks() {}
 
     public static void register() {
         if (registered) return;
         registered = true;
-
         LifecycleEvent.SERVER_STARTED.register(ServerLifecycleHooks::onStarted);
     }
 
     private static void onStarted(MinecraftServer server) {
         try {
-            // Cobblemon already did onServerLoad at this point, but if not, you can call it before precalc.
-            // We only do our precompute.
-            WtmiSpawnBootstrap.precalculateBaseSpawnPools(server);
-            Wtmi.getLogger().info("[WTMI] Precalculated base spawn pools.");
+            BASE_POOLS = BasePools.precalculate(CobblemonSpawnPools.INSTANCE.getWORLD_SPAWN_POOL(), server);
+            Wtmi.getLogger().info("[WTMI] BasePools precalculated.");
         } catch (Throwable t) {
-            Wtmi.getLogger().error("[WTMI] Failed to precalculate spawn pools!", t);
+            Wtmi.getLogger().error("[WTMI] BasePools precalc failed.", t);
+            BASE_POOLS = null;
         }
     }
 }
-

@@ -1,19 +1,16 @@
 package de.zeroskill.wtmi;
 
 import com.cobblemon.mod.common.api.Priority;
-import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawnerFactory;
-import de.zeroskill.wtmi.cobblemon.event.CatchingPowerEventHandler;
+import de.zeroskill.wtmi.cobblemon.event.BattlePowerEventHandler;
 import de.zeroskill.wtmi.cobblemon.event.ItemDropPowerEventHandler;
-import de.zeroskill.wtmi.cobblemon.event.ExperiencePowerEventHandler;
-import de.zeroskill.wtmi.cobblemon.event.PokemonSpawnEventHandler;
-import de.zeroskill.wtmi.cobblemon.spawning.influence.EncounterPowerInfluence;
-import de.zeroskill.wtmi.cobblemon.spawning.influence.SparklingPowerHandler;
+import de.zeroskill.wtmi.cobblemon.event.ShinyPowerEventHandler;
+import de.zeroskill.wtmi.cobblemon.event.SpawnPowerEventHandler;
 import de.zeroskill.wtmi.command.EncounterPowerCommand;
 import de.zeroskill.wtmi.config.ConfigManager;
-import de.zeroskill.wtmi.enums.PowerType;
+import de.zeroskill.wtmi.event.PlayerHooks;
+import de.zeroskill.wtmi.event.ServerLifecycleHooks;
 import de.zeroskill.wtmi.init.*;
 import de.zeroskill.wtmi.net.WtmiNetworking;
-import de.zeroskill.wtmi.statuseffect.SandwichPowerEffect;
 import de.zeroskill.wtmi.util.EncounterPowerEventHandler;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import org.apache.logging.log4j.Level;
@@ -43,10 +40,15 @@ public final class Wtmi {
         WtmiNetworking.registerPackets();
         PointOfInterestTypesInit.init();
         VillagerProfessionsInit.init();
-        registerCobblemonEventListener();
-        registerSpawningInfluences();
         ItemGroupsInit.init();
         registerCommands();
+        PlayerHooks.register();
+        ServerLifecycleHooks.register();
+        EncounterPowerEventHandler.register();
+        BattlePowerEventHandler.register(Priority.HIGHEST);
+        ItemDropPowerEventHandler.register(Priority.HIGHEST);
+        ShinyPowerEventHandler.register(Priority.HIGHEST);
+        SpawnPowerEventHandler.register(Priority.HIGHEST);
         LOGGER.info("WTMI Initialized");
         // Write common init code here.
     }
@@ -61,46 +63,7 @@ public final class Wtmi {
         configData = configManager.getConfigData(); // Reload and update configData
         //Wtmi.getLogger().info("WTMI Config reloaded");
     }
-    public static void registerCobblemonEventListener() {
 
-        //Wtmi.getLogger().info("Registering Cobblemon Event Listeners");
-        CatchingPowerEventHandler.registerPokemonCatchRateEvent(Priority.HIGHEST);
-        //Wtmi.getLogger().debug("Registering PokemonCatchRateEvent with HIGHEST priority");
-
-        PokemonSpawnEventHandler.registerPokemonSpawnEvent(Priority.HIGHEST);
-        //Wtmi.getLogger().debug("Registering PokemonSpawnEvent with HIGHEST priority");
-
-        ExperiencePowerEventHandler.registerAllExperienceEvents(Priority.HIGHEST);
-        //Wtmi.getLogger().debug("Registering all ExperienceEvents with HIGHEST priority");
-
-        ItemDropPowerEventHandler.registerDroppedLootEvent(Priority.HIGHEST);
-        //Wtmi.getLogger().debug("Registering DroppedLootEvent with HIGHEST priority");
-        //Wtmi.getLogger().info("Cobblemon Event Listeners Registered");
-
-    }
-
-    public static void registerSpawningInfluences() {
-        EncounterPowerEventHandler.register();
-        //Wtmi.getLogger().info("Registering Spawning Influences");
-        PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(player -> {
-            boolean hasEffect = player.getStatusEffects().stream()
-                    .anyMatch(e -> e.getEffectType() instanceof SandwichPowerEffect
-                            && ((SandwichPowerEffect) e.getEffectType()).getPowerType() == PowerType.ENCOUNTER_POWER);
-
-            if (!hasEffect) return null; // Keine Encounter Power → keine Influence
-
-            return new EncounterPowerInfluence(player);
-        });
-
-        //new WtmiTest();
-        //Wtmi.getLogger().debug("Added EncounterPowerWeightSpawningInfluence to PlayerSpawnerFactory");
-        PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(SparklingPowerHandler::new);
-        //Wtmi.getLogger().debug("Added SparklingPowerSpawningInfluence to PlayerSpawnerFactory");
-        //Wtmi.getLogger().info("Spawning Influences Registered");
-
-        //CobblemonSpawnPools.INSTANCE.getWORLD_SPAWN_POOL().getPrecalculation();
-        //PlayerSpawnerFactory.INSTANCE.getSpawns().getId()
-    }
 
     public static String createStringID(String name) {
         return MOD_ID + ":" + name;

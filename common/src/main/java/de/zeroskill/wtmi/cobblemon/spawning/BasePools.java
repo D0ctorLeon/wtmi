@@ -1,33 +1,24 @@
-package de.zeroskill.wtmi.cobblemon.spawning.precalc;
+package de.zeroskill.wtmi.cobblemon.spawning;
 
 import com.cobblemon.mod.common.api.spawning.SpawnBucket;
-import com.cobblemon.mod.common.api.spawning.condition.BiomePrecalculation;
-import com.cobblemon.mod.common.api.spawning.condition.BucketPrecalculation;
-import com.cobblemon.mod.common.api.spawning.condition.PrecalculationResult;
-import com.cobblemon.mod.common.api.spawning.condition.SpawnablePositionTypePrecalculation;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnPool;
-import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition;
 import com.cobblemon.mod.common.api.spawning.position.SpawnablePositionType;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
 
+import java.lang.reflect.Method;
 import java.util.*;
 
-/**
- * Immutable base pool index:
- * biome -> bucket -> spawnablePositionType -> list<SpawnDetail>
- */
-public final class WtmiBasePools {
-
-    public record Key(Identifier biome, SpawnBucket bucket, SpawnablePositionType<?> positionType) {}
-
+public final class BasePools {
     private final Map<Identifier, Map<SpawnBucket, Map<SpawnablePositionType<?>, List<SpawnDetail>>>> index;
 
-    public WtmiBasePools(Map<Identifier, Map<SpawnBucket, Map<SpawnablePositionType<?>, List<SpawnDetail>>>> index) {
+    public BasePools(Map<Identifier, Map<SpawnBucket, Map<SpawnablePositionType<?>, List<SpawnDetail>>>> index) {
         this.index = deepUnmodifiable(index);
     }
 
     public List<SpawnDetail> get(Identifier biome, SpawnBucket bucket, SpawnablePositionType<?> type) {
+        if (biome == null || bucket == null || type == null) return List.of();
         return index.getOrDefault(biome, Map.of())
                 .getOrDefault(bucket, Map.of())
                 .getOrDefault(type, List.of());
@@ -55,45 +46,34 @@ public final class WtmiBasePools {
         return Collections.unmodifiableMap(out);
     }
 
-    /**
-     * Builds immutable base pools using Cobblemon precalculations.
-     * This does NOT evaluate dynamic isSatisfiedBy(position) (must be done at runtime).
-     */
-    public static WtmiBasePools precalculateBaseSpawnPools(SpawnPool worldPool, net.minecraft.server.MinecraftServer server) {
-        // Ensure SpawnDetails compute validBiomes etc.
+    public static BasePools precalculate(SpawnPool worldPool, MinecraftServer server) {
+        Objects.requireNonNull(worldPool, "worldPool");
+        Objects.requireNonNull(server, "server");
+
         List<SpawnDetail> all = new ArrayList<>(worldPool.getDetails());
         for (SpawnDetail d : all) {
-            d.onServerLoad(server);
-            d.autoLabel(); // important for label-based type matching
+            try {
+                d.onServerLoad(server);
+            } catch (Throwable ignored) {
+            }
+            tryInvokeAutoLabel(d);
         }
 
-        // Generate the precalc tree (SpawnablePosType -> Bucket -> Biome)
-        // Note: Cobblemon's SpawnPool already has these precalculators, but we build our own resolved index.
-        var precalculators = List.of(
-                SpawnablePositionTypePrecalculation.INSTANCE,
-                BucketPrecalculation.INSTANCE,
-                BiomePrecalculation.INSTANCE
-        );
-
-        PrecalculationResult<?> root = precalculators.get(0).generate(all, precalculators.subList(1, precalculators.size()));
-
-        // We cannot iterate PrecalculationResult mapping directly from Java reliably,
-        // so we reconstruct index by iterating biomes/buckets/types and querying via a synthetic SpawnablePosition.
-        //
-        // To avoid "fake positions", we instead build using SpawnDetail fields:
-        // - validBiomes (BiomePrecalculation)
-        // - detail.bucket
-        // - detail.spawnablePositionType
-        //
-        // That is equivalent to the same precalc keys used in the chain.
         Map<Identifier, Map<SpawnBucket, Map<SpawnablePositionType<?>, List<SpawnDetail>>>> idx = new HashMap<>();
 
         for (SpawnDetail d : all) {
+            if (d == null) continue;
             if (!d.isValid()) continue;
+
             SpawnBucket bucket = d.getBucket();
             SpawnablePositionType<?> type = d.getSpawnablePositionType();
+            if (bucket == null || type == null) continue;
 
-            for (Identifier biome : d.getValidBiomes()) {
+            Collection<Identifier> biomes = d.getValidBiomes();
+            if (biomes == null || biomes.isEmpty()) continue;
+
+            for (Identifier biome : biomes) {
+                if (biome == null) continue;
                 idx.computeIfAbsent(biome, b -> new HashMap<>())
                         .computeIfAbsent(bucket, b -> new HashMap<>())
                         .computeIfAbsent(type, t -> new ArrayList<>())
@@ -101,6 +81,16 @@ public final class WtmiBasePools {
             }
         }
 
-        return new WtmiBasePools(idx);
+        return new BasePools(idx);
+    }
+
+    private static void tryInvokeAutoLabel(SpawnDetail detail) {
+        if (detail == null) return;
+        try {
+            Method m = detail.getClass().getMethod("autoLabel");
+            m.setAccessible(true);
+            m.invoke(detail);
+        } catch (Throwable ignored) {
+        }
     }
 }

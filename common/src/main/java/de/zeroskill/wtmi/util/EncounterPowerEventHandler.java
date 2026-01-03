@@ -26,12 +26,11 @@ public class EncounterPowerEventHandler {
                     effect.getPowerType() == PowerType.ENCOUNTER_POWER) {
 
                 // Restore spawner state on login
-                EncounterPowerManager.scheduleRefresh(player);
                 return;
             }
         }
 
         // No effect → still refresh once to remove stale selectors
-        EncounterPowerManager.scheduleRefresh(player);
+
     }
 }
