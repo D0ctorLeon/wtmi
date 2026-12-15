@@ -6,7 +6,6 @@ import de.zeroskill.wtmi.net.SyncWtmiDataPacket;
 import de.zeroskill.wtmi.tradeoffers.TradeOfferUtil;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
-import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.resource.Resource;
@@ -36,7 +35,7 @@ import java.util.stream.Collectors;
  * and syncs the active snapshot to connected clients.
  */
 public final class WtmiDataManager {
-    private static final Identifier RELOAD_LISTENER_ID = Identifier.of(Wtmi.MOD_ID, "datapack_loader");
+    private static final Identifier RELOAD_LISTENER_ID = new Identifier(Wtmi.MOD_ID, "datapack_loader");
 
     private static final AtomicReference<WtmiDataSnapshot> SERVER_SNAPSHOT = new AtomicReference<>();
     private static final AtomicReference<WtmiDataSnapshot> CLIENT_SYNCED_SNAPSHOT = new AtomicReference<>();
@@ -192,7 +191,7 @@ public final class WtmiDataManager {
                     Collections.emptyMap(),
                     base.isModifiedFromDefault() || !RUNTIME_OVERRIDES.isEmpty()
             );
-            NetworkManager.sendToPlayer(player, SyncWtmiDataPacket.fromSnapshot(effective));
+            SyncWtmiDataPacket.sendToPlayer(player, effective);
         } catch (Exception e) {
             Wtmi.LOGGER.warn("[WTMI] Failed to sync datapack snapshot to player {}", player.getName().getString(), e);
         }
@@ -218,7 +217,7 @@ public final class WtmiDataManager {
         for (Map.Entry<Identifier, Resource> entry : resources.entrySet()) {
             Identifier id = entry.getKey();
             Resource resource = entry.getValue();
-            String packId = resource.getPackId();
+            String packId = resource.getResourcePackName();
             if (packId != null && !packId.contains(Wtmi.MOD_ID) && !packId.equals("mod_resources")) {
                 raw.modifiedFromDefault = true;
             }

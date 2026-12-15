@@ -1,7 +1,6 @@
 package de.zeroskill.wtmi.util;
 
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
 import java.util.HashMap;
@@ -13,7 +12,8 @@ public class TableLimitManager extends PersistentState {
 
     public static TableLimitManager get(ServerWorld world) {
         return world.getPersistentStateManager().getOrCreate(
-                new Type<>(TableLimitManager::new, TableLimitManager::createFromNbt, null),
+                TableLimitManager::createFromNbt,
+                TableLimitManager::new,
                 "wtmi_table_limits"
         );
     }
@@ -35,14 +35,14 @@ public class TableLimitManager extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+    public NbtCompound writeNbt(NbtCompound nbt) {
         NbtCompound tables = new NbtCompound();
         playerTableCounts.forEach((uuid, count) -> tables.putInt(uuid.toString(), count));
         nbt.put("Tables", tables);
         return nbt;
     }
 
-    public static TableLimitManager createFromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+    public static TableLimitManager createFromNbt(NbtCompound nbt) {
         TableLimitManager state = new TableLimitManager();
         NbtCompound tables = nbt.getCompound("Tables");
         for (String key : tables.getKeys()) {

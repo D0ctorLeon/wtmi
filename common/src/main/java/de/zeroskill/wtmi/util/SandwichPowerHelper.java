@@ -10,7 +10,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.entry.RegistryEntry;
 import org.jetbrains.annotations.Nullable;
 
 public class SandwichPowerHelper {
@@ -33,8 +32,7 @@ public class SandwichPowerHelper {
         ElementalType secondaryType = pokemon.getSecondaryType();
 
         for (StatusEffectInstance effectInstance : player.getStatusEffects()) {
-            RegistryEntry<StatusEffect> effectEntry = effectInstance.getEffectType();
-            StatusEffect effect = effectEntry.value();
+            StatusEffect effect = effectInstance.getEffectType();
 
             if (effect instanceof SandwichPowerEffect sandwichPowerEffect) {
                 if (sandwichPowerEffect.getPowerType() == powerType &&
@@ -62,8 +60,7 @@ public class SandwichPowerHelper {
         }
 
         for (StatusEffectInstance effectInstance : entity.getStatusEffects()) {
-            RegistryEntry<StatusEffect> effectEntry = effectInstance.getEffectType();
-            StatusEffect effect = effectEntry.value();
+            StatusEffect effect = effectInstance.getEffectType();
             if (effect instanceof SandwichPowerEffect sandwichPowerEffect) {
                 if (sandwichPowerEffect.getPowerType() == powerType) {
                     return effectInstance;

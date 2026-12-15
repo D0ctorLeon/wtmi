@@ -18,7 +18,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOffers;
-import net.minecraft.village.TradedItem;
 import net.minecraft.village.VillagerProfession;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +28,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Reloadable villager trade helper backed by {@link WtmiDataSnapshot}.
@@ -68,19 +66,19 @@ public class TradeOfferUtil {
             }
             try {
                 Item buyItem = getItem(def.buyItem());
-                TradedItem firstBuy = new TradedItem(buyItem, def.buyCount());
+                ItemStack firstBuy = new ItemStack(buyItem, def.buyCount());
 
-                Optional<TradedItem> secondBuy = Optional.empty();
+                ItemStack secondBuy = ItemStack.EMPTY;
                 if (def.buyExtraItem() != null) {
                     Item buyExtra = getItem(def.buyExtraItem());
-                    secondBuy = Optional.of(new TradedItem(buyExtra, def.buyExtraCount()));
+                    secondBuy = new ItemStack(buyExtra, def.buyExtraCount());
                 }
 
                 Item sellItem = getItem(def.sellItem());
                 ItemStack sellStack = new ItemStack(sellItem, def.sellCount());
 
-                if (firstBuy.itemStack().getItem().equals(sellItem)
-                        && firstBuy.count() == def.sellCount()
+                if (firstBuy.getItem().equals(sellItem)
+                        && firstBuy.getCount() == def.sellCount()
                         && secondBuy.isEmpty()) {
                     continue;
                 }
@@ -144,17 +142,16 @@ public class TradeOfferUtil {
     }
 
     private static TradeOffers.Factory createTradeOfferFactory(
-            TradedItem firstBuy, Optional<TradedItem> secondBuy, ItemStack sellItemStack,
+            ItemStack firstBuy, ItemStack secondBuy, ItemStack sellItemStack,
             int maxUses, int experience, float priceMultiplier) {
-        Item firstBuyItem = firstBuy.itemStack().getItem();
-        if (secondBuy.isEmpty() && firstBuyItem == Items.EMERALD) {
-            return new TradeOffers.SellItemFactory(sellItemStack, firstBuy.count(), sellItemStack.getCount(), maxUses, experience, priceMultiplier);
+        if (secondBuy.isEmpty() && firstBuy.getItem() == Items.EMERALD) {
+            return new TradeOffers.SellItemFactory(sellItemStack, firstBuy.getCount(), sellItemStack.getCount(), maxUses, experience, priceMultiplier);
         }
         return new CustomTradeFactory(firstBuy, secondBuy, sellItemStack, maxUses, experience, priceMultiplier);
     }
 
     private static Item getItem(String id) {
-        Identifier identifier = Identifier.of(id);
+        Identifier identifier = new Identifier(id);
         Item item = Registries.ITEM.get(identifier);
         if (item == Items.AIR && !"minecraft:air".equals(id)) {
             throw new IllegalArgumentException("Unknown item ID: " + id);
@@ -175,14 +172,14 @@ public class TradeOfferUtil {
     }
 
     private static class CustomTradeFactory implements TradeOffers.Factory {
-        private final TradedItem firstBuy;
-        private final Optional<TradedItem> secondBuy;
+        private final ItemStack firstBuy;
+        private final ItemStack secondBuy;
         private final ItemStack sell;
         private final int maxUses;
         private final int experience;
         private final float priceMultiplier;
 
-        public CustomTradeFactory(TradedItem firstBuy, Optional<TradedItem> secondBuy, ItemStack sellStack, int maxUses, int experience, float priceMultiplier) {
+        public CustomTradeFactory(ItemStack firstBuy, ItemStack secondBuy, ItemStack sellStack, int maxUses, int experience, float priceMultiplier) {
             this.firstBuy = firstBuy;
             this.secondBuy = secondBuy;
             this.sell = sellStack;
@@ -193,7 +190,7 @@ public class TradeOfferUtil {
 
         @Override
         public @Nullable TradeOffer create(Entity entity, net.minecraft.util.math.random.Random random) {
-            return new TradeOffer(this.firstBuy, this.secondBuy, this.sell.copy(), this.maxUses, this.experience, this.priceMultiplier);
+            return new TradeOffer(this.firstBuy.copy(), this.secondBuy.copy(), this.sell.copy(), this.maxUses, this.experience, this.priceMultiplier);
         }
     }
 }

@@ -25,7 +25,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
@@ -192,7 +191,7 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
         }
 
         String sandwichName = result.matchedPresetName().orElse(Text.translatable("gui.wtmi.custom_sandwich").getString());
-        Item sandwichItem = Registries.ITEM.get(Identifier.of(MOD_ID, "sandwich"));
+        Item sandwichItem = Registries.ITEM.get(new Identifier(MOD_ID, "sandwich"));
         ItemStack crafted = SandwichUtil.getSandwichStack(sandwichItem, sandwichPowers, sandwichName, result.modelData());
         crafted.setCount(1);
 
@@ -488,12 +487,12 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
     }
 
     @Override
-    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
-        super.readNbt(nbt, registryLookup);
+    public void readNbt(NbtCompound nbt) {
+        super.readNbt(nbt);
         inventory.clear();
-        Inventories.readNbt(nbt, inventory, registryLookup);
+        Inventories.readNbt(nbt, inventory);
         if (nbt.contains("CustomName", 8)) {
-            customName = Text.Serialization.fromJson(nbt.getString("CustomName"), registryLookup);
+            customName = Text.Serializer.fromJson(nbt.getString("CustomName"));
         }
         if (nbt.contains("Owner")) {
             ownerUUID = nbt.getUuid("Owner");
@@ -501,15 +500,20 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
-        super.writeNbt(nbt, registryLookup);
-        Inventories.writeNbt(nbt, inventory, registryLookup);
+    protected void writeNbt(NbtCompound nbt) {
+        super.writeNbt(nbt);
+        Inventories.writeNbt(nbt, inventory);
         if (customName != null) {
-            nbt.putString("CustomName", Text.Serialization.toJsonString(customName, registryLookup));
+            nbt.putString("CustomName", Text.Serializer.toJson(customName));
         }
         if (ownerUUID != null) {
             nbt.putUuid("Owner", ownerUUID);
         }
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt() {
+        return createNbt();
     }
 
     public void setCustomName(Text name) {

@@ -8,16 +8,13 @@ import de.zeroskill.wtmi.calculator.SandwichCalculator;
 import de.zeroskill.wtmi.calculator.SandwichCatalog;
 import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.misc.SandwichPower;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.CustomModelDataComponent;
-import net.minecraft.component.type.LoreComponent;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -26,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 
@@ -37,7 +33,7 @@ import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 public class SandwichUtil {
 
     public static boolean isBreadOrBaguette(ItemStack stack) {
-        return stack.isOf(Items.BREAD) || stack.isOf(Registries.ITEM.get(Identifier.of(MOD_ID, "baguette")));
+        return stack.isOf(Items.BREAD) || stack.isOf(Registries.ITEM.get(new Identifier(MOD_ID, "baguette")));
     }
 
     /**
@@ -98,8 +94,16 @@ public class SandwichUtil {
         String sandwichName = result.matchedPresetName().orElse("Custom Sandwich");
         int modelData = result.modelData();
 
-        Item sandwichItem = Registries.ITEM.get(Identifier.of(MOD_ID, "sandwich")).asItem();
+        Item sandwichItem = Registries.ITEM.get(new Identifier(MOD_ID, "sandwich")).asItem();
         ItemStack sandwich = getSandwichStack(sandwichItem, sandwichPowers, sandwichName, modelData);
+        NbtCompound nbt = sandwich.getOrCreateNbt();
+        nbt.putInt("Stars", result.stars());
+        if (result.matchedPresetName().isPresent()) {
+            nbt.putString("PresetName", result.matchedPresetName().get());
+        }
+        if (result.matchedPresetNumber() > 0) {
+            nbt.putInt("PresetNumber", result.matchedPresetNumber());
+        }
         int count = Math.min(Math.max(1, playerCount), sandwich.getMaxCount());
         sandwich.setCount(count);
         inventory.setStack(11, sandwich);
@@ -108,8 +112,10 @@ public class SandwichUtil {
 
     public static @NotNull ItemStack getSandwichStack(Item sandwichItem, List<SandwichPower> sandwichPowers, String sandwichName, int modelData) {
         ItemStack sandwichStack = new ItemStack(sandwichItem);
-        sandwichStack.set(DataComponentTypes.CUSTOM_NAME, Text.of(sandwichName));
-        sandwichStack.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(modelData));
+        sandwichStack.setCustomName(Text.of(sandwichName));
+
+        NbtCompound nbt = sandwichStack.getOrCreateNbt();
+        nbt.putInt("CustomModelData", modelData);
 
         int durationTicks = WtmiDataManager.getEffectivePowerSettings().defaultDurationTicks();
         int durationSeconds = durationTicks / 20;
@@ -117,23 +123,21 @@ public class SandwichUtil {
         int seconds = durationSeconds % 60;
         String durationFormatted = minutes + "m " + seconds + "s";
 
-        List<Text> loreTexts = sandwichPowers.stream()
-                .map(power -> {
-                    String elementPart = power.getElementType() != null
-                            ? ", Element: " + power.getElementType().name()
-                            : "";
-                    return Text.of("Power: " + power.getPowerType().name()
-                            + ", Duration: " + durationFormatted
-                            + ", Level: " + power.getLevel()
-                            + elementPart);
-                })
-                .collect(Collectors.toList());
+        NbtList loreList = new NbtList();
+        for (SandwichPower power : sandwichPowers) {
+            String elementPart = power.getElementType() != null
+                    ? ", Element: " + power.getElementType().name()
+                    : "";
+            Text loreLine = Text.of("Power: " + power.getPowerType().name()
+                    + ", Duration: " + durationFormatted
+                    + ", Level: " + power.getLevel()
+                    + elementPart);
+            loreList.add(NbtString.of(Text.Serializer.toJson(loreLine)));
+        }
+        NbtCompound display = sandwichStack.getOrCreateSubNbt("display");
+        display.put("Lore", loreList);
 
-        sandwichStack.set(DataComponentTypes.LORE, new LoreComponent(loreTexts));
-
-        NbtCompound powerNbt = new NbtCompound();
         NbtList powersList = new NbtList();
-
         for (SandwichPower power : sandwichPowers) {
             NbtCompound powerData = new NbtCompound();
             powerData.putString("PowerType", power.getPowerType().name());
@@ -145,8 +149,7 @@ public class SandwichUtil {
             powersList.add(powerData);
         }
 
-        powerNbt.put("Powers", powersList);
-        sandwichStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(powerNbt));
+        nbt.put("Powers", powersList);
 
         return sandwichStack;
     }

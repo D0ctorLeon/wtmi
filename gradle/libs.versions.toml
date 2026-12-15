@@ -3,24 +3,24 @@
 # Plugins
 shadow-plugin = "8.1.1"
 licenser-plugin = "0.6.1"
-kotlin-plugin = "2.2.20"
-loom-plugin = "1.11-SNAPSHOT"
+kotlin-plugin = "2.0.21"
+loom-plugin = "1.9-SNAPSHOT"
 architectury-plugin = "3.4-SNAPSHOT"
 
 # Common
-cobblemon = "1.8.4+1.21.1"
+cobblemon = "1.5.2+1.20.1"
 toml4j = "0.7.2"
-architectury_api = "13.0.8"
+architectury_api = "9.2.14"
 
 # Fabric
-fabric-loader = "0.18.1"
-fabric-api = "0.116.7+1.21.1"
-fabric-kotlin = "1.13.7+kotlin.2.2.21"
-fabric-permissions-api = "0.3.1"
+fabric-loader = "0.15.11"
+fabric-api = "0.92.2+1.20.1"
+fabric-kotlin = "1.10.19+kotlin.1.9.23"
+fabric-permissions-api = "0.2-SNAPSHOT"
 
-# NeoForge
-neoforge = "21.1.215"
-neo-kotlin-for-forge = "5.10.0"
+# Forge
+forge = "1.20.1-47.3.0"
+kotlin-for-forge = "4.11.0"
 
 # Data Storage
 mongo = "4.10.2"
@@ -46,11 +46,11 @@ fabric-kotlin = { group = "net.fabricmc", name = "fabric-language-kotlin", versi
 cobblemon-fabric = { group = "com.cobblemon", name = "fabric", version.ref = "cobblemon" }
 architectury-fabric = { group = "dev.architectury", name = "architectury-fabric", version.ref = "architectury_api" }
 
-# NeoForge
-neoforge = { group = "net.neoforged", name = "neoforge", version.ref = "neoforge" }
-neo-kotlin-forge = { group = "thedarkcolour", name = "kotlinforforge-neoforge", version.ref = "neo-kotlin-for-forge" }
-cobblemon-neoforge = { group = "com.cobblemon", name = "neoforge", version.ref = "cobblemon" }
-architectury-neoforge = { group = "dev.architectury", name = "architectury-neoforge", version.ref = "architectury_api" }
+# Forge
+forge = { group = "net.minecraftforge", name = "forge", version.ref = "forge" }
+kotlin-forge = { group = "thedarkcolour", name = "kotlinforforge", version.ref = "kotlin-for-forge" }
+cobblemon-forge = { group = "com.cobblemon", name = "forge", version.ref = "cobblemon" }
+architectury-forge = { group = "dev.architectury", name = "architectury-forge", version.ref = "architectury_api" }
 
 # Data Storage
 mongo-driver-core = { group = "org.mongodb", name = "mongodb-driver-core", version.ref = "mongo" }
@@ -66,9 +66,9 @@ fabric-modimplementation = ["fabric-loader"]
 fabric-modapi = ["architectury-fabric", "cobblemon-fabric", "fabric-api"]
 fabric-implementation = ["fabric-kotlin"]
 
-# NeoForge-Specific Dependencies
-neoforge-modImplementation = ["architectury-neoforge", "cobblemon-neoforge"]
-neoforge-implementation = ["neo-kotlin-forge"]
+# Forge-Specific Dependencies
+forge-modImplementation = ["architectury-forge", "cobblemon-forge"]
+forge-implementation = ["kotlin-forge"]
 
 # MongoDB Dependencies
 mongo = ["mongo-driver-core", "mongo-driver-sync"]

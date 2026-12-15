@@ -13,7 +13,6 @@ import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.net.CreateSandwichPacket;
 import de.zeroskill.wtmi.net.PlaceRecipePacket;
 import de.zeroskill.wtmi.util.SandwichUtil;
-import dev.architectury.networking.NetworkManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -26,7 +25,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
-import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -44,7 +42,7 @@ import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 
 @Environment(EnvType.CLIENT)
 public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
-    private static final Identifier TEXTURE = Identifier.of(MOD_ID, "textures/gui/picnic_table_gui.png");
+    private static final Identifier TEXTURE = new Identifier(MOD_ID, "textures/gui/picnic_table_gui.png");
 
     private static final int TABLE_W = 190;
     private static final int TABLE_H = 192;
@@ -94,7 +92,7 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
 
         this.craftButton = ButtonWidget.builder(Text.translatable("gui.wtmi.create_sandwich_button_text"), button -> {
             if (this.handler.canCraft()) {
-                NetworkManager.sendToServer(new CreateSandwichPacket());
+                CreateSandwichPacket.sendToServer();
             }
         }).position(0, 0).size(52, 18).build();
         this.addDrawableChild(this.craftButton);
@@ -218,7 +216,7 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        this.renderBackground(context);
         super.render(context, mouseX, mouseY, delta);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
         renderExtraTooltips(context, mouseX, mouseY);
@@ -375,20 +373,25 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
                 context.drawText(this.textRenderer, Text.translatable("gui.wtmi.preview_no_powers"), px + 6, cursorY, 0xFFAAAAAA, false);
             } else {
                 for (CalculatedPower power : result.powers()) {
-                    int elemColor = getElementColor(power.elementType());
+                    boolean unsupported = isUnsupportedIn152(power.powerType());
+                    int elemColor = unsupported ? 0xFFAA6666 : getElementColor(power.elementType());
                     context.fill(px + 6, cursorY, px + pw - 6, cursorY + 26, 0xAA1C140F);
                     context.fill(px + 6, cursorY, px + 9, cursorY + 26, elemColor);
 
                     Text powerName = Text.translatable("tooltip.wtmi.power." + power.powerType().id());
                     String trimmedPower = this.textRenderer.trimToWidth(powerName.getString(), pw - 20);
-                    context.drawTextWithShadow(this.textRenderer, trimmedPower, px + 13, cursorY + 3, 0xFFFFFF);
+                    context.drawTextWithShadow(this.textRenderer, trimmedPower, px + 13, cursorY + 3, unsupported ? 0xFFBBBBBB : 0xFFFFFF);
 
                     MutableText detail = Text.empty();
-                    if (power.elementType() != null) {
-                        detail.append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()));
-                        detail.append(Text.literal(" • "));
+                    if (unsupported) {
+                        detail.append(Text.translatable("tooltip.wtmi.unsupported_1_5_2"));
+                    } else {
+                        if (power.elementType() != null) {
+                            detail.append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()));
+                            detail.append(Text.literal(" • "));
+                        }
+                        detail.append(Text.translatable("gui.wtmi.power_level", power.level()));
                     }
-                    detail.append(Text.translatable("gui.wtmi.power_level", power.level()));
                     String trimmedDetail = this.textRenderer.trimToWidth(detail.getString(), pw - 20);
                     context.drawText(this.textRenderer, trimmedDetail, px + 13, cursorY + 14, elemColor, false);
 
@@ -510,11 +513,17 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
                 MutableText pLine = Text.literal("  • ").formatted(Formatting.DARK_GRAY)
                         .append(Text.translatable("tooltip.wtmi.power." + power.powerType().id()).formatted(Formatting.WHITE));
                 if (power.elementType() != null) {
+                    int elemRgb = getElementColor(power.elementType()) & 0xFFFFFF;
                     pLine.append(Text.literal(" (").formatted(Formatting.GRAY))
-                            .append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()).withColor(getElementColor(power.elementType())))
+                            .append(Text.translatable("tooltip.wtmi.element." + power.elementType().id())
+                                    .styled(style -> style.withColor(elemRgb)))
                             .append(Text.literal(")").formatted(Formatting.GRAY));
                 }
                 pLine.append(Text.literal(" ").append(Text.translatable("gui.wtmi.power_level", power.level())).formatted(Formatting.YELLOW));
+                if (isUnsupportedIn152(power.powerType())) {
+                    pLine.append(Text.literal(" "))
+                            .append(Text.translatable("tooltip.wtmi.unsupported_1_5_2").formatted(Formatting.RED));
+                }
                 lines.add(pLine);
             }
         }
@@ -627,7 +636,7 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
         if (this.recipeBookOpen && button == 0) {
             FixedRecipeDefinition clicked = getHoveredRecipe(mouseX, mouseY);
             if (clicked != null) {
-                NetworkManager.sendToServer(new PlaceRecipePacket(clicked.id()));
+                PlaceRecipePacket.sendToServer(clicked.id());
                 return true;
             }
         }
@@ -636,19 +645,23 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (this.recipeBookOpen
                 && mouseX >= this.recipePanelX && mouseX < this.recipePanelX + RECIPE_PANEL_W
                 && mouseY >= this.y && mouseY < this.y + TABLE_H) {
-            if (verticalAmount > 0) {
+            if (amount > 0) {
                 this.scrollOffset -= 1;
-            } else if (verticalAmount < 0) {
+            } else if (amount < 0) {
                 this.scrollOffset += 1;
             }
             clampScroll();
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        return super.mouseScrolled(mouseX, mouseY, amount);
+    }
+
+    private static boolean isUnsupportedIn152(CalcPowerType powerType) {
+        return powerType == CalcPowerType.TITLE_POWER || powerType == CalcPowerType.RAID_POWER;
     }
 
     @Override

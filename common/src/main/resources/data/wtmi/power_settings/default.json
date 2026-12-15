@@ -11,9 +11,9 @@
     "catching_power": true,
     "exp_point_power": true,
     "item_drop_power": true,
-    "raid_power": true,
+    "raid_power": false,
     "sparkling_power": true,
-    "title_power": true,
+    "title_power": false,
     "humungo_power": true,
     "teensy_power": true,
     "encounter_power": true

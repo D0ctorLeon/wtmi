@@ -4,7 +4,6 @@ import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.cobblemon.spawning.WtmiSpawning;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
 import dev.architectury.event.events.common.PlayerEvent;
-import net.minecraft.entity.Entity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.World;
@@ -46,7 +45,7 @@ public final class PlayerHooks {
         attachSpawning(newPlayer);
     }
 
-    private static void onPlayerRespawn(ServerPlayerEntity player, boolean conqueredEnd, Entity.RemovalReason removalReason) {
+    private static void onPlayerRespawn(ServerPlayerEntity player, boolean conqueredEnd) {
         ActiveMealManager.onPlayerRespawn(player);
         attachSpawning(player);
     }

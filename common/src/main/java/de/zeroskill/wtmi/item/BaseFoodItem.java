@@ -3,11 +3,13 @@ package de.zeroskill.wtmi.item;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.enums.FlavorType;
 import de.zeroskill.wtmi.enums.PowerType;
+import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -25,7 +27,7 @@ public abstract class BaseFoodItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
 
         // Add FlavorType values to the tooltip
         for (Map.Entry<FlavorType, Integer> entry : flavorValues.entrySet()) {

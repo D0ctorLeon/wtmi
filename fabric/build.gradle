@@ -1,7 +1,7 @@
 plugins {
     id 'com.github.johnrengelman.shadow'
-    id "org.jetbrains.kotlin.jvm" version "2.2.20"
-    id "architectury-plugin"
+    id 'org.jetbrains.kotlin.jvm'
+    id 'architectury-plugin'
 }
 
 architectury {

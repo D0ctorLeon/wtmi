@@ -8,8 +8,9 @@ import de.zeroskill.wtmi.data.PowerSettings;
 import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.ComponentType;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -23,16 +24,14 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Optional, zero-compile-dependency Egg Power integration for Cobbreeding ({@code cobbreeding}):
+ * Optional, zero-compile-dependency Egg Power integration for Cobbreeding 1.7.x ({@code cobbreeding}) on MC 1.20.1:
  * <ol>
- *   <li><b>Hatch Speed:</b> Looks up {@code cobbreeding:timer} ({@code ComponentType<Integer>}) from
- *       Minecraft's public {@link Registries#DATA_COMPONENT_TYPE} and reduces egg timers in inventories
- *       of online players with active Egg Power every 20 server ticks.</li>
+ *   <li><b>Hatch Speed:</b> Inspects {@code cobbreeding:pokemon_egg} stacks in inventories of online
+ *       players with active Egg Power and reduces their integer NBT {@code "timer"} every 20 server ticks.</li>
  *   <li><b>Pasture Egg Generation Rate:</b> Invoked from {@code CobbreedingPastureTickMixin} (which is
  *       only applied when Cobbreeding is installed via {@code WtmiMixinPlugin}). Uses cached reflection
  *       against {@code ludichat.cobbreeding.PastureBreedingData} to shift {@code startTime} backward
@@ -42,12 +41,11 @@ import java.util.UUID;
  * </ol>
  */
 public final class CobbreedingCompat {
-    private static final Identifier TIMER_COMPONENT_ID = Identifier.of(WtmiOptionalCompat.MOD_COBBREEDING, "timer");
+    private static final Identifier POKEMON_EGG_ID = new Identifier(WtmiOptionalCompat.MOD_COBBREEDING, "pokemon_egg");
+    private static final String TIMER_NBT_KEY = "timer";
     private static final String PASTURE_DATA_CLASS = "ludichat.cobbreeding.PastureBreedingData";
 
     private static volatile boolean enabled = false;
-    private static volatile boolean resolved = false;
-    private static volatile ComponentType<Integer> timerComponent;
 
     // Lazily resolved reflective handles for Cobbreeding's PastureBreedingData (fail-closed)
     private static volatile boolean pastureBridgeResolved = false;
@@ -62,8 +60,6 @@ public final class CobbreedingCompat {
 
     static boolean tryInit() {
         enabled = true;
-        resolved = false;
-        timerComponent = null;
         pastureBridgeResolved = false;
         pastureBridgeAvailable = false;
         return true;
@@ -74,10 +70,6 @@ public final class CobbreedingCompat {
      */
     public static void tickEggPower(MinecraftServer server) {
         if (!enabled || server == null) {
-            return;
-        }
-        ComponentType<Integer> comp = getTimerComponent();
-        if (comp == null) {
             return;
         }
 
@@ -103,7 +95,7 @@ public final class CobbreedingCompat {
                 continue;
             }
 
-            accelerateInventory(player, comp, extraDecrement);
+            accelerateInventory(player, extraDecrement);
         }
     }
 
@@ -264,42 +256,33 @@ public final class CobbreedingCompat {
         return pastureBridgeAvailable;
     }
 
-    private static void accelerateInventory(ServerPlayerEntity player, ComponentType<Integer> comp, int extraDecrement) {
+    private static void accelerateInventory(ServerPlayerEntity player, int extraDecrement) {
         try {
             for (ItemStack stack : player.getInventory().main) {
-                accelerateStack(stack, comp, extraDecrement);
+                accelerateStack(stack, extraDecrement);
             }
             for (ItemStack stack : player.getInventory().offHand) {
-                accelerateStack(stack, comp, extraDecrement);
+                accelerateStack(stack, extraDecrement);
             }
         } catch (Throwable t) {
             Wtmi.LOGGER.debug("[WTMI] Cobbreeding egg timer acceleration skipped: {}", t.getMessage());
         }
     }
 
-    private static void accelerateStack(ItemStack stack, ComponentType<Integer> comp, int extraDecrement) {
+    private static void accelerateStack(ItemStack stack, int extraDecrement) {
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        Integer currentTimer = stack.get(comp);
-        if (currentTimer != null && currentTimer > 20) {
-            int updated = Math.max(1, currentTimer - extraDecrement);
-            stack.set(comp, updated);
+        if (!POKEMON_EGG_ID.equals(Registries.ITEM.getId(stack.getItem()))) {
+            return;
         }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static ComponentType<Integer> getTimerComponent() {
-        if (resolved) {
-            return timerComponent;
+        NbtCompound nbt = stack.getNbt();
+        if (nbt != null && nbt.contains(TIMER_NBT_KEY, NbtElement.INT_TYPE)) {
+            int currentTimer = nbt.getInt(TIMER_NBT_KEY);
+            if (currentTimer > 20) {
+                int updated = Math.max(1, currentTimer - extraDecrement);
+                nbt.putInt(TIMER_NBT_KEY, updated);
+            }
         }
-        resolved = true;
-        Optional<ComponentType<?>> opt = Registries.DATA_COMPONENT_TYPE.getOrEmpty(TIMER_COMPONENT_ID);
-        if (opt.isPresent()) {
-            timerComponent = (ComponentType<Integer>) opt.get();
-        } else {
-            timerComponent = null;
-        }
-        return timerComponent;
     }
 }

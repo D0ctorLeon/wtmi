@@ -1,9 +1,7 @@
 package de.zeroskill.wtmi.cobblemon.spawning;
 
-import com.cobblemon.mod.common.api.spawning.detail.SpawnAction;
+import com.cobblemon.mod.common.api.spawning.context.SpawningContext;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
-import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition;
-import com.cobblemon.mod.common.api.spawning.selection.SpawnSelectionData;
 import com.cobblemon.mod.common.api.spawning.selection.SpawningSelector;
 import com.cobblemon.mod.common.api.spawning.spawner.Spawner;
 import de.zeroskill.wtmi.calculator.CalculatedPower;
@@ -11,11 +9,10 @@ import de.zeroskill.wtmi.data.PowerSettings;
 import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.meal.ActiveMeal;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
-import kotlin.jvm.functions.Function0;
+import kotlin.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,7 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Thin delegating {@link SpawningSelector} wrapper installed per {@code PlayerSpawner}.
+ * Thin delegating {@link SpawningSelector} wrapper installed per {@code PlayerSpawner} (Cobblemon 1.5.2).
  * Preserves any existing third-party selector and all Cobblemon influences.
  * <p>
  * When the player has no active Encounter Power (or fails the Lv 1/2 force roll), this selector
@@ -33,57 +30,45 @@ import java.util.concurrent.ThreadLocalRandom;
  * non-matching candidates have strictly 0% probability while preserving relative weights and all
  * biome/time/dimension/bucket conditions among valid matching candidates.
  */
-public final class WtmiEncounterSelector<T extends SpawnSelectionData> implements SpawningSelector<T> {
-    private final SpawningSelector<T> delegate;
+public final class WtmiEncounterSelector implements SpawningSelector {
+    private final SpawningSelector delegate;
     private final UUID playerId;
     private final WtmiSpawningInfluence influence;
 
-    public WtmiEncounterSelector(SpawningSelector<T> delegate, UUID playerId, WtmiSpawningInfluence influence) {
+    public WtmiEncounterSelector(SpawningSelector delegate, UUID playerId, WtmiSpawningInfluence influence) {
         this.delegate = delegate;
         this.playerId = playerId;
         this.influence = influence;
     }
 
-    public SpawningSelector<T> getDelegate() {
+    public SpawningSelector getDelegate() {
         return delegate;
     }
 
     @Override
-    public @NotNull T getSelectionData(@NotNull Spawner spawner, @NotNull List<? extends SpawnablePosition> spawnablePositions) {
-        return delegate.getSelectionData(spawner, spawnablePositions);
+    public @NotNull Map<SpawnDetail, Float> getTotalWeights(@NotNull Spawner spawner, @NotNull List<? extends SpawningContext> contexts) {
+        return delegate.getTotalWeights(spawner, contexts);
     }
 
     @Override
-    public @Nullable SpawnAction<?> selectSpawnAction(@NotNull Spawner spawner, @NotNull String bucket, @NotNull T selectionData) {
-        return delegate.selectSpawnAction(spawner, bucket, selectionData);
+    public @NotNull Map<SpawnDetail, Float> getProbabilities(@NotNull Spawner spawner, @NotNull List<? extends SpawningContext> contexts) {
+        return delegate.getProbabilities(spawner, contexts);
     }
 
     @Override
-    public @NotNull Map<SpawnDetail, Float> getTotalWeights(@NotNull Spawner spawner, @NotNull String bucket, @NotNull List<? extends SpawnablePosition> spawnablePositions) {
-        return delegate.getTotalWeights(spawner, bucket, spawnablePositions);
-    }
-
-    @Override
-    public @NotNull Map<SpawnDetail, Float> getProbabilities(@NotNull Spawner spawner, @NotNull String bucket, @NotNull List<? extends SpawnablePosition> spawnablePositions) {
-        return delegate.getProbabilities(spawner, bucket, spawnablePositions);
-    }
-
-    @Override
-    public @NotNull List<SpawnAction<?>> select(
+    public @Nullable Pair<SpawningContext, SpawnDetail> select(
             @NotNull Spawner spawner,
-            @NotNull Function0<String> bucketSelector,
-            @NotNull List<? extends SpawnablePosition> spawnablePositions,
-            int maxSpawns
+            @NotNull List<? extends SpawningContext> contexts
     ) {
         Optional<ActiveMeal> mealOpt = ActiveMealManager.getActiveMeal(playerId);
         if (mealOpt.isEmpty()) {
-            return delegate.select(spawner, bucketSelector, spawnablePositions, maxSpawns);
+            return delegate.select(spawner, contexts);
         }
 
         PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
         Optional<CalculatedPower> encounterOpt = mealOpt.get().getEncounterPower(settings);
         if (encounterOpt.isEmpty()) {
-            return delegate.select(spawner, bucketSelector, spawnablePositions, maxSpawns);
+            return delegate.select(spawner, contexts);
         }
 
         CalculatedPower encounter = encounterOpt.get();
@@ -93,24 +78,24 @@ public final class WtmiEncounterSelector<T extends SpawnSelectionData> implement
                 ThreadLocalRandom.current()::nextDouble
         );
         if (!enforce) {
-            return delegate.select(spawner, bucketSelector, spawnablePositions, maxSpawns);
+            return delegate.select(spawner, contexts);
         }
 
-        List<SpawnAction<?>> forced;
+        Pair<SpawningContext, SpawnDetail> forced;
         influence.setEnforcedEncounterType(encounter.elementType());
         try {
-            forced = delegate.select(spawner, bucketSelector, spawnablePositions, maxSpawns);
+            forced = delegate.select(spawner, contexts);
         } finally {
             influence.clearEnforcedEncounterType();
         }
 
-        if (!forced.isEmpty()) {
+        if (forced != null) {
             return forced;
         }
 
         if (settings.encounterFallbackStrategy() == PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN) {
-            return Collections.emptyList();
+            return null;
         }
-        return delegate.select(spawner, bucketSelector, spawnablePositions, maxSpawns);
+        return delegate.select(spawner, contexts);
     }
 }

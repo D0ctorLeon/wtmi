@@ -1,8 +1,12 @@
 package de.zeroskill.wtmi.cobblemon.event;
 
+import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
-import com.cobblemon.mod.common.api.events.pokemon.ShinyChanceCalculationEvent;
+import com.cobblemon.mod.common.api.events.entity.SpawnEvent;
+import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import com.cobblemon.mod.common.pokemon.Pokemon;
 import de.zeroskill.wtmi.calculator.CalcPowerType;
 import de.zeroskill.wtmi.cobblemon.spawning.SizeAndSparklingMath;
 import de.zeroskill.wtmi.cobblemon.spawning.WildSpawnContext;
@@ -11,10 +15,22 @@ import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
 import kotlin.Unit;
 
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
 /**
- * Handles Sparkling Power via {@link CobblemonEvents#SHINY_CHANCE_CALCULATION}
- * guarded by {@link WildSpawnContext} so starters, gifts, eggs, and commands are never affected.
- * Uses the exact additive-roll formula in {@link SizeAndSparklingMath#applySparklingExtraRolls}.
+ * Handles wild-spawn Sparkling Power and Humungo/Teensy Power on Cobblemon 1.5.2 via
+ * {@link CobblemonEvents#POKEMON_ENTITY_SPAWN} (fired BEFORE {@code world.spawnEntity(e)}).
+ * <p>
+ * <ul>
+ *   <li><b>Sparkling Power</b>: Cobblemon 1.5.2 does not have {@code SHINY_CHANCE_CALCULATION};
+ *       performs {@code +1/+2/+3} extra independent shiny rolls at {@code Cobblemon.config.shinyRate}
+ *       for wild {@link PlayerSpawner} spawns when {@code props.shiny == null} (tracked via
+ *       {@link WildSpawnContext}) and {@code !pokemon.getShiny()}.</li>
+ *   <li><b>Humungo / Teensy Power</b>: applies SV uniform inclusive 0..255 size distribution via
+ *       {@link SizeAndSparklingMath#rollSize} and persists {@link Pokemon#setScaleModifier(float)}
+ *       before the entity enters the world (zero client pop-in).</li>
+ * </ul>
  */
 public final class ShinyPowerEventHandler {
     private static volatile boolean registered = false;
@@ -28,37 +44,100 @@ public final class ShinyPowerEventHandler {
         }
         registered = true;
 
-        CobblemonEvents.SHINY_CHANCE_CALCULATION.subscribe(priority, event -> {
-            onShinyChanceCalculation(event);
+        CobblemonEvents.POKEMON_ENTITY_SPAWN.subscribe(priority, event -> {
+            onPokemonEntitySpawn(event);
             return Unit.INSTANCE;
         });
     }
 
-    private static void onShinyChanceCalculation(ShinyChanceCalculationEvent event) {
-        float baseChance = event.getBaseChance();
-        event.addModificationFunction((currentRate, player, pokemon) -> {
-            if (player == null || pokemon == null) {
-                return currentRate;
+    private static void onPokemonEntitySpawn(SpawnEvent<?> event) {
+        boolean explicitShinyWasNull = WildSpawnContext.wasExplicitShinyNull();
+        try {
+            if (!(event.getEntity() instanceof PokemonEntity pokemonEntity)) {
+                return;
             }
             // Strictly wild PlayerSpawner spawns only (excludes starters, gifts, eggs, commands)
-            if (!WildSpawnContext.isWildSpawnFor(player.getUuid())) {
-                return currentRate;
+            if (!(event.getCtx().getSpawner() instanceof PlayerSpawner playerSpawner)) {
+                return;
             }
 
+            UUID playerId = playerSpawner.getUuid();
+            Pokemon pokemon = pokemonEntity.getPokemon();
             PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
-            int level = ActiveMealManager.getPowerLevel(
-                    player.getUuid(),
-                    CalcPowerType.SPARKLING_POWER,
-                    pokemon.getPrimaryType(),
-                    pokemon.getSecondaryType(),
-                    settings
-            );
-            if (level <= 0) {
-                return currentRate;
-            }
 
-            int extraRolls = settings.sparklingExtraRolls(level);
-            return SizeAndSparklingMath.applySparklingExtraRolls(currentRate, baseChance, extraRolls);
-        });
+            applySparklingPower(playerId, pokemon, settings, explicitShinyWasNull);
+            applySizePowers(playerId, pokemon, settings);
+        } finally {
+            WildSpawnContext.clear();
+        }
+    }
+
+    private static void applySparklingPower(
+            UUID playerId,
+            Pokemon pokemon,
+            PowerSettings settings,
+            boolean explicitShinyWasNull
+    ) {
+        if (pokemon.getShiny() || !explicitShinyWasNull) {
+            return;
+        }
+        int level = ActiveMealManager.getPowerLevel(
+                playerId,
+                CalcPowerType.SPARKLING_POWER,
+                pokemon.getPrimaryType(),
+                pokemon.getSecondaryType(),
+                settings
+        );
+        if (level <= 0) {
+            return;
+        }
+
+        int extraRolls = settings.sparklingExtraRolls(level);
+        float shinyRate = Cobblemon.config.getShinyRate();
+        if (extraRolls <= 0 || shinyRate <= 0.0F) {
+            return;
+        }
+
+        float chance = 1.0F / shinyRate;
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        for (int i = 0; i < extraRolls; i++) {
+            if (rng.nextFloat() < chance) {
+                pokemon.setShiny(true);
+                break;
+            }
+        }
+    }
+
+    private static void applySizePowers(UUID playerId, Pokemon pokemon, PowerSettings settings) {
+        int humungoLevel = ActiveMealManager.getPowerLevel(
+                playerId,
+                CalcPowerType.HUMUNGO_POWER,
+                pokemon.getPrimaryType(),
+                pokemon.getSecondaryType(),
+                settings
+        );
+        int teensyLevel = ActiveMealManager.getPowerLevel(
+                playerId,
+                CalcPowerType.TEENSY_POWER,
+                pokemon.getPrimaryType(),
+                pokemon.getSecondaryType(),
+                settings
+        );
+
+        if (humungoLevel <= 0 && teensyLevel <= 0) {
+            return;
+        }
+
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        SizeAndSparklingMath.SizeRollResult roll = SizeAndSparklingMath.rollSize(
+                humungoLevel,
+                teensyLevel,
+                settings,
+                rng::nextInt,
+                rng::nextDouble
+        );
+        if (roll != null) {
+            pokemon.setScaleModifier(roll.scaleModifier());
+        }
     }
 }

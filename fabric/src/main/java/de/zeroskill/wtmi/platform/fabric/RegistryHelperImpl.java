@@ -25,12 +25,12 @@ import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 public class RegistryHelperImpl {
 
     public static <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
-        var registry = Registry.register(Registries.BLOCK, Identifier.of(MOD_ID, name), block.get());
+        var registry = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, name), block.get());
         return () -> registry;
     }
 
     public static <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item) {
-        var registry = Registry.register(Registries.ITEM, Identifier.of(MOD_ID, name), item.get());
+        var registry = Registry.register(Registries.ITEM, new Identifier(MOD_ID, name), item.get());
         return () -> registry;
     }
 
@@ -46,31 +46,31 @@ public class RegistryHelperImpl {
     }
 
     public static <T extends BlockEntityType<?>> Supplier<T> registerBlockEntity(String name, Supplier<T> blockEntity) {
-        var registry = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(MOD_ID, name), blockEntity.get());
+        var registry = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, name), blockEntity.get());
         return () -> registry;
     }
 
     public static void registerScreenHandlerType(String name, ScreenHandlerType<?> screenHandlerType) {
-        Registry.register(Registries.SCREEN_HANDLER, Identifier.of(MOD_ID, name), screenHandlerType);
+        Registry.register(Registries.SCREEN_HANDLER, new Identifier(MOD_ID, name), screenHandlerType);
     }
 
     public static <T extends SoundEvent> Supplier<T> registerSoundEvent(String name, Supplier<T> soundEvent) {
-        var registry = Registry.register(Registries.SOUND_EVENT, Identifier.of(MOD_ID, name), soundEvent.get());
+        var registry = Registry.register(Registries.SOUND_EVENT, new Identifier(MOD_ID, name), soundEvent.get());
         return () -> registry;
     }
 
     public static <T extends PointOfInterestType> Supplier<T> registerPointOfInterestType(String name, Supplier<T> pointOfInterestType) {
-        var registry = Registry.register(Registries.POINT_OF_INTEREST_TYPE, Identifier.of(MOD_ID, name), pointOfInterestType.get());
+        var registry = Registry.register(Registries.POINT_OF_INTEREST_TYPE, new Identifier(MOD_ID, name), pointOfInterestType.get());
         return () -> registry;
     }
 
     public static <T extends VillagerProfession> Supplier<T> registerVillagerProfession(String name, Supplier<T> villagerProfession) {
-        var registry = Registry.register(Registries.VILLAGER_PROFESSION, Identifier.of(MOD_ID, name), villagerProfession.get());
+        var registry = Registry.register(Registries.VILLAGER_PROFESSION, new Identifier(MOD_ID, name), villagerProfession.get());
         return () -> registry;
     }
 
     public static <T extends StatusEffect> Supplier<T> registerStatusEffect(String name, Supplier<T> statusEffect) {
-        var registry = Registry.register(Registries.STATUS_EFFECT, Identifier.of(MOD_ID, name), statusEffect.get());
+        var registry = Registry.register(Registries.STATUS_EFFECT, new Identifier(MOD_ID, name), statusEffect.get());
         return () -> registry;
     }
 }

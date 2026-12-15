@@ -7,8 +7,8 @@ import de.zeroskill.wtmi.item.CondimentItem;
 import de.zeroskill.wtmi.item.IngredientItem;
 import de.zeroskill.wtmi.item.SandwichItem;
 import de.zeroskill.wtmi.platform.RegistryHelper;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.FoodComponent;
 import net.minecraft.item.Item;
 import net.minecraft.util.Rarity;
 
@@ -24,14 +24,13 @@ public class ItemsInit {
     public static final Map<String, Supplier<Item>> INGREDIENT_ITEMS = new HashMap<>();
     public static final Map<String, Supplier<Item>> CONDIMENT_ITEMS = new HashMap<>();
 
-    public static final Supplier<Item> SANDWICH_ITEM = RegistryHelper.registerItem("sandwich", () -> new SandwichItem(new Item.Settings().maxCount(1).food(new FoodComponent(
-            4,                 // nutrition
-            1.2f,              // saturation
-            false,             // canAlwaysEat
-            1.6f,              // eatSeconds
-            Optional.empty(),  // usingConvertsTo (empty because it's a sandwich)
-            List.of()          // effects (empty, no status effects)
-    )), new ArrayList<>()));
+    public static final Supplier<Item> SANDWICH_ITEM = RegistryHelper.registerItem("sandwich", () -> new SandwichItem(
+            new Item.Settings().maxCount(1).food(new FoodComponent.Builder()
+                    .hunger(4)
+                    .saturationModifier(0.3f)
+                    .alwaysEdible()
+                    .build()),
+            new ArrayList<>()));
 
     //Sandwich Tables
     public static final Supplier<Item> ACACIA_SANDWICH_TABLE_ITEM = RegistryHelper.registerItem("acacia_picnic_table", () -> new BlockItem(BlockInit.ACACIA_SANDWICH_TABLE.get(), new Item.Settings()));

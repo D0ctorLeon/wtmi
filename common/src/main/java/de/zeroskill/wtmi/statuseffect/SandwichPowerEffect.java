@@ -4,9 +4,9 @@ import com.cobblemon.mod.common.api.types.ElementalType;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.enums.PowerType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.AttributeContainer;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.server.network.ServerPlayerEntity;
 
 public class SandwichPowerEffect extends StatusEffect {
     private final PowerType powerType;
@@ -33,18 +33,15 @@ public class SandwichPowerEffect extends StatusEffect {
     public ElementalType getElementalType() {
         return this.elementType.getElementalType();
     }
+
     @Override
-    public void onApplied(LivingEntity entity, int amplifier) {
-        super.onApplied(entity, amplifier);
-        if (entity instanceof ServerPlayerEntity player && this.powerType == PowerType.ENCOUNTER_POWER) {
-        }
+    public void onApplied(LivingEntity entity, AttributeContainer attributes, int amplifier) {
+        super.onApplied(entity, attributes, amplifier);
     }
 
     @Override
-    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
-        // Apply effect logic based on powerType, elementType, and amplifier (effect level).
-        // Custom behavior goes here.
-        return true;
+    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
+        // Active meal effects are driven by ActiveMealManager & Cobblemon hooks.
     }
 
     @Override

@@ -2,7 +2,6 @@ package de.zeroskill.wtmi.cobblemon.spawning;
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
-import com.cobblemon.mod.common.api.spawning.detail.PokemonHerdSpawnDetail;
 import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnDetail;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import com.cobblemon.mod.common.pokemon.FormData;
@@ -19,7 +18,7 @@ import java.util.WeakHashMap;
 
 /**
  * Resolves the concrete {@link CalcElementType}s of a Cobblemon {@link SpawnDetail},
- * respecting regional/alternate {@link FormData} and {@link PokemonHerdSpawnDetail} members.
+ * respecting regional/alternate {@link FormData}.
  * <p>
  * Does NOT rely on {@link SpawnDetail#getLabels()}, which only reflects base-species types.
  */
@@ -53,12 +52,6 @@ public final class WtmiSpawnTypeResolver {
         EnumSet<CalcElementType> types = EnumSet.noneOf(CalcElementType.class);
         if (detail instanceof PokemonSpawnDetail pokemonDetail) {
             collectTypesFromProperties(pokemonDetail.getPokemon(), types);
-        } else if (detail instanceof PokemonHerdSpawnDetail herdDetail) {
-            for (PokemonHerdSpawnDetail.Herdable herdable : herdDetail.getHerdablePokemon()) {
-                if (herdable != null) {
-                    collectTypesFromProperties(herdable.getPokemon(), types);
-                }
-            }
         }
 
         Set<CalcElementType> result = types.isEmpty()

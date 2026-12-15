@@ -42,10 +42,10 @@ public class SandwichRecipe {
     public boolean matches(List<Identifier> inputIngredients, List<Identifier> inputCondiments) {
         // Convert recipe strings to Identifiers AND KEEP ORDER
         List<Identifier> recipeIngredientsList = ingredients.stream()
-        .map(Identifier::of)
+        .map(Identifier::new)
         .toList();
         List<Identifier> recipeCondimentsList = condiments.stream()
-        .map(Identifier::of)
+        .map(Identifier::new)
         .toList();
 
         // Check for equality, PRESERVING ORDER

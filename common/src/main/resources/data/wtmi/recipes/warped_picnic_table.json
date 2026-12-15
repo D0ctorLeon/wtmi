@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#C#",
+    "BBB",
+    "B B"
+  ],
+  "key": {
+    "#": {
+      "tag": "minecraft:wool"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "B": {
+      "item": "minecraft:warped_planks"
+    }
+  },
+  "result": {
+    "item": "wtmi:warped_picnic_table"
+  },
+  "group": "picnic_tables"
+}

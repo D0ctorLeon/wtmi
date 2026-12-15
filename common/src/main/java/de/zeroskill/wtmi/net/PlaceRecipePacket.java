@@ -1,20 +1,30 @@
 package de.zeroskill.wtmi.net;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
+import de.zeroskill.wtmi.Wtmi;
+import dev.architectury.networking.NetworkManager;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 
-public record PlaceRecipePacket(String recipeName) implements CustomPayload {
-    public static final Id<PlaceRecipePacket> ID = new Id<>(Identifier.of("wtmi", "place_recipe"));
-    public static final PacketCodec<RegistryByteBuf, PlaceRecipePacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.STRING, PlaceRecipePacket::recipeName,
-            PlaceRecipePacket::new
-    );
+public record PlaceRecipePacket(String recipeName) {
+    public static final Identifier ID = new Identifier(Wtmi.MOD_ID, "place_recipe");
 
-    @Override
-    public Id<? extends CustomPayload> getId() {
-        return ID;
+    public void encode(PacketByteBuf buf) {
+        buf.writeString(recipeName != null ? recipeName : "");
+    }
+
+    public static PlaceRecipePacket decode(PacketByteBuf buf) {
+        return new PlaceRecipePacket(buf.readString(32767));
+    }
+
+    public static void sendToServer(String recipeName) {
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        new PlaceRecipePacket(recipeName).encode(buf);
+        NetworkManager.sendToServer(ID, buf);
+    }
+
+    public static void sendToServer(BlockPos pos, String recipeName) {
+        sendToServer(recipeName);
     }
 }

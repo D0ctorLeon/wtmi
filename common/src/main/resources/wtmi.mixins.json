@@ -2,7 +2,7 @@
   "required": true,
   "package": "de.zeroskill.wtmi.mixin",
   "plugin": "de.zeroskill.wtmi.mixin.WtmiMixinPlugin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "client": [
   ],

@@ -79,10 +79,10 @@ public final class ItemDropPowerEventHandler {
             return;
         }
 
-        List<DropEntry> extra = table.getDrops(new IntRange(1, 1), pokemon);
+        List<DropEntry> extra = table.getDrops(new IntRange(1, 1));
         if (extra.isEmpty()) {
             // Fallback when all entries in the DropTable have quantity > 1
-            List<DropEntry> fallback = table.getDrops(table.getAmount(), pokemon);
+            List<DropEntry> fallback = table.getDrops(table.getAmount());
             if (!fallback.isEmpty()) {
                 event.getDrops().add(fallback.get(0));
             }

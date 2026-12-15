@@ -25,12 +25,12 @@
     "wtmi.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.18.1",
-    "minecraft": "1.21.1",
-    "java": ">=21",
-    "architectury": ">=13.0.8",
-    "fabric-api": ">=0.116.7+1.21.1",
-    "cobblemon": ">=1.8.4"
+    "fabricloader": ">=0.15.11",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "architectury": ">=9.2.14",
+    "fabric-api": ">=0.92.2+1.20.1",
+    "cobblemon": ">=1.5.2"
   },
   "suggests": {
     "another-mod": "*"

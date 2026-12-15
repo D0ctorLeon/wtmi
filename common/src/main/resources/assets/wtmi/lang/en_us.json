@@ -389,6 +389,9 @@
   "gui.wtmi.settings.addon.cobbreeding_missing": "Cobbreeding: Not installed",
   "gui.wtmi.settings.addon.raiddens_loaded": "Cobblemon Raid Dens: Loaded",
   "gui.wtmi.settings.addon.raiddens_missing": "Cobblemon Raid Dens: Not installed",
+  "gui.wtmi.settings.unsupported.title_1_5_2": "Unsupported on Cobblemon 1.5.2 (Marks not available)",
+  "gui.wtmi.settings.unsupported.raid_1_5_2": "Unsupported on MC 1.20.1 / Cobblemon 1.5.2 (No official Raid Dens)",
+  "tooltip.wtmi.unsupported_1_5_2": "[Unsupported in Cobblemon 1.5.2]",
   "gui.wtmi.settings.close": "Close",
 
   "message.wtmi.picnictable.place_fail": "Could not place Picnic Table",

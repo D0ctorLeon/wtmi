@@ -1,17 +1,16 @@
 package de.zeroskill.wtmi.cobblemon.spawning;
 
+import com.cobblemon.mod.common.api.spawning.CobblemonWorldSpawnerManager;
 import com.cobblemon.mod.common.api.spawning.influence.SpawningInfluence;
-import com.cobblemon.mod.common.api.spawning.selection.SpawnSelectionData;
 import com.cobblemon.mod.common.api.spawning.selection.SpawningSelector;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawnerFactory;
-import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.UUID;
 
 /**
- * Registers WTMI's player-scoped {@link WtmiSpawningInfluence} on Cobblemon's
+ * Registers WTMI's player-scoped {@link WtmiSpawningInfluence} on Cobblemon 1.5.2's
  * {@link PlayerSpawnerFactory} and idempotently wraps each player's {@link SpawningSelector}
  * with {@link WtmiEncounterSelector} without duplicating influences or losing third-party selectors.
  */
@@ -30,24 +29,23 @@ public final class WtmiSpawning {
         PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(player -> new WtmiSpawningInfluence(player.getUuid()));
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void attachToPlayer(ServerPlayerEntity player) {
         if (player == null) {
             return;
         }
-        PlayerSpawner spawner = PlayerExtensionsKt.getSpawner(player);
+        UUID playerId = player.getUuid();
+        PlayerSpawner spawner = CobblemonWorldSpawnerManager.INSTANCE.getSpawnersForPlayers().get(playerId);
         if (spawner == null) {
             return;
         }
 
-        UUID playerId = player.getUuid();
         WtmiSpawningInfluence influence = findOrAddInfluence(spawner, playerId);
 
-        SpawningSelector<?> current = spawner.getSelector();
-        if (current instanceof WtmiEncounterSelector<?>) {
+        SpawningSelector current = spawner.getSpawningSelector();
+        if (current instanceof WtmiEncounterSelector) {
             return;
         }
-        spawner.setSelector(new WtmiEncounterSelector<>((SpawningSelector<SpawnSelectionData>) (SpawningSelector) current, playerId, influence));
+        spawner.setSpawningSelector(new WtmiEncounterSelector(current, playerId, influence));
     }
 
     private static WtmiSpawningInfluence findOrAddInfluence(PlayerSpawner spawner, UUID playerId) {

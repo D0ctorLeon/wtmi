@@ -3,10 +3,10 @@ package de.zeroskill.wtmi.net;
 import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.data.WtmiDataLoader;
 import de.zeroskill.wtmi.data.WtmiDataSnapshot;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
+import dev.architectury.networking.NetworkManager;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 import java.io.ByteArrayInputStream;
@@ -21,21 +21,30 @@ import java.util.zip.GZIPOutputStream;
  * (ingredients, condiments, fixed recipes, calculator rules, effective power settings)
  * to clients on join and after {@code /reload}.
  */
-public record SyncWtmiDataPacket(byte[] compressedJson) implements CustomPayload {
-    public static final Id<SyncWtmiDataPacket> ID = new Id<>(Identifier.of(Wtmi.MOD_ID, "sync_wtmi_data"));
-    public static final PacketCodec<RegistryByteBuf, SyncWtmiDataPacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.BYTE_ARRAY, SyncWtmiDataPacket::compressedJson,
-            SyncWtmiDataPacket::new
-    );
+public record SyncWtmiDataPacket(byte[] compressedJson) {
+    public static final Identifier ID = new Identifier(Wtmi.MOD_ID, "sync_wtmi_data");
 
-    @Override
-    public Id<? extends CustomPayload> getId() {
-        return ID;
+    public void encode(PacketByteBuf buf) {
+        buf.writeByteArray(compressedJson);
+    }
+
+    public static SyncWtmiDataPacket decode(PacketByteBuf buf) {
+        return new SyncWtmiDataPacket(buf.readByteArray());
     }
 
     public static SyncWtmiDataPacket fromSnapshot(WtmiDataSnapshot snapshot) {
         String json = WtmiDataLoader.serializeSnapshotToJson(snapshot);
         return new SyncWtmiDataPacket(gzip(json.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    public static void sendToPlayer(ServerPlayerEntity player, WtmiDataSnapshot snapshot) {
+        if (player == null || snapshot == null) {
+            return;
+        }
+        SyncWtmiDataPacket packet = fromSnapshot(snapshot);
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        packet.encode(buf);
+        NetworkManager.sendToPlayer(player, ID, buf);
     }
 
     public WtmiDataSnapshot toSnapshot() {

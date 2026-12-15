@@ -7,15 +7,15 @@ import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.data.WtmiDataSnapshot;
 import de.zeroskill.wtmi.data.WtmiRuntimeOverrides;
 import dev.architectury.platform.Platform;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.LoreComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
@@ -170,7 +170,7 @@ public final class WtmiSettingsMenu {
                     }
                     MinecraftServer server = player.getServer();
                     if (server != null) {
-                        server.reloadResources(server.getDataPackManager().getEnabledIds()).thenRun(() -> {
+                        server.reloadResources(server.getDataPackManager().getEnabledNames()).thenRun(() -> {
                             WtmiDataManager.syncToAllPlayers();
                             player.sendMessage(Text.translatable("message.wtmi.admin.reloaded").formatted(Formatting.GREEN), false);
                         });
@@ -496,11 +496,10 @@ public final class WtmiSettingsMenu {
                 lore.add(Text.translatable(
                         loaded ? "gui.wtmi.settings.addon.cobbreeding_loaded" : "gui.wtmi.settings.addon.cobbreeding_missing"
                 ).formatted(loaded ? Formatting.GREEN : Formatting.DARK_GRAY));
+            } else if (powerType == CalcPowerType.TITLE_POWER) {
+                lore.add(Text.translatable("gui.wtmi.settings.unsupported.title_1_5_2").formatted(Formatting.RED));
             } else if (powerType == CalcPowerType.RAID_POWER) {
-                boolean loaded = isRaidDensLoaded();
-                lore.add(Text.translatable(
-                        loaded ? "gui.wtmi.settings.addon.raiddens_loaded" : "gui.wtmi.settings.addon.raiddens_missing"
-                ).formatted(loaded ? Formatting.GREEN : Formatting.DARK_GRAY));
+                lore.add(Text.translatable("gui.wtmi.settings.unsupported.raid_1_5_2").formatted(Formatting.RED));
             }
 
             lore.add(Text.translatable("gui.wtmi.settings.power.left_click").formatted(Formatting.YELLOW));
@@ -547,19 +546,21 @@ public final class WtmiSettingsMenu {
 
         private static ItemStack styledItem(Item item, Text name, List<Text> lore) {
             ItemStack stack = new ItemStack(item);
-            stack.set(DataComponentTypes.CUSTOM_NAME, name.copy().setStyle(name.getStyle().withItalic(false)));
+            stack.setCustomName(name.copy().setStyle(name.getStyle().withItalic(false)));
             if (!lore.isEmpty()) {
-                List<Text> nonItalicLore = new ArrayList<>(lore.size());
+                NbtCompound display = stack.getOrCreateSubNbt(ItemStack.DISPLAY_KEY);
+                NbtList loreList = new NbtList();
                 for (Text line : lore) {
-                    nonItalicLore.add(line.copy().setStyle(line.getStyle().withItalic(false)));
+                    Text nonItalic = line.copy().setStyle(line.getStyle().withItalic(false));
+                    loreList.add(NbtString.of(Text.Serializer.toJson(nonItalic)));
                 }
-                stack.set(DataComponentTypes.LORE, new LoreComponent(nonItalicLore));
+                display.put(ItemStack.LORE_KEY, loreList);
             }
             return stack;
         }
 
         private static void playClick(ServerPlayerEntity player, float pitch) {
-            player.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.MASTER, 0.5f, pitch);
+            player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.MASTER, 0.5f, pitch);
         }
 
         @Override

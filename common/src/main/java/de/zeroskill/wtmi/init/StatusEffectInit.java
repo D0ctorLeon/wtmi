@@ -19,7 +19,7 @@ public class StatusEffectInit {
         for (PowerType powerType : PowerType.values()) {
             for (ElementType elementType : ElementType.values()) {
                 String effectName = powerType.name().toLowerCase() + "_" + elementType.name().toLowerCase();
-                Identifier effectId = Identifier.of(MOD_ID, effectName);
+                Identifier effectId = new Identifier(MOD_ID, effectName);
                 //Wtmi.getLogger().debug(String.valueOf(effectId));;
 
                 // Register the status effect using the provided method

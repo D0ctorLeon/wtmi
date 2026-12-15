@@ -17,7 +17,7 @@ public class SandwichPowerUtils {
 
         for (StatusEffectInstance instance : player.getStatusEffects()) {
             // Check if the effect is our custom SandwichPowerEffect
-            if (instance.getEffectType().value() instanceof SandwichPowerEffect effect) {
+            if (instance.getEffectType() instanceof SandwichPowerEffect effect) {
                 if (effect.getPowerType() == powerType) {
                     ElementalType effectType = effect.getElementalType();
                     // Check type match (Primary OR Secondary)

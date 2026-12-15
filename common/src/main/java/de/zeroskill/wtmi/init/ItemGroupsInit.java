@@ -10,9 +10,9 @@ import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 
 public class ItemGroupsInit {
 
-    public static final RegistryKey<ItemGroup> CONDIMENTS_ITEMS_TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "wtmi_condiments_tab"));
-    public static final RegistryKey<ItemGroup> INGREDIENTS_ITEMS_TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "wtmi_ingredients_tab"));
-    public static final RegistryKey<ItemGroup> PICNIC_TABLE_ITEMS_TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of(MOD_ID, "wtmi_picnic_table_tab"));
+    public static final RegistryKey<ItemGroup> CONDIMENTS_ITEMS_TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, new Identifier(MOD_ID, "wtmi_condiments_tab"));
+    public static final RegistryKey<ItemGroup> INGREDIENTS_ITEMS_TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, new Identifier(MOD_ID, "wtmi_ingredients_tab"));
+    public static final RegistryKey<ItemGroup> PICNIC_TABLE_ITEMS_TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, new Identifier(MOD_ID, "wtmi_picnic_table_tab"));
 
     public static void init() {
         RegistryHelper.registerItemGroup(

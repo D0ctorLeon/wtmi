@@ -16,7 +16,6 @@ import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
@@ -291,11 +290,11 @@ public final class ActiveMealManager {
         int remaining = Math.max(1, meal.remainingTicks());
         for (CalculatedPower power : meal.powers()) {
             String elementSuffix = power.elementType() != null ? power.elementType().id() : "normal";
-            Identifier effectId = Identifier.of(Wtmi.MOD_ID, power.powerType().id() + "_" + elementSuffix);
-            Optional<RegistryEntry.Reference<StatusEffect>> entryOpt = Registries.STATUS_EFFECT.getEntry(effectId);
-            if (entryOpt.isPresent()) {
+            Identifier effectId = new Identifier(Wtmi.MOD_ID, power.powerType().id() + "_" + elementSuffix);
+            StatusEffect effect = Registries.STATUS_EFFECT.get(effectId);
+            if (effect != null) {
                 StatusEffectInstance instance = new StatusEffectInstance(
-                        entryOpt.get(),
+                        effect,
                         remaining,
                         Math.max(0, power.level() - 1),
                         false,
@@ -311,14 +310,14 @@ public final class ActiveMealManager {
         if (player == null) {
             return;
         }
-        List<RegistryEntry<StatusEffect>> toRemove = new ArrayList<>();
+        List<StatusEffect> toRemove = new ArrayList<>();
         for (StatusEffectInstance inst : player.getStatusEffects()) {
-            if (inst.getEffectType().value() instanceof SandwichPowerEffect) {
+            if (inst.getEffectType() instanceof SandwichPowerEffect) {
                 toRemove.add(inst.getEffectType());
             }
         }
-        for (RegistryEntry<StatusEffect> entry : toRemove) {
-            player.removeStatusEffect(entry);
+        for (StatusEffect effect : toRemove) {
+            player.removeStatusEffect(effect);
         }
     }
 
@@ -326,7 +325,7 @@ public final class ActiveMealManager {
         List<CalculatedPower> restored = new ArrayList<>(ActiveMeal.MAX_POWERS);
         int maxDuration = 0;
         for (StatusEffectInstance inst : player.getStatusEffects()) {
-            if (inst.getEffectType().value() instanceof SandwichPowerEffect spe) {
+            if (inst.getEffectType() instanceof SandwichPowerEffect spe) {
                 if (restored.size() >= ActiveMeal.MAX_POWERS) {
                     break;
                 }

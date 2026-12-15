@@ -1,13 +1,10 @@
 package de.zeroskill.wtmi.blocks;
 
-import com.mojang.serialization.MapCodec;
-import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.blockentities.PicnicTableBlockEntity;
 import de.zeroskill.wtmi.enums.TablePart;
 import de.zeroskill.wtmi.util.TableLimitManager;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
@@ -19,7 +16,6 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.*;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -32,11 +28,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class PicnicTableBlock extends BlockWithEntity {
-
-    public static final MapCodec<PicnicTableBlock> CODEC = createCodec(PicnicTableBlock::new);
 
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<TablePart> PART = EnumProperty.of("part", TablePart.class);
@@ -55,11 +48,6 @@ public class PicnicTableBlock extends BlockWithEntity {
 
         // Calculate the shapes once when the game starts
         generateShapes();
-    }
-
-    @Override
-    protected MapCodec<? extends BlockWithEntity> getCodec() {
-        return CODEC;
     }
 
     @Override
@@ -108,7 +96,7 @@ public class PicnicTableBlock extends BlockWithEntity {
             world.setBlockState(rightPartPos, state.with(PART, TablePart.RIGHT).with(PLAYER_COUNT, 0), Block.NOTIFY_ALL);
 
             if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity tableEntity) {
-                if (itemStack.contains(DataComponentTypes.CUSTOM_NAME)) {
+                if (itemStack.hasCustomName()) {
                     tableEntity.setCustomName(itemStack.getName());
                 }
                 if (placer instanceof PlayerEntity player) {
@@ -174,7 +162,7 @@ public class PicnicTableBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient && player.isCreative()) {
             TablePart part = state.get(PART);
             Direction facing = state.get(FACING);
@@ -189,11 +177,11 @@ public class PicnicTableBlock extends BlockWithEntity {
                 world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
             }
         }
-        return super.onBreak(world, pos, state, player);
+        super.onBreak(world, pos, state, player);
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (world.isClient) return ActionResult.SUCCESS;
 
         if (state.get(PART) == TablePart.RIGHT) {
@@ -203,7 +191,7 @@ public class PicnicTableBlock extends BlockWithEntity {
             BlockPos mainPos = pos.offset(dirToMain);
             BlockState mainState = world.getBlockState(mainPos);
             if (mainState.isOf(this)) {
-                return this.onUse(mainState, world, mainPos, player, hit);
+                return this.onUse(mainState, world, mainPos, player, hand, hit);
             }
             return ActionResult.PASS;
         }

@@ -54,7 +54,7 @@ public final class Wtmi {
         PlayerHooks.register();
         ServerLifecycleHooks.register();
 
-        // Native Cobblemon 1.8.4 Meal Power adapters (0 Mixins)
+        // Native Cobblemon 1.5.2 Meal Power adapters (0 Mixins)
         WtmiSpawning.register();
         BattlePowerEventHandler.register(Priority.NORMAL);
         ItemDropPowerEventHandler.register(Priority.NORMAL);

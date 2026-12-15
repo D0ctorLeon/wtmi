@@ -10,9 +10,9 @@ import net.minecraft.util.Identifier;
 import static de.zeroskill.wtmi.Wtmi.MOD_ID;
 
 public class ItemTagUtils {
-    public static final TagKey<Item> CONDIMENT_TAG = TagKey.of(Registries.ITEM.getKey(), Identifier.of(MOD_ID, "condiment"));
-    public static final TagKey<Item> INGREDIENT_TAG = TagKey.of(Registries.ITEM.getKey(), Identifier.of(MOD_ID, "ingredient"));
-    public static final TagKey<Item> HERBA_MYSTICA_TAG = TagKey.of(Registries.ITEM.getKey(), Identifier.of(MOD_ID, "herba_mystica"));
+    public static final TagKey<Item> CONDIMENT_TAG = TagKey.of(Registries.ITEM.getKey(), new Identifier(MOD_ID, "condiment"));
+    public static final TagKey<Item> INGREDIENT_TAG = TagKey.of(Registries.ITEM.getKey(), new Identifier(MOD_ID, "ingredient"));
+    public static final TagKey<Item> HERBA_MYSTICA_TAG = TagKey.of(Registries.ITEM.getKey(), new Identifier(MOD_ID, "herba_mystica"));
 
     public static boolean isCondiment(ItemStack stack) {
         Wtmi.getLogger().debug("Checking if " + stack.getItem().toString() + " is a condiment: " + stack.isIn(CONDIMENT_TAG));

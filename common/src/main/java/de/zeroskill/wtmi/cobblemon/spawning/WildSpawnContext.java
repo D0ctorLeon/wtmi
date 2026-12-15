@@ -12,6 +12,7 @@ import java.util.UUID;
  */
 public final class WildSpawnContext {
     private static final ThreadLocal<UUID> WILD_SPAWN_PLAYER = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> EXPLICIT_SHINY_WAS_NULL = new ThreadLocal<>();
 
     private WildSpawnContext() {
     }
@@ -31,7 +32,17 @@ public final class WildSpawnContext {
         return playerId.equals(WILD_SPAWN_PLAYER.get());
     }
 
+    public static void setExplicitShinyWasNull(boolean wasNull) {
+        EXPLICIT_SHINY_WAS_NULL.set(wasNull);
+    }
+
+    public static boolean wasExplicitShinyNull() {
+        Boolean value = EXPLICIT_SHINY_WAS_NULL.get();
+        return value == null || value;
+    }
+
     public static void clear() {
         WILD_SPAWN_PLAYER.remove();
+        EXPLICIT_SHINY_WAS_NULL.remove();
     }
 }

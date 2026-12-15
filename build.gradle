@@ -67,13 +67,8 @@ subprojects {
 
     dependencies {
         minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-        //Official mappings from Mojang
-        //mappings loom.officialMojangMappings()
-        // Uncomment the following line to use the Yarn mappings | Note: Uncomment officialMojangMappings() above if you want to use Yarn mappings
-        mappings loom.layered {
-            mappings "net.fabricmc:yarn:$rootProject.yarn_mappings:v2"
-            mappings "dev.architectury:yarn-mappings-patch-neoforge:1.21+build.4"
-        }
+        // Plain Yarn mappings for MC 1.20.1 (no neoforge patch exists for 1.20.1)
+        mappings "net.fabricmc:yarn:$rootProject.yarn_mappings:v2"
     }
 
     java {
@@ -82,12 +77,16 @@ subprojects {
         // If you remove this line, sources will not be generated.
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.release = 17
+    }
+
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions.jvmTarget = '17'
     }
 
     // Configure Maven publishing.

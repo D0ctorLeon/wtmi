@@ -1,17 +1,29 @@
 package de.zeroskill.wtmi.net;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
+import de.zeroskill.wtmi.Wtmi;
+import dev.architectury.networking.NetworkManager;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 
-public record CreateSandwichPacket() implements CustomPayload {
-    public static final Id<CreateSandwichPacket> ID = new Id<>(Identifier.of("wtmi", "make_sandwich"));
+public record CreateSandwichPacket() {
+    public static final Identifier ID = new Identifier(Wtmi.MOD_ID, "make_sandwich");
 
-    public static final PacketCodec<RegistryByteBuf, CreateSandwichPacket> CODEC = PacketCodec.unit(new CreateSandwichPacket());
+    public void encode(PacketByteBuf buf) {
+        // Server validates the player's currently open SandwichScreenHandler directly.
+    }
 
-    @Override
-    public Id<? extends CustomPayload> getId() {
-        return ID;
+    public static CreateSandwichPacket decode(PacketByteBuf buf) {
+        return new CreateSandwichPacket();
+    }
+
+    public static void sendToServer() {
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        NetworkManager.sendToServer(ID, buf);
+    }
+
+    public static void sendToServer(BlockPos pos) {
+        sendToServer();
     }
 }
