@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:wasabi",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 4,
+    "salty": 4,
+    "hot": 20
+  },
+  "powers": {
+    "humungo_power": -3,
+    "teensy_power": 21,
+    "encounter_power": 12
+  },
+  "types": {
+    "electric": 2,
+    "psychic": 2,
+    "ice": 2,
+    "dragon": 2,
+    "dark": 2,
+    "fairy": 2
+  }
+}

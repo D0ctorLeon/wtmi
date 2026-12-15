@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:pineapple",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 3,
+    "sour": 5,
+    "bitter": 1
+  },
+  "powers": {
+    "egg_power": 4,
+    "catching_power": -1,
+    "item_drop_power": 7,
+    "humungo_power": -5
+  },
+  "types": {
+    "ground": 7,
+    "water": 7,
+    "dark": 7
+  }
+}

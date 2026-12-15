@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 116,
+  "name": "Hefty Sandwich",
+  "translation_key": "recipe.wtmi.hefty_sandwich",
+  "model_data": 116,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_tortilla",
+    "wtmi:fried_fillet",
+    "wtmi:prosciutto",
+    "wtmi:potato_salad"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:peanut_butter"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "steel",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "ghost",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "bug",
+      "level": 1
+    }
+  ]
+}

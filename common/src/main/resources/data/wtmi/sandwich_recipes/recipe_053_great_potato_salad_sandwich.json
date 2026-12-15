@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 53,
+  "name": "Great Potato Salad Sandwich",
+  "translation_key": "recipe.wtmi.great_potato_salad_sandwich",
+  "model_data": 53,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_salad",
+    "wtmi:cucumber",
+    "wtmi:red_bell_pepper",
+    "wtmi:avocado"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 1
+    },
+    {
+      "power": "humungo_power",
+      "type": "bug",
+      "level": 1
+    }
+  ]
+}

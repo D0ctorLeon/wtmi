@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 43,
+  "name": "Master Tropical Sandwich",
+  "translation_key": "recipe.wtmi.master_tropical_sandwich",
+  "model_data": 43,
+  "enabled": true,
+  "fillings": [
+    "wtmi:klawf_stick",
+    "wtmi:avocado",
+    "wtmi:pineapple",
+    "wtmi:jalapeno"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:sour_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "water",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "ground",
+      "level": 2
+    }
+  ]
+}

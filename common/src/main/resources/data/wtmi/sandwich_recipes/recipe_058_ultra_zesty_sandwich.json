@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 58,
+  "name": "Ultra Zesty Sandwich",
+  "translation_key": "recipe.wtmi.ultra_zesty_sandwich",
+  "model_data": 58,
+  "enabled": true,
+  "fillings": [
+    "wtmi:jalapeno",
+    "wtmi:onion",
+    "wtmi:herbed_sausage",
+    "wtmi:green_bell_pepper",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:chili_sauce"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "psychic",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "fighting",
+      "level": 1
+    }
+  ]
+}

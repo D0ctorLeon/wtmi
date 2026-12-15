@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 150,
+  "name": "Ultra Sushi Sandwich",
+  "translation_key": "recipe.wtmi.ultra_sushi_sandwich",
+  "model_data": 150,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:smoked_fillet",
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:klawf_stick",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:vinegar",
+    "wtmi:wasabi"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

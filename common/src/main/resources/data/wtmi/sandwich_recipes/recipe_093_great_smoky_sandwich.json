@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 93,
+  "name": "Great Smoky Sandwich",
+  "translation_key": "recipe.wtmi.great_smoky_sandwich",
+  "model_data": 93,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:watercress",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:pepper",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "psychic",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

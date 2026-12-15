@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:yellow_bell_pepper",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 1,
+    "sour": 1,
+    "bitter": 3
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "electric": 6
+  }
+}

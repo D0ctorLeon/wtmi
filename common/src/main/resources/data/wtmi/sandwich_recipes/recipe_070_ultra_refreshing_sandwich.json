@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 70,
+  "name": "Ultra Refreshing Sandwich",
+  "translation_key": "recipe.wtmi.ultra_refreshing_sandwich",
+  "model_data": 70,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cherry_tomato",
+    "wtmi:avocado",
+    "wtmi:kiwi",
+    "wtmi:pickle"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 1
+    }
+  ]
+}

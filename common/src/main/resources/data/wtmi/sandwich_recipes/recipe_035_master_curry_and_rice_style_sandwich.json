@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 35,
+  "name": "Master Curry-and-Rice-Style Sandwich",
+  "translation_key": "recipe.wtmi.master_curry_and_rice_style_sandwich",
+  "model_data": 35,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:jalapeno",
+    "wtmi:tomato"
+  ],
+  "condiments": [
+    "wtmi:curry_powder",
+    "wtmi:mayonnaise",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "fairy",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

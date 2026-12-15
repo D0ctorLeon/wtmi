@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "recipe_number": 16,
+  "name": "Peanut Butter Sandwich",
+  "translation_key": "recipe.wtmi.peanut_butter_sandwich",
+  "model_data": 16,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana"
+  ],
+  "condiments": [
+    "wtmi:peanut_butter"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "electric",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "bug",
+      "level": 1
+    }
+  ]
+}

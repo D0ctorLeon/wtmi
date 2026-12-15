@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:hamburger",
+  "pieces": 1,
+  "flavors": {
+    "sweet": 6,
+    "salty": 12,
+    "bitter": 9
+  },
+  "powers": {
+    "catching_power": 12,
+    "raid_power": -3,
+    "encounter_power": 21
+  },
+  "types": {
+    "steel": 18
+  }
+}

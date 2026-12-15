@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 45,
+  "name": "Great Avocado Sandwich",
+  "translation_key": "recipe.wtmi.great_avocado_sandwich",
+  "model_data": 45,
+  "enabled": true,
+  "fillings": [
+    "wtmi:avocado",
+    "wtmi:smoked_fillet",
+    "wtmi:tomato"
+  ],
+  "condiments": [
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "fairy",
+      "level": 1
+    },
+    {
+      "power": "exp_point_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

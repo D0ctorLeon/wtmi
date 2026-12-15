@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:marmalade",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 12,
+    "salty": 4,
+    "sour": 16,
+    "bitter": 20
+  },
+  "powers": {
+    "egg_power": 5,
+    "exp_point_power": -3,
+    "item_drop_power": 12,
+    "teensy_power": -15
+  },
+  "types": {
+    "fighting": 4,
+    "poison": 4,
+    "rock": 4
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 91,
+  "name": "Master Hamburger Patty Sandwich",
+  "translation_key": "recipe.wtmi.master_hamburger_patty_sandwich",
+  "model_data": 91,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:onion",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:pepper",
+    "wtmi:horseradish",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "psychic",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "steel",
+      "level": 2
+    }
+  ]
+}

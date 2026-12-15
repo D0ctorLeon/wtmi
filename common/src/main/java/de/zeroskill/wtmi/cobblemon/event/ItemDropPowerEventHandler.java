@@ -2,60 +2,92 @@ package de.zeroskill.wtmi.cobblemon.event;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.drop.DropEntry;
+import com.cobblemon.mod.common.api.drop.DropTable;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import de.zeroskill.wtmi.enums.PowerType;
-import de.zeroskill.wtmi.util.SandwichPowerUtils;
+import de.zeroskill.wtmi.calculator.CalcPowerType;
+import de.zeroskill.wtmi.data.PowerSettings;
+import de.zeroskill.wtmi.data.WtmiDataManager;
+import de.zeroskill.wtmi.meal.ActiveMealManager;
 import kotlin.Unit;
+import kotlin.ranges.IntRange;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
-public class ItemDropPowerEventHandler {
+/**
+ * Handles Item Drop Power via {@link CobblemonEvents#LOOT_DROPPED}.
+ * Rolls 1 extra drop from the Pokémon's {@link DropTable} at the datapack-configured probability
+ * (25% / 50% / 100% by default) without mutating shared {@link DropTable} definitions.
+ */
+public final class ItemDropPowerEventHandler {
+    private static volatile boolean registered = false;
 
-    private static final Random RANDOM = new Random();
+    private ItemDropPowerEventHandler() {
+    }
 
     public static void register(Priority priority) {
-        CobblemonEvents.LOOT_DROPPED.subscribe(priority, e -> {
-            handleLoot(e);
+        if (registered) {
+            return;
+        }
+        registered = true;
+
+        CobblemonEvents.LOOT_DROPPED.subscribe(priority, event -> {
+            handleLoot(event);
             return Unit.INSTANCE;
         });
     }
 
     private static void handleLoot(LootDroppedEvent event) {
-        if (!(event.getEntity() instanceof PokemonEntity pokemonEntity)) return;
         ServerPlayerEntity player = event.getPlayer();
-        if (player == null) return;
-
-        Pokemon pokemon = pokemonEntity.getPokemon();
-        int level = SandwichPowerUtils.getPowerLevel(player, PowerType.ITEM_DROP_POWER, pokemon.getPrimaryType(), pokemon.getSecondaryType());
-
-        if (level > 0) {
-            // Level 1: 25%, Level 2: 50%, Level 3: 100% chance for +1 item
-            float chance = switch (level) {
-                case 1 -> 0.25f;
-                case 2 -> 0.50f;
-                case 3 -> 1.00f;
-                default -> 0.0f;
-            };
-
-            List<DropEntry> originalDrops = event.getDrops();
-            List<DropEntry> extraDrops = new ArrayList<>();
-
-            for (DropEntry drop : originalDrops) {
-                // Roll for each individual existing drop
-                if (RANDOM.nextFloat() < chance) {
-                    extraDrops.add(drop);
-                }
-            }
-
-            if (!extraDrops.isEmpty()) {
-                event.getDrops().addAll(extraDrops);
-            }
+        if (player == null) {
+            return;
         }
+        if (!(event.getEntity() instanceof PokemonEntity pokemonEntity)) {
+            return;
+        }
+        Pokemon pokemon = pokemonEntity.getPokemon();
+        if (!pokemon.isWild()) {
+            return;
+        }
+
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        int level = ActiveMealManager.getPowerLevel(
+                player.getUuid(),
+                CalcPowerType.ITEM_DROP_POWER,
+                pokemon.getPrimaryType(),
+                pokemon.getSecondaryType(),
+                settings
+        );
+        if (level <= 0) {
+            return;
+        }
+
+        double extraChance = settings.itemDropExtraChance(level);
+        if (extraChance <= 0.0) {
+            return;
+        }
+        if (extraChance < 1.0 && ThreadLocalRandom.current().nextDouble() >= extraChance) {
+            return;
+        }
+
+        DropTable table = event.getTable();
+        if (table == null || table.getEntries().isEmpty()) {
+            return;
+        }
+
+        List<DropEntry> extra = table.getDrops(new IntRange(1, 1), pokemon);
+        if (extra.isEmpty()) {
+            // Fallback when all entries in the DropTable have quantity > 1
+            List<DropEntry> fallback = table.getDrops(table.getAmount(), pokemon);
+            if (!fallback.isEmpty()) {
+                event.getDrops().add(fallback.get(0));
+            }
+            return;
+        }
+        event.getDrops().addAll(extra);
     }
 }

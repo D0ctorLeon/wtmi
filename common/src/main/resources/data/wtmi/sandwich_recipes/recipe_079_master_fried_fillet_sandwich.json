@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 79,
+  "name": "Master Fried Fillet Sandwich",
+  "translation_key": "recipe.wtmi.master_fried_fillet_sandwich",
+  "model_data": 79,
+  "enabled": true,
+  "fillings": [
+    "wtmi:fried_fillet",
+    "wtmi:potato_salad",
+    "wtmi:lettuce"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:ketchup",
+    "wtmi:horseradish",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "steel",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 41,
+  "name": "Great Tropical Sandwich",
+  "translation_key": "recipe.wtmi.great_tropical_sandwich",
+  "model_data": 41,
+  "enabled": true,
+  "fillings": [
+    "wtmi:klawf_stick",
+    "wtmi:avocado",
+    "wtmi:pineapple"
+  ],
+  "condiments": [
+    "wtmi:marmalade"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "dark",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "water",
+      "level": 1
+    }
+  ]
+}

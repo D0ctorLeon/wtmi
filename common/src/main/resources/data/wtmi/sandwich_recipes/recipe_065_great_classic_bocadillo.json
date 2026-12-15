@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 65,
+  "name": "Great Classic Bocadillo",
+  "translation_key": "recipe.wtmi.great_classic_bocadillo",
+  "model_data": 65,
+  "enabled": true,
+  "fillings": [
+    "wtmi:prosciutto",
+    "wtmi:cheese",
+    "wtmi:potato_tortilla"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:curry_powder"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "grass",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    }
+  ]
+}

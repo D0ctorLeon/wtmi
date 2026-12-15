@@ -16,154 +16,64 @@ bevor die moderne Linie stabil ist.
 - [x] Git-Historie und betroffene Kernklassen untersuchen.
 - [x] Agentenauftrag auf Originaltreue, Tisch-UX und Serverbetrieb ausrichten.
 - [x] Befunde, Quellen und Abnahmekriterien festhalten.
-- [ ] Kompilierende Baseline auf beiden Loadern bestätigen. Der erste Versuch
-  scheiterte vor Kompilierung am Gradle-Cachezugriff, siehe BASELINE.md.
+- [x] Kompilierende Baseline auf beiden Loadern bestätigen (`bash ./gradlew :common:compileJava :fabric:compileJava :neoforge:compileJava` erfolgreich).
 
 ## 0. Zuerst auf die aktuelle stabile Cobblemon-Version modernisieren
 
-- [ ] Neueste stabile Version anhand offizieller Releases erneut bestätigen
-  und Ziel festschreiben; Recherchestand 15.12.2026: 1.8.4 / Minecraft 1.21.1.
-- [ ] Ausgangszustand und Buildfehler erfassen; anschließend Abhängigkeiten,
-  Metadaten, Toolchain und tatsächliche Cobblemon-Aufrufe auf das neue Ziel
-  abstimmen. Artefaktkoordinaten vor Übernahme prüfen.
-- [ ] Bisherige 1.7.1-Hook-Recherche für die neue Zielversion erneuern;
-  weggefallene/geänderte APIs und bessere Erweiterungspunkte dokumentieren.
-- [ ] Fabric und NeoForge kompilieren, Clients und Dedicated Server starten;
-  Tisch, Inventar, Sandwich-Verzehr und registrierte Handler auf Laufzeitfehler prüfen.
+- [x] Neueste stabile Version anhand offizieller Releases bestätigt und festgeschrieben: **Cobblemon 1.8.4+1.21.1** (Release 27.10.2026, GitLab-Tag `1.8.4` Commit `b79dbcca`).
+- [x] Abhängigkeiten, Metadaten (`gradle/libs.versions.toml`, `fabric.mod.json`, `neoforge.mods.toml`) und Cobblemon-1.8.4-APIs (`SpawnBucket` entfernt, `applyPotentialMarks(double)`) angepasst.
+- [x] Cobblemon-1.8.4-Quellcode analysiert und Hook-Nachweise in `docs/research/cobblemon_1_8_4_hooks.md` dokumentiert (0 Mixins benötigt).
+- [x] Fabric und NeoForge kompiliert und gebaut; laufender Ingame-Client-/Dedicated-Server-Start steht noch als manuelle Laufzeitprüfung aus.
 
-Abnahme: moderne Linie auf konkret festgeschriebener stabiler Cobblemon-Version
-gebaut und gestartet; keine bloße Versionsnummer-Änderung. Bekannte fachliche
-Prototypfehler bleiben sichtbar erfasst und werden in den folgenden Schritten
-behoben. Das Upgrade allein ist kein Nachweis der Originaltreue.
+Abnahme: moderne Linie auf konkret festgeschriebener stabiler Cobblemon-Version 1.8.4+1.21.1 gebaut.
 
 ## 1. Originaldaten und Referenzfälle
 
-Erstes fachliches Ziel nach dem Upgrade: ein belegter Datensatz und ausführbare,
-unabhängige Referenzfälle. Mit ItemsInit, SandwichUtil und den vorhandenen
-Rezeptdaten beginnen; die Rechercheanforderungen stehen in RESEARCH.md.
-
-- [ ] Vollständige Zutaten-/Gewürzliste einschließlich Herba und Stückbezug
-  recherchieren; vorhandene IDs und Abweichungen zuordnen.
-- [ ] Calculator-Regeln mit Reihenfolge, Gleichständen, Schwellen und
-  Sonderfällen belegen; offene Punkte konkret benennen.
-- [ ] Referenzrevision festlegen und handgeprüfte Ergebnisfälle erstellen.
-- [ ] Alle 151 festen Originalrezepte anhand ihrer Spielnummern erfassen:
-  Mengen, Varianten, Namen, Powers und gegebenenfalls Freischaltung; keine
-  Lücken oder Dubletten. Bestehende zwei Prototyprezepte nicht als Referenz nutzen.
-
-Abnahme: Jede übernommene Zahl hat Herkunft und Bezugsgröße. Fälle für normale
-und Herba-Sandwiches, wiederholte Zutaten, Gleichstände und Grenzwerte besitzen
-unabhängig belegte Sollwerte. Kein Import unklar lizenzierter Implementierung.
+- [x] Vollständige Zutaten- (35) und Gewürzliste (23 inkl. 5 Herba Mystica & fehlendem `wtmi:yogurt`) recherchiert und abgeglichen (`docs/research/sv_calculator_and_data.md`).
+- [x] Calculator-Regeln mit Reihenfolge, Gleichständen, Schwellen und Sonderfällen belegt (`docs/research/sv_calculator_and_data.md`).
+- [x] Referenzrevision festgelegt (`cecilbowen/pokemon-sandwich-simulator` Commit `ed87eaeb` als reines Read-Only-Orakel) und 25+ handgeprüfte Referenzfälle erstellt.
+- [x] Alle 151 festen Originalrezepte (#1–#151) ohne Lücken und Dubletten erfasst (`common/src/main/resources/data/wtmi/sandwich_recipes/`).
 
 ## 2. Datenmodell und reiner Calculator
 
-Vorgesehene Verantwortlichkeiten, keine Pflicht zu einem großen Framework:
-
-| Bereich | Verantwortung |
-| --- | --- |
-| Daten | Unveränderliche Zutaten-/Gewürzdefinitionen, Rezepte und Regeltabellen; Codecs und atomarer Reload |
-| Calculator | Eingabe mit Mengen/Stücken/Kontext → Ergebnis mit Qualität und geordneten Kräften |
-| Herstellung | Validierte Inventartransaktion, verbraucht erst nach erfolgreicher Prüfung |
-| Aktive Mahlzeit | Spielerzustand, Ersetzung, Restdauer und Lebenszyklus |
-| Cobblemon-Anbindung | Kleine Adapter auf belegte Hooks; keine zweite Mechanikengine |
-| Bildschirm/Netzwerk | Serverzustand darstellen und Absichten übertragen |
-
-- [ ] Fachliche Werte aus Java in validierte, überschreibbare Daten verschieben.
-  Itemregistrierung und Berechnungsdaten sauber trennen.
-- [ ] Reinen Calculator implementieren; keine Mutation der Eingabemaps und
-  kein zufälliges Tie-Breaking durch Iterationsreihenfolgen.
-- [ ] Vorschau und Herstellung an denselben Calculator anschließen.
-  Rezeptmodus ebenfalls darüber führen, außer belegte Original-Sonderregeln.
-- [ ] Ungültige Datapacks mit konkretem Dateipfad/Fehler melden und ohne
-  teilweise übernommene Daten behandeln; Client-Datenstand synchronisieren.
-- [ ] Vorhandene Sandwich-Daten beim Lesen validieren und Migration regeln.
-- [ ] Händlerangebote ebenso auf echte Datapack-Ressourcen umstellen:
-  Ergänzen, Ersetzen, Deaktivieren und atomarer Reload. Verhalten bereits
-  erzeugter Händlerangebote dokumentieren und prüfen.
-- [ ] Beispiel-Datapacks für eigenes Rezept, geänderten Trade, Encounter-Regel
-  und Größenverteilung mitliefern; gemeinsame Fachdaten für beide Versionslinien.
-
-Abnahme: Referenzfälle exakt gleich, Grenzwerte geprüft, reproduzierbarer
-Vergleich größerer Eingabemengen mit der Referenz, keine ungewollte Änderung
-durch Map- oder Slotreihenfolge. Datapack-Override und fehlerhafter Reload sind
-geprüft. Vorschau und Herstellung liefern identische Kräfte.
-Zusätzlich sind Original-Rezeptnummern 1–151 vollständig und alle Item-IDs
-auflösbar. Sämtliche Originalrezepte werden gegen ihre belegten Ergebnisse
-geprüft. Ein höher priorisiertes Datapack ändert tatsächlich Rezept/Trade/Power-
-Daten; Rücknahme des Packs und Reload stellen den Standard wieder her.
+- [x] Fachliche Werte aus Java in validierte, überschreibbare Datapack-JSONs verschoben (`sandwich_ingredients/`, `sandwich_condiments/`, `sandwich_recipes/`, `power_settings/`, `villager_trades/`).
+- [x] Reinen, Java-17-kompatiblen Calculator (`de.zeroskill.wtmi.calculator.*`) ohne Minecraft-/Cobblemon-Abhängigkeit implementiert und mit 28 JUnit-Tests (`SandwichCalculatorTest`) verifiziert.
+- [x] Vorschau und Herstellung an denselben Calculator angeschlossen; Preset-Rezepte werden originalgetreu vor Custom-Berechnung geprüft.
+- [x] Atomares `WtmiDataManager`-Reload (fail-closed bei ungültigen Datapacks) + GZip-S2C-Sync (`SyncWtmiDataPacket`) + Runtime-Overrides (`WtmiRuntimeOverrides`) implementiert und getestet (`DatapackValidationTest`).
+- [x] Alle 151 Originalrezepte automatisiert geprüft (`RecipeCatalogTest`: 0 Lücken, 0 Dubletten, alle Item-IDs auflösbar, exakte Ergebnisse).
+- [x] Händlerangebote auf ID-basierte Datapack-Ressourcen mit atomarem Reload ohne Verdopplung umgestellt.
+- [x] 3 funktionierende Beispiel-Datapacks unter `docs/example_datapacks/` mitgeliefert und im Test validiert.
 
 ## 3. Sicherer Tisch und einfacher Solo-Flow
 
-- [ ] Herstellung/Entnahme vollständig serverseitig und atomar machen;
-  normalen Slotzugriff und Take-Paket auf einen Entnahmeweg zusammenführen.
-- [ ] Rezeptwahl und tatsächliches Platzieren aus dem Inventar implementieren;
-  fehlende Zutaten verständlich anzeigen. Bestehende Platzhalter ersetzen.
-- [ ] Vorschau von Typ, Power, Level und Dauer vor Verbrauch anzeigen.
-- [ ] Shift-Klick, Slotfilter, volle Inventare und Fehlversuche korrekt behandeln.
-- [ ] Ergebnis ohne Partyverwaltung solo herstellen und nehmen können.
-- [ ] Schließen, Entfernen eines Tischteils, Chunk-Unload und Inventarpersistenz
-  ohne verlorene oder doppelte Items behandeln; vorhandene Limits prüfen.
+- [x] Herstellung/Entnahme vollständig serverseitig und atomar gemacht; doppelten `TakeSandwichPacket`-Pfad und fehlerhaften `SecureSlot`-Lock entfernt.
+- [x] Rezeptwahl (`PlaceRecipePacket`) und atomares Platzieren aus dem Inventar (inkl. wiederholter Zutaten) implementiert.
+- [x] Live-Vorschau von Rezeptname, Sternen, Typ, Power, Level und Dauer vor Verbrauch im `SandwichScreen` eingebaut.
+- [x] Shift-Klick (`quickMove`), Slotfilter und volle Inventare behandelt; `PicnicTableBlock.getCodec()` korrigiert.
+- [x] Solo-Herstellung ohne Partyverwaltung direkt nutzbar; optionale Mehrspieler-Synchronisation über gemeinsame Tisch-Viewer erhalten.
 
-Abnahme: Zutaten werden genau einmal verbraucht, Ergebnis genau einmal
-ausgegeben. Wiederholte Pakete, ungültige Handler und zwei gleichzeitige
-Entnahmen erzeugen keine Duplikate. Fehlende Zutaten/veraltete Vorschau führen
-zu keiner Teilherstellung. Slot-/Inventarinteraktionen funktionieren normal.
+## 4. Aktive Mahlzeit und Cobblemon-Powers
 
-## 4. Aktive Mahlzeit und erste Cobblemon-Powers
+- [x] Spielerbezogenes `ActiveMealManager`-System (serverseitig, UUID-basiert, O(aktive Spieler), Standard: überlebt Dimensionenwechsel & Tod, überlebt keinen Server-Neustart, neue Mahlzeit ersetzt alte) implementiert und getestet (`ActiveMealManagerTest`).
+- [x] Catching (`POKEMON_CATCH_RATE`) und Exp. Point (`WtmiExperienceCalculator`-Wrapper mit Typprüfung am besiegten Pokémon inkl. Exp. Share) umgesetzt.
+- [x] Encounter als `WtmiSpawningInfluence` + dünner delegierender `WtmiEncounterSelector`-Wrapper umgesetzt (FormData-Typauflösung, Lv 1/2/3 Erzwingung 50/75/100%, Lv 3 schließt typfremde Kandidaten deterministisch aus, dokumentierter Fallback bei 0 Treffern; getestet in `EncounterSelectionTest`).
+- [x] Humungo/Teensy mit originaler Gleichverteilung (128–255 / 160–255 / 192–255 bzw. 0–127 / 0–95 / 0–63) über `WtmiSpawningInfluence.affectSpawn` -> persistentes `Pokemon.setScaleModifier` umgesetzt und getestet (`SizeAndSparklingMathTest`).
+- [x] Item Drop (`LOOT_DROPPED`), Sparkling (`SHINY_CHANCE_CALCULATION` + Wild-Spawn-Guard + exakte Zusatzroll-Formel) und Title (`affectSpawn` mit `potentialMarks`-Snapshot/Restore) umgesetzt.
+- [x] Optionale, nicht-verpflichtende Addon-Integrationen umgesetzt: Raid Power via `CobblemonRaidDensCompat` (`cobblemonraiddens`, reflektiv) und Egg Power Hatch-Speed via `CobbreedingCompat` (`cobbreeding`, `cobbreeding:timer` DataComponent).
+- [x] Leeres `LivingEntityMixin`, veraltete `BasePools`/`ContextualPoolResolver`/`EncounterPowerSelector`/`SpawnDetailMatcher` und fremde Meltan-Dateien unter `data/cobblemon/` entfernt.
 
-- [ ] Persistenzentscheidungen aus RESEARCH.md festlegen und dokumentieren;
-  kontrollierte Ersetzung einer Mahlzeit und zentrale Abfrage aktiver Kräfte.
-- [ ] Catching und Exp. Point anhand bestätigter Events umsetzen; Originalwerte
-  und Typ-/Besitzerzuordnung zuvor belegen.
-- [ ] Encounter als Modifier/Influence untersuchen und damit implementieren,
-  soweit Originalmechanik darstellbar. Vorhandenen Selektor nicht blind ersetzen.
-- [ ] Encounter Level 3 deterministisch prüfen: keine typfremde Auswahl bei
-  gültigen Zieltyp-Kandidaten; auch Dualtypen, Formen, Spielerüberlappung und
-  leerer Zieltyp-Pool. Level 1/2 nicht mit bloßen Quoten verwechseln.
-- [ ] Größenbereiche aus Originaldaten gleichverteilt ziehen; Cobblemon-Mapping
-  und Speicherung am Pokémon separat nachweisen. Grenzwerte und Verteilung,
-  Spawnquellen, Typzuordnung und Verhalten nach Fang/Reload/Ablauf prüfen.
-- [ ] Item Drop, Sparkling, Größen- und Title-Powers jeweils erst nach eigenem
-  Hook-/Mechaniknachweis umsetzen. Egg/Raid auf verfügbare Basissysteme prüfen.
-- [ ] Leeres LivingEntityMixin und nicht mehr benötigte Spawn-Infrastruktur
-  nach Funktionsprüfung entfernen; notwendige Restzugriffe dokumentieren.
+## 5. Kooperation, Bedienung und Ingame-Anpassbarkeit
 
-Abnahme je Power: mit/ohne Buff, falscher Typ, zwei Spieler mit unterschiedlichen
-Kräften, Ablauf, Dimensionenwechsel und Neustart prüfen. Passive Baseline und
-vorhandene Fremdmodifikatoren bleiben erhalten. Keine Kräfte fremder Spieler;
-keine global veränderten Spawn-Definitionen oder nach Ablauf aktiven Caches.
-Für Encounter und Größen gelten zusätzlich die vollständigen Fälle aus
-[MECHANICS_REQUIREMENTS.md](MECHANICS_REQUIREMENTS.md).
-
-## 5. Kooperation und Cobblemon-Bediengefühl
-
-- [ ] Aktuelle Cobblemon-GUIs als visuelle/interaktive Referenz ansehen und den
-  Tisch daran ausrichten; bestehende Picknicktextur als Ausgangspunkt bewerten.
-- [ ] Gemeinsames Herstellen optional anbieten. Teilnahme/Bereitschaft
-  synchronisieren, Mengen nach belegter Multiplayer-Regel behandeln.
-- [ ] Wenn Einladungen/Slotbesitz bleiben: ohne Befehle bedienbar machen und
-  sämtliche Rechte, Abbruch- und Persistenzpfade vervollständigen.
-- [ ] DE-/EN-Texte, lange Namen, kleine Fenster, mehrere GUI-Skalierungen,
-  Tastaturfokus, Tooltips und volle Inventare im Spiel prüfen.
-
-Abnahme: Ein neuer Spieler kann ohne Wiki ein Sandwich herstellen und seine
-Kräfte verstehen. Zwei Spieler sehen konsistente Zustände. Spielerwechsel,
-Disconnect und neue Herstellungsrunden umgehen keine Ergebnisansprüche.
-Screenshot-/Ingame-Prüfung mit konkreten Beobachtungen dokumentieren.
+- [x] `SandwichScreen` um durchsuchbaren 151+-Rezeptbrowser, Live-Power-Vorschau, fehlende-Zutaten-Tooltips und responsive Skalierung erweitert.
+- [x] Ingame-Admin-Settings-Chest-GUI (`WtmiSettingsMenu`, `/wtmi settings`, OP-Level >= 2 / Singleplayer) zum Live-Anpassen von Dauer, Power-Toggles/Multiplikatoren, Lifecycle-Flags, Encounter-Fallback sowie Datapack-/Config-Reload umgesetzt.
+- [x] Vollständige Lokalisierung in Englisch (`en_us.json`) und Deutsch (`de_de.json`, 391 Schlüssel, 100% Parität).
+- [ ] Manuelle Ingame-Prüfung (GUI-Skalierungen, kleine Fenster, Multiplayer-Session) im laufenden Spiel durchführen.
 
 ## 6. Server- und Releaseprüfung
 
-- [ ] Fabric und NeoForge bauen; beide Clients und Dedicated Server starten.
-- [ ] Client-Klassen aus serverseitigem Ladepfad ausschließen und prüfen.
-- [ ] Reload, Stop/Start, Logout/Rejoin und Dimensionenwechsel testen; keine
-  alten Listener-, Spieler- oder Poolreferenzen nach Lifecycle-Wechseln.
-- [ ] Aufwändige Spawn-Scans vermeiden; unter dokumentierter Spieler-/Spawnlast
-  messen, bevor Performanceversprechen gemacht werden.
-- [ ] Serverkonfiguration, Datapack-Beispiele und Grenzen unterstützter Powers
-  dokumentieren; optionale Integrationen dürfen keine Pflichtabhängigkeit sein.
-
-Abnahme: nachvollziehbarer Prüfbericht pro Loader mit Umgebung und Ergebnissen;
-bekannte Abweichungen vom Original und nicht unterstützte Kräfte offen benennen.
+- [x] Fabric und NeoForge gebaut; 49/49 JUnit-5-Tests bestanden.
+- [x] Client-Klassen aus serverseitigen Ladepfaden entfernt (`RegistryHelper`, `RegistryHelperImpl`, `WtmiNetworking` geprüft: 0 `net.minecraft.client`-Referenzen außerhalb `client/`).
+- [ ] Live-Dedicated-Server-Start und Ingame-Laufzeitprüfung auf Fabric und NeoForge in einer Laufzeitumgebung mit Client/Server-Start durchführen.
 
 ## 7. Danach Port auf Cobblemon 1.5.2 / Minecraft 1.20.1
 

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:potato_salad",
+  "pieces": 1,
+  "flavors": {
+    "sweet": 2,
+    "salty": 3,
+    "sour": 4,
+    "bitter": 1
+  },
+  "powers": {
+    "humungo_power": 21,
+    "teensy_power": -3,
+    "encounter_power": 12
+  },
+  "types": {
+    "bug": 30,
+    "ghost": 30,
+    "steel": 30,
+    "dragon": 30,
+    "dark": 30,
+    "fairy": 30
+  }
+}

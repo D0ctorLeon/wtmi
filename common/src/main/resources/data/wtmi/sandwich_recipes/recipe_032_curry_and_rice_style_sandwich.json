@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 32,
+  "name": "Curry-and-Rice-Style Sandwich",
+  "translation_key": "recipe.wtmi.curry_and_rice_style_sandwich",
+  "model_data": 32,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice"
+  ],
+  "condiments": [
+    "wtmi:curry_powder",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "normal",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "fighting",
+      "level": 1
+    }
+  ]
+}

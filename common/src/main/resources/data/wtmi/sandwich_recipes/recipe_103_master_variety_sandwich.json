@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 103,
+  "name": "Master Variety Sandwich",
+  "translation_key": "recipe.wtmi.master_variety_sandwich",
+  "model_data": 103,
+  "enabled": true,
+  "fillings": [
+    "wtmi:prosciutto",
+    "wtmi:cherry_tomato",
+    "wtmi:smoked_fillet",
+    "wtmi:potato_salad",
+    "wtmi:hamburger"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:vinegar",
+    "wtmi:bitter_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "steel",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:herbed_sausage",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 1,
+    "salty": 4,
+    "bitter": 4
+  },
+  "powers": {
+    "exp_point_power": 7,
+    "item_drop_power": -1,
+    "encounter_power": 4
+  },
+  "types": {
+    "fighting": 12,
+    "ground": 12,
+    "ghost": 12,
+    "water": 12,
+    "psychic": 12,
+    "dark": 12
+  }
+}

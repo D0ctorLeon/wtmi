@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "recipe_number": 147,
+  "name": "Master Tower Sandwich",
+  "translation_key": "recipe.wtmi.master_tower_sandwich",
+  "model_data": 147,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:noodles",
+    "wtmi:potato_salad",
+    "wtmi:rice",
+    "wtmi:klawf_stick",
+    "wtmi:tofu"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:salt",
+    "wtmi:curry_powder",
+    "wtmi:bitter_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "steel",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "fighting",
+      "level": 2
+    }
+  ]
+}

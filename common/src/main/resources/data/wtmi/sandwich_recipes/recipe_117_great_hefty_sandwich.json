@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 117,
+  "name": "Great Hefty Sandwich",
+  "translation_key": "recipe.wtmi.great_hefty_sandwich",
+  "model_data": 117,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_tortilla",
+    "wtmi:fried_fillet",
+    "wtmi:prosciutto",
+    "wtmi:potato_salad",
+    "wtmi:herbed_sausage"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:peanut_butter"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "psychic",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

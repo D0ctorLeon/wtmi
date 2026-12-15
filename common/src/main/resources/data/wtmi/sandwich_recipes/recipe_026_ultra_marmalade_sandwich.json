@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 26,
+  "name": "Ultra Marmalade Sandwich",
+  "translation_key": "recipe.wtmi.ultra_marmalade_sandwich",
+  "model_data": 26,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:butter",
+    "wtmi:cream_cheese"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "fighting",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:cucumber",
+  "pieces": 3,
+  "flavors": {
+    "sour": 1,
+    "bitter": 1
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "water": 6
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 95,
+  "name": "Master Smoky Sandwich",
+  "translation_key": "recipe.wtmi.master_smoky_sandwich",
+  "model_data": 95,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:watercress",
+    "wtmi:red_onion",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:pepper",
+    "wtmi:salt",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "psychic",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "ghost",
+      "level": 2
+    }
+  ]
+}

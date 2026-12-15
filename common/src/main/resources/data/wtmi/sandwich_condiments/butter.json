@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:butter",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 12,
+    "salty": 12
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "bug": 2,
+    "ghost": 2
+  }
+}

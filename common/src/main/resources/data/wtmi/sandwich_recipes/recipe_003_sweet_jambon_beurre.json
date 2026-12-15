@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "recipe_number": 3,
+  "name": "Sweet Jambon-Beurre",
+  "translation_key": "recipe.wtmi.sweet_jambon_beurre",
+  "model_data": 3,
+  "enabled": true,
+  "fillings": [
+    "wtmi:ham"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "bug",
+      "level": 2
+    }
+  ]
+}

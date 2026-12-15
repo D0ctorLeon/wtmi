@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 134,
+  "name": "Ultra Decadent Sandwich",
+  "translation_key": "recipe.wtmi.ultra_decadent_sandwich",
+  "model_data": 134,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:watercress",
+    "wtmi:basil",
+    "wtmi:tofu",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:olive_oil",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "ice",
+      "level": 1
+    }
+  ]
+}

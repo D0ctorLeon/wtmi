@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:jam",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 16,
+    "salty": 4,
+    "sour": 16
+  },
+  "powers": {
+    "egg_power": 5,
+    "exp_point_power": -3,
+    "item_drop_power": 12,
+    "teensy_power": -15
+  },
+  "types": {
+    "electric": 4,
+    "ice": 4,
+    "dark": 4
+  }
+}

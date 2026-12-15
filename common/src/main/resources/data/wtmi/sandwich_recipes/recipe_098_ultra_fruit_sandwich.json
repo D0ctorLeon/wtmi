@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 98,
+  "name": "Ultra Fruit Sandwich",
+  "translation_key": "recipe.wtmi.ultra_fruit_sandwich",
+  "model_data": 98,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana",
+    "wtmi:apple",
+    "wtmi:pineapple",
+    "wtmi:kiwi"
+  ],
+  "condiments": [
+    "wtmi:whipped_cream",
+    "wtmi:marmalade",
+    "wtmi:yogurt"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

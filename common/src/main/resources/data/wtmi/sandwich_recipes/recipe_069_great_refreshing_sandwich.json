@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 69,
+  "name": "Great Refreshing Sandwich",
+  "translation_key": "recipe.wtmi.great_refreshing_sandwich",
+  "model_data": 69,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cherry_tomato",
+    "wtmi:avocado",
+    "wtmi:kiwi"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 27,
+  "name": "Master Marmalade Sandwich",
+  "translation_key": "recipe.wtmi.master_marmalade_sandwich",
+  "model_data": 27,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:butter",
+    "wtmi:cream_cheese",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "fighting",
+      "level": 2
+    }
+  ]
+}

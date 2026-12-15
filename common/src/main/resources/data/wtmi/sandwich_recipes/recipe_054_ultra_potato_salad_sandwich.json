@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 54,
+  "name": "Ultra Potato Salad Sandwich",
+  "translation_key": "recipe.wtmi.ultra_potato_salad_sandwich",
+  "model_data": 54,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_salad",
+    "wtmi:cucumber",
+    "wtmi:red_bell_pepper",
+    "wtmi:avocado",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "dragon",
+      "level": 1
+    }
+  ]
+}

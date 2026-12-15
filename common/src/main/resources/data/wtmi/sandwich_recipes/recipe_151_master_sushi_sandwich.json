@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "recipe_number": 151,
+  "name": "Master Sushi Sandwich",
+  "translation_key": "recipe.wtmi.master_sushi_sandwich",
+  "model_data": 151,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:smoked_fillet",
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:klawf_stick",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:vinegar",
+    "wtmi:wasabi",
+    "wtmi:sour_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 51,
+  "name": "Master Noodle Sandwich",
+  "translation_key": "recipe.wtmi.master_noodle_sandwich",
+  "model_data": 51,
+  "enabled": true,
+  "fillings": [
+    "wtmi:noodles",
+    "wtmi:lettuce",
+    "wtmi:chorizo"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:ketchup",
+    "wtmi:bitter_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "electric",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

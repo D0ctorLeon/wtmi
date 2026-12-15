@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 36,
+  "name": "Dessert Sandwich",
+  "translation_key": "recipe.wtmi.dessert_sandwich",
+  "model_data": 36,
+  "enabled": true,
+  "fillings": [
+    "wtmi:apple",
+    "wtmi:apple"
+  ],
+  "condiments": [
+    "wtmi:yogurt",
+    "wtmi:whipped_cream"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "flying",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "ice",
+      "level": 1
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

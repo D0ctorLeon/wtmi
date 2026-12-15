@@ -48,7 +48,7 @@ public class ItemsInit {
 
     //Fixed Variables since i need the items to be ready for the ItemGroup
     public static final Supplier<Item> INGREDIENT_CHEESE = RegistryHelper.registerItem("cheese", () -> new IngredientItem(new Item.Settings().maxCount(64).rarity(Rarity.COMMON), Map.of(SWEET, 1, SALTY, 3), Map.of(CATCHING_POWER, 2, EXP_POINT_POWER, 2, ITEM_DROP_POWER, 2, ENCOUNTER_POWER, -2), Map.ofEntries(Map.entry(NORMAL, 5), Map.entry(FIGHTING, 5), Map.entry(FLYING, 5), Map.entry(POISON, 5), Map.entry(GROUND, 5), Map.entry(ROCK, 5), Map.entry(BUG, 5), Map.entry(GHOST, 5), Map.entry(STEEL, 5), Map.entry(FIRE, 5), Map.entry(WATER, 5), Map.entry(GRASS, 5), Map.entry(ELECTRIC, 5), Map.entry(PSYCHIC, 5), Map.entry(ICE, 5), Map.entry(DRAGON, 5), Map.entry(DARK, 5), Map.entry(FAIRY, 5)),3));
-    public static final Supplier<Item> CONDIMENT_BITTER_HERBA_MYSTICA = RegistryHelper.registerItem("bitter_herba_mystica", () -> new CondimentItem(new Item.Settings().maxCount(64).rarity(EPIC), Map.of(FlavorType.BITTER, 500), Map.of(PowerType.TITLE_POWER, 1000, PowerType.SPARKLING_POWER, 1000), Map.ofEntries(Map.entry(NORMAL, 250), Map.entry(FIGHTING, 250), Map.entry(FLYING, 250), Map.entry(POISON, 250), Map.entry(GROUND, 250), Map.entry(ROCK, 250), Map.entry(BUG, 250), Map.entry(GHOST, 250), Map.entry(STEEL, 250), Map.entry(FIRE, 250), Map.entry(WATER, 250), Map.entry(GRASS, 250), Map.entry(ELECTRIC, 250), Map.entry(PSYCHIC, 250), Map.entry(ICE, 250), Map.entry(DRAGON, 250), Map.entry(DARK, 250), Map.entry(FAIRY, 250))));
+    public static final Supplier<Item> CONDIMENT_BITTER_HERBA_MYSTICA = RegistryHelper.registerItem("bitter_herba_mystica", () -> new CondimentItem(new Item.Settings().maxCount(64).rarity(EPIC), Map.of(FlavorType.BITTER, 500), Map.of(PowerType.TITLE_POWER, 1000), Map.ofEntries(Map.entry(NORMAL, 250), Map.entry(FIGHTING, 250), Map.entry(FLYING, 250), Map.entry(POISON, 250), Map.entry(GROUND, 250), Map.entry(ROCK, 250), Map.entry(BUG, 250), Map.entry(GHOST, 250), Map.entry(STEEL, 250), Map.entry(FIRE, 250), Map.entry(WATER, 250), Map.entry(GRASS, 250), Map.entry(ELECTRIC, 250), Map.entry(PSYCHIC, 250), Map.entry(ICE, 250), Map.entry(DRAGON, 250), Map.entry(DARK, 250), Map.entry(FAIRY, 250))));
 
     static {
         //Ingredients
@@ -179,7 +179,7 @@ public class ItemsInit {
         );
 
         registerCondiment("mustard",
-                Map.of(SWEET, 4, SALTY, 8, SOUR, 8, HOT, 16),
+                Map.of(SWEET, 4, SALTY, 8, SOUR, 8, BITTER, 8, HOT, 16),
                 Map.of(EGG_POWER, -3, EXP_POINT_POWER, 12, RAID_POWER, 21),
                 Map.of(GROUND, 2, ROCK, 2),
                 COMMON
@@ -208,7 +208,7 @@ public class ItemsInit {
 
         registerCondiment("salty_herba_mystica",
                 Map.of(FlavorType.SALTY, 500),
-                Map.of(PowerType.TITLE_POWER, 1000, PowerType.SPARKLING_POWER, 1000),
+                Map.of(PowerType.TITLE_POWER, 1000),
                 Map.ofEntries(
                         Map.entry(NORMAL, 250),
                         Map.entry(FIGHTING, 250),
@@ -241,7 +241,7 @@ public class ItemsInit {
 
         registerCondiment("sour_herba_mystica",
                 Map.of(FlavorType.SOUR, 500),
-                Map.of(PowerType.TITLE_POWER, 1000, PowerType.SPARKLING_POWER, 1000),
+                Map.of(PowerType.TITLE_POWER, 1000),
                 Map.ofEntries(
                         Map.entry(NORMAL, 250),
                         Map.entry(FIGHTING, 250),
@@ -267,7 +267,7 @@ public class ItemsInit {
 
         registerCondiment("spicy_herba_mystica",
                 Map.of(FlavorType.HOT, 500),
-                Map.of(PowerType.TITLE_POWER, 1000, PowerType.SPARKLING_POWER, 1000),
+                Map.of(PowerType.TITLE_POWER, 1000),
                 Map.ofEntries(
                         Map.entry(NORMAL, 250),
                         Map.entry(FIGHTING, 250),
@@ -293,7 +293,7 @@ public class ItemsInit {
 
         registerCondiment("sweet_herba_mystica",
                 Map.of(FlavorType.SWEET, 500),
-                Map.of(PowerType.TITLE_POWER, 1000, PowerType.SPARKLING_POWER, 1000),
+                Map.of(PowerType.TITLE_POWER, 1000),
                 Map.ofEntries(
                         Map.entry(NORMAL, 250),
                         Map.entry(FIGHTING, 250),
@@ -338,6 +338,12 @@ public class ItemsInit {
                 UNCOMMON
         );
 
+        registerCondiment("yogurt",
+                Map.of(SWEET, 16, SOUR, 16),
+                Map.of(EGG_POWER, -3, EXP_POINT_POWER, 12, RAID_POWER, 21),
+                Map.of(DARK, 2, FAIRY, 2),
+                UNCOMMON
+        );
 
     }
 

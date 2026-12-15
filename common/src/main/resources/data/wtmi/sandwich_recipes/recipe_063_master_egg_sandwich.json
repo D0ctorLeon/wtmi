@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 63,
+  "name": "Master Egg Sandwich",
+  "translation_key": "recipe.wtmi.master_egg_sandwich",
+  "model_data": 63,
+  "enabled": true,
+  "fillings": [
+    "wtmi:egg",
+    "wtmi:cucumber",
+    "wtmi:red_onion",
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:mayonnaise",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

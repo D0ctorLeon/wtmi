@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:ham",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 1,
+    "salty": 5
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "ground": 6
+  }
+}

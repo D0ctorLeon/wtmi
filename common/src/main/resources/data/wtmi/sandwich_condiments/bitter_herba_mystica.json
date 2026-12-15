@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:bitter_herba_mystica",
+  "is_herba": true,
+  "flavors": {
+    "bitter": 500
+  },
+  "powers": {
+    "title_power": 1000
+  },
+  "types": {
+    "normal": 250,
+    "fighting": 250,
+    "flying": 250,
+    "poison": 250,
+    "ground": 250,
+    "rock": 250,
+    "bug": 250,
+    "ghost": 250,
+    "steel": 250,
+    "fire": 250,
+    "water": 250,
+    "grass": 250,
+    "electric": 250,
+    "psychic": 250,
+    "ice": 250,
+    "dragon": 250,
+    "dark": 250,
+    "fairy": 250
+  }
+}

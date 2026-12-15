@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "recipe_number": 20,
+  "name": "Pickle Sandwich",
+  "translation_key": "recipe.wtmi.pickle_sandwich",
+  "model_data": 20,
+  "enabled": true,
+  "fillings": [
+    "wtmi:pickle"
+  ],
+  "condiments": [
+    "wtmi:olive_oil"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "ghost",
+      "level": 1
+    }
+  ]
+}

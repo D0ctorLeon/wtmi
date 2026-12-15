@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 128,
+  "name": "Spicy-Sweet Sandwich",
+  "translation_key": "recipe.wtmi.spicy_sweet_sandwich",
+  "model_data": 128,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:tomato",
+    "wtmi:kiwi",
+    "wtmi:pineapple"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:horseradish"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "poison",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "ground",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:fried_fillet",
+  "pieces": 1,
+  "flavors": {
+    "sweet": 2,
+    "salty": 3,
+    "bitter": 3
+  },
+  "powers": {
+    "catching_power": 21,
+    "raid_power": 12,
+    "encounter_power": -3
+  },
+  "types": {
+    "normal": 20,
+    "flying": 20,
+    "ground": 20,
+    "bug": 20,
+    "steel": 20,
+    "water": 20,
+    "electric": 20,
+    "ice": 20,
+    "dark": 20
+  }
+}

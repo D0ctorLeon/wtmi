@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:whipped_cream",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 20
+  },
+  "powers": {
+    "egg_power": 5,
+    "exp_point_power": -3,
+    "item_drop_power": 12,
+    "teensy_power": -15
+  },
+  "types": {
+    "normal": 4,
+    "flying": 4,
+    "ground": 4
+  }
+}

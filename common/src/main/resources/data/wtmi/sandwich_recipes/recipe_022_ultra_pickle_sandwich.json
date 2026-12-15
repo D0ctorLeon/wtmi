@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 22,
+  "name": "Ultra Pickle Sandwich",
+  "translation_key": "recipe.wtmi.ultra_pickle_sandwich",
+  "model_data": 22,
+  "enabled": true,
+  "fillings": [
+    "wtmi:pickle",
+    "wtmi:watercress",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:olive_oil"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "fire",
+      "level": 1
+    }
+  ]
+}

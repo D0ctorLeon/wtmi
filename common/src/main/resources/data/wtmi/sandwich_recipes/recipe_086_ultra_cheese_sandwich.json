@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 86,
+  "name": "Ultra Cheese Sandwich",
+  "translation_key": "recipe.wtmi.ultra_cheese_sandwich",
+  "model_data": 86,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cheese",
+    "wtmi:avocado",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:cream_cheese",
+    "wtmi:pepper",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "electric",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "water",
+      "level": 1
+    }
+  ]
+}

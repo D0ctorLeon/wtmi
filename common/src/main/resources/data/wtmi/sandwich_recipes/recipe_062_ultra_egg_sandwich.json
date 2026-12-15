@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 62,
+  "name": "Ultra Egg Sandwich",
+  "translation_key": "recipe.wtmi.ultra_egg_sandwich",
+  "model_data": 62,
+  "enabled": true,
+  "fillings": [
+    "wtmi:egg",
+    "wtmi:cucumber",
+    "wtmi:red_onion",
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "steel",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "rock",
+      "level": 1
+    }
+  ]
+}

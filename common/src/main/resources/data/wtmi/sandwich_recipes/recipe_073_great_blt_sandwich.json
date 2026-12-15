@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 73,
+  "name": "Great BLT Sandwich",
+  "translation_key": "recipe.wtmi.great_blt_sandwich",
+  "model_data": 73,
+  "enabled": true,
+  "fillings": [
+    "wtmi:bacon",
+    "wtmi:lettuce",
+    "wtmi:tomato",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:mustard"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "rock",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "fairy",
+      "level": 1
+    }
+  ]
+}

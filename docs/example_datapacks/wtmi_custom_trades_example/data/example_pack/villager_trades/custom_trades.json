@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "profession": "wtmi:sandwich_maker",
+  "trades": [
+    {
+      "id": "wtmi:lvl1_ham",
+      "level": 1,
+      "enabled": false,
+      "buy": { "item": "minecraft:porkchop", "count": 4 },
+      "sell": { "item": "wtmi:ham", "count": 1 },
+      "max_uses": 16,
+      "experience": 2,
+      "price_multiplier": 0.05
+    },
+    {
+      "id": "wtmi:lvl1_yogurt",
+      "level": 1,
+      "enabled": true,
+      "buy": { "item": "minecraft:emerald", "count": 1 },
+      "sell": { "item": "wtmi:yogurt", "count": 4 },
+      "max_uses": 16,
+      "experience": 2,
+      "price_multiplier": 0.05
+    },
+    {
+      "id": "example_pack:lvl5_sweet_herba",
+      "level": 5,
+      "enabled": true,
+      "buy": { "item": "minecraft:emerald", "count": 32 },
+      "buy_extra": { "item": "minecraft:honey_bottle", "count": 4 },
+      "sell": { "item": "wtmi:sweet_herba_mystica", "count": 1 },
+      "max_uses": 2,
+      "experience": 30,
+      "price_multiplier": 0.2
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 84,
+  "name": "Cheese Sandwich",
+  "translation_key": "recipe.wtmi.cheese_sandwich",
+  "model_data": 84,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:cream_cheese",
+    "wtmi:pepper",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "bug",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "water",
+      "level": 1
+    },
+    {
+      "power": "exp_point_power",
+      "type": "steel",
+      "level": 1
+    }
+  ]
+}

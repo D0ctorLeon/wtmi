@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "recipe_number": 135,
+  "name": "Master Decadent Sandwich",
+  "translation_key": "recipe.wtmi.master_decadent_sandwich",
+  "model_data": 135,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:watercress",
+    "wtmi:basil",
+    "wtmi:tofu",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:olive_oil",
+    "wtmi:salt",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "ice",
+      "level": 2
+    }
+  ]
+}

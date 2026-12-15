@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 23,
+  "name": "Master Pickle Sandwich",
+  "translation_key": "recipe.wtmi.master_pickle_sandwich",
+  "model_data": 23,
+  "enabled": true,
+  "fillings": [
+    "wtmi:pickle",
+    "wtmi:watercress",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:sour_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 2
+    }
+  ]
+}

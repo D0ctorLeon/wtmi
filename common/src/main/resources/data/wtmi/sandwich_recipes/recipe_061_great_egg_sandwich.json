@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 61,
+  "name": "Great Egg Sandwich",
+  "translation_key": "recipe.wtmi.great_egg_sandwich",
+  "model_data": 61,
+  "enabled": true,
+  "fillings": [
+    "wtmi:egg",
+    "wtmi:cucumber",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "steel",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "rock",
+      "level": 1
+    }
+  ]
+}

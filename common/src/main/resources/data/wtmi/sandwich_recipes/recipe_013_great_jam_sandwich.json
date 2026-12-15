@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 13,
+  "name": "Great Jam Sandwich",
+  "translation_key": "recipe.wtmi.great_jam_sandwich",
+  "model_data": 13,
+  "enabled": true,
+  "fillings": [
+    "wtmi:strawberry"
+  ],
+  "condiments": [
+    "wtmi:jam",
+    "wtmi:yogurt"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "psychic",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "ghost",
+      "level": 1
+    }
+  ]
+}

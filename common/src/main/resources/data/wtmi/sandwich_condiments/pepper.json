@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:pepper",
+  "is_herba": false,
+  "flavors": {
+    "salty": 4,
+    "bitter": 8,
+    "hot": 16
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "ice": 2,
+    "dragon": 2
+  }
+}

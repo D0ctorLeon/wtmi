@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 101,
+  "name": "Great Variety Sandwich",
+  "translation_key": "recipe.wtmi.great_variety_sandwich",
+  "model_data": 101,
+  "enabled": true,
+  "fillings": [
+    "wtmi:prosciutto",
+    "wtmi:cherry_tomato",
+    "wtmi:smoked_fillet",
+    "wtmi:potato_salad"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:vinegar"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "dragon",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:salt",
+  "is_herba": false,
+  "flavors": {
+    "salty": 20,
+    "bitter": 4
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "electric": 2,
+    "psychic": 2
+  }
+}

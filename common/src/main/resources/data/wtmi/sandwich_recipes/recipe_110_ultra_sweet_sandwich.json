@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 110,
+  "name": "Ultra Sweet Sandwich",
+  "translation_key": "recipe.wtmi.ultra_sweet_sandwich",
+  "model_data": 110,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana",
+    "wtmi:apple",
+    "wtmi:cheese",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:whipped_cream",
+    "wtmi:butter",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 1
+    }
+  ]
+}

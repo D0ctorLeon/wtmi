@@ -1,14 +1,9 @@
 package de.zeroskill.wtmi.platform.fabric;
 
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.Block;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -55,23 +50,13 @@ public class RegistryHelperImpl {
         return () -> registry;
     }
 
-
-
     public static void registerScreenHandlerType(String name, ScreenHandlerType<?> screenHandlerType) {
         Registry.register(Registries.SCREEN_HANDLER, Identifier.of(MOD_ID, name), screenHandlerType);
-    }
-
-    public static void registerRenderType(RenderLayer type, Block... blocks) {
-        BlockRenderLayerMap.INSTANCE.putBlocks(type, blocks);
     }
 
     public static <T extends SoundEvent> Supplier<T> registerSoundEvent(String name, Supplier<T> soundEvent) {
         var registry = Registry.register(Registries.SOUND_EVENT, Identifier.of(MOD_ID, name), soundEvent.get());
         return () -> registry;
-    }
-
-    public static <T extends BlockEntity> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererFactory<T> renderProvider) {
-        BlockEntityRendererRegistry.register(type.get(), renderProvider);
     }
 
     public static <T extends PointOfInterestType> Supplier<T> registerPointOfInterestType(String name, Supplier<T> pointOfInterestType) {
@@ -88,5 +73,4 @@ public class RegistryHelperImpl {
         var registry = Registry.register(Registries.STATUS_EFFECT, Identifier.of(MOD_ID, name), statusEffect.get());
         return () -> registry;
     }
-
 }

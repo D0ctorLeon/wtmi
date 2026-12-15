@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 113,
+  "name": "Great Vegetable Sandwich",
+  "translation_key": "recipe.wtmi.great_vegetable_sandwich",
+  "model_data": 113,
+  "enabled": true,
+  "fillings": [
+    "wtmi:green_bell_pepper",
+    "wtmi:cherry_tomato",
+    "wtmi:cucumber",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:olive_oil",
+    "wtmi:vinegar"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "bug",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "poison",
+      "level": 1
+    }
+  ]
+}

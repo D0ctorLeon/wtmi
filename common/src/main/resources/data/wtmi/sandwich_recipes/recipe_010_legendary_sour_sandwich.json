@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 10,
+  "name": "Legendary Sour Sandwich",
+  "translation_key": "recipe.wtmi.legendary_sour_sandwich",
+  "model_data": 10,
+  "enabled": true,
+  "fillings": [
+    "wtmi:lettuce",
+    "wtmi:bacon"
+  ],
+  "condiments": [
+    "wtmi:sour_herba_mystica",
+    "wtmi:pepper"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "grass",
+      "level": 2
+    }
+  ]
+}

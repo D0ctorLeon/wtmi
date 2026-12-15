@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 124,
+  "name": "Nouveau Veggie Sandwich",
+  "translation_key": "recipe.wtmi.nouveau_veggie_sandwich",
+  "model_data": 124,
+  "enabled": true,
+  "fillings": [
+    "wtmi:watercress",
+    "wtmi:yellow_bell_pepper",
+    "wtmi:onion",
+    "wtmi:tomato"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:wasabi"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "electric",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fairy",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "psychic",
+      "level": 1
+    }
+  ]
+}

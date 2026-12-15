@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 75,
+  "name": "Master BLT Sandwich",
+  "translation_key": "recipe.wtmi.master_blt_sandwich",
+  "model_data": 75,
+  "enabled": true,
+  "fillings": [
+    "wtmi:bacon",
+    "wtmi:lettuce",
+    "wtmi:tomato",
+    "wtmi:basil",
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:mustard",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "fairy",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:watercress",
+  "pieces": 3,
+  "flavors": {
+    "salty": 1,
+    "sour": 2,
+    "bitter": 5,
+    "hot": 1
+  },
+  "powers": {
+    "egg_power": 2,
+    "raid_power": 2,
+    "encounter_power": -2
+  },
+  "types": {
+    "normal": 1,
+    "fighting": 1,
+    "flying": 1,
+    "poison": 1,
+    "ground": 1,
+    "rock": 1,
+    "bug": 1,
+    "ghost": 1,
+    "steel": 1
+  }
+}

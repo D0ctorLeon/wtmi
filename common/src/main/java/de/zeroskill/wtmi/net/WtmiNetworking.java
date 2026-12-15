@@ -1,40 +1,49 @@
 package de.zeroskill.wtmi.net;
 
-import de.zeroskill.wtmi.client.screen.SandwichScreen;
+import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.client.screen.SandwichScreenHandler;
+import de.zeroskill.wtmi.data.WtmiDataManager;
 import dev.architectury.networking.NetworkManager;
-import net.minecraft.client.MinecraftClient;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 
 public class WtmiNetworking {
     public static void registerPackets() {
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, CreateSandwichPacket.ID, CreateSandwichPacket.CODEC,
-                (packet, context) -> context.queue(() -> handlePlayerReady(context.getPlayer())));
+                (packet, context) -> context.queue(() -> handleCraftSandwich(context.getPlayer())));
 
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, TakeSandwichPacket.ID, TakeSandwichPacket.CODEC,
-                (packet, context) -> context.queue(() -> handleTakeSandwich(context.getPlayer())));
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, PlaceRecipePacket.ID, PlaceRecipePacket.CODEC,
+                (packet, context) -> context.queue(() -> handlePlaceRecipe(context.getPlayer(), packet.recipeName())));
 
-        //NetworkManager.registerReceiver(NetworkManager.Side.C2S, DevPreviewPacket.ID, DevPreviewPacket.CODEC,
-        //        (packet, context) -> context.queue(() -> handleDevPreview(context.getPlayer())));
-    }
-
-    private static void handlePlayerReady(PlayerEntity player) {
-        if (player.currentScreenHandler instanceof SandwichScreenHandler handler) {
-            if (handler.blockEntity != null) handler.blockEntity.toggleReady(player);
+        if (Platform.getEnvironment() == Env.CLIENT) {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, SyncWtmiDataPacket.ID, SyncWtmiDataPacket.CODEC,
+                    (packet, context) -> context.queue(() -> {
+                        try {
+                            WtmiDataManager.applyClientSyncedSnapshot(packet.toSnapshot());
+                        } catch (Exception e) {
+                            Wtmi.LOGGER.error("[WTMI] Failed to decode server-synced datapack snapshot", e);
+                        }
+                    }));
+        } else {
+            NetworkManager.registerS2CPayloadType(SyncWtmiDataPacket.ID, SyncWtmiDataPacket.CODEC);
         }
     }
 
-    private static void handleTakeSandwich(PlayerEntity player) {
-        if (player.currentScreenHandler instanceof SandwichScreenHandler handler) {
-            if (handler.blockEntity != null) {
-                handler.blockEntity.attemptTakeSandwich(player);
-            }
+    private static void handleCraftSandwich(PlayerEntity player) {
+        if (player instanceof ServerPlayerEntity serverPlayer
+                && serverPlayer.currentScreenHandler instanceof SandwichScreenHandler handler
+                && handler.blockEntity != null) {
+            handler.blockEntity.craftSandwich(serverPlayer);
         }
     }
 
-    private static void handleDevPreview(PlayerEntity player) {
-        // Logic to calculate result without consuming, then send S2C packet with item info
+    private static void handlePlaceRecipe(PlayerEntity player, String recipeId) {
+        if (player instanceof ServerPlayerEntity serverPlayer
+                && serverPlayer.currentScreenHandler instanceof SandwichScreenHandler handler
+                && handler.blockEntity != null) {
+            handler.blockEntity.applyRecipe(serverPlayer, recipeId);
+        }
     }
 }
-

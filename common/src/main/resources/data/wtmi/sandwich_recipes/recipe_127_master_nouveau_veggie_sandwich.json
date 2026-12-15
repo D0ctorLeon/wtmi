@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 127,
+  "name": "Master Nouveau Veggie Sandwich",
+  "translation_key": "recipe.wtmi.master_nouveau_veggie_sandwich",
+  "model_data": 127,
+  "enabled": true,
+  "fillings": [
+    "wtmi:watercress",
+    "wtmi:yellow_bell_pepper",
+    "wtmi:onion",
+    "wtmi:tomato",
+    "wtmi:cucumber"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:wasabi",
+    "wtmi:mayonnaise",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "electric",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "fairy",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "psychic",
+      "level": 2
+    }
+  ]
+}

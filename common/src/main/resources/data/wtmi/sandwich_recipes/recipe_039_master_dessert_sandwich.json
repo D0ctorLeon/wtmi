@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 39,
+  "name": "Master Dessert Sandwich",
+  "translation_key": "recipe.wtmi.master_dessert_sandwich",
+  "model_data": 39,
+  "enabled": true,
+  "fillings": [
+    "wtmi:apple",
+    "wtmi:apple",
+    "wtmi:kiwi",
+    "wtmi:strawberry"
+  ],
+  "condiments": [
+    "wtmi:yogurt",
+    "wtmi:whipped_cream",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "fighting",
+      "level": 2
+    }
+  ]
+}

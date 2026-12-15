@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 64,
+  "name": "Classic Bocadillo",
+  "translation_key": "recipe.wtmi.classic_bocadillo",
+  "model_data": 64,
+  "enabled": true,
+  "fillings": [
+    "wtmi:prosciutto",
+    "wtmi:cheese",
+    "wtmi:potato_tortilla"
+  ],
+  "condiments": [
+    "wtmi:olive_oil"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "grass",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "fire",
+      "level": 1
+    }
+  ]
+}

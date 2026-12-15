@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:prosciutto",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 2,
+    "salty": 4,
+    "sour": 1
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "flying": 6
+  }
+}

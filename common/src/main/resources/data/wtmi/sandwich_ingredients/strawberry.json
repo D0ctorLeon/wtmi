@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:strawberry",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 4,
+    "sour": 4
+  },
+  "powers": {
+    "egg_power": 4,
+    "catching_power": -1,
+    "item_drop_power": 7,
+    "humungo_power": -5
+  },
+  "types": {
+    "fighting": 7,
+    "ghost": 7,
+    "psychic": 7
+  }
+}

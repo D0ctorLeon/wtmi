@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:kiwi",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 2,
+    "sour": 5,
+    "bitter": 1
+  },
+  "powers": {
+    "egg_power": 4,
+    "catching_power": -1,
+    "item_drop_power": 7,
+    "humungo_power": -5
+  },
+  "types": {
+    "poison": 7,
+    "fire": 7,
+    "dragon": 7
+  }
+}

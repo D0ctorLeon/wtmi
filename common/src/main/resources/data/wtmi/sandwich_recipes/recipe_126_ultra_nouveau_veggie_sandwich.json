@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 126,
+  "name": "Ultra Nouveau Veggie Sandwich",
+  "translation_key": "recipe.wtmi.ultra_nouveau_veggie_sandwich",
+  "model_data": 126,
+  "enabled": true,
+  "fillings": [
+    "wtmi:watercress",
+    "wtmi:yellow_bell_pepper",
+    "wtmi:onion",
+    "wtmi:tomato",
+    "wtmi:cucumber"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:wasabi",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "electric",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fairy",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "psychic",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:basil",
+  "pieces": 4,
+  "flavors": {
+    "salty": 1,
+    "sour": 1,
+    "bitter": 4
+  },
+  "powers": {
+    "egg_power": 2,
+    "raid_power": 2,
+    "encounter_power": -2
+  },
+  "types": {
+    "fire": 1,
+    "water": 1,
+    "grass": 1,
+    "electric": 1,
+    "psychic": 1,
+    "ice": 1,
+    "dragon": 1,
+    "dark": 1,
+    "fairy": 1
+  }
+}

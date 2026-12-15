@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 9,
+  "name": "Legendary Sweet Sandwich",
+  "translation_key": "recipe.wtmi.legendary_sweet_sandwich",
+  "model_data": 9,
+  "enabled": true,
+  "fillings": [
+    "wtmi:lettuce",
+    "wtmi:bacon"
+  ],
+  "condiments": [
+    "wtmi:sweet_herba_mystica",
+    "wtmi:pepper"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "grass",
+      "level": 2
+    }
+  ]
+}

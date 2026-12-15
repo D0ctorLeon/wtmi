@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 49,
+  "name": "Great Noodle Sandwich",
+  "translation_key": "recipe.wtmi.great_noodle_sandwich",
+  "model_data": 49,
+  "enabled": true,
+  "fillings": [
+    "wtmi:noodles",
+    "wtmi:lettuce"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:ketchup"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "rock",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "ground",
+      "level": 1
+    }
+  ]
+}

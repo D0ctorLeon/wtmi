@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 68,
+  "name": "Refreshing Sandwich",
+  "translation_key": "recipe.wtmi.refreshing_sandwich",
+  "model_data": 68,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cherry_tomato",
+    "wtmi:avocado"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "bug",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "dragon",
+      "level": 1
+    }
+  ]
+}

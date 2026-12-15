@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:chili_sauce",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 8,
+    "salty": 12,
+    "sour": 8,
+    "hot": 20
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "water": 2,
+    "grass": 2
+  }
+}

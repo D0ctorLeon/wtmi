@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "recipe_number": 24,
+  "name": "Marmalade Sandwich",
+  "translation_key": "recipe.wtmi.marmalade_sandwich",
+  "model_data": 24,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:marmalade"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "rock",
+      "level": 1
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

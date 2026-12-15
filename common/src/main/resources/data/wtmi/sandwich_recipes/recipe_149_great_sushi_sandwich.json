@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 149,
+  "name": "Great Sushi Sandwich",
+  "translation_key": "recipe.wtmi.great_sushi_sandwich",
+  "model_data": 149,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:smoked_fillet",
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:vinegar",
+    "wtmi:wasabi"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "normal",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 14,
+  "name": "Ultra Jam Sandwich",
+  "translation_key": "recipe.wtmi.ultra_jam_sandwich",
+  "model_data": 14,
+  "enabled": true,
+  "fillings": [
+    "wtmi:strawberry",
+    "wtmi:pineapple"
+  ],
+  "condiments": [
+    "wtmi:jam",
+    "wtmi:yogurt"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

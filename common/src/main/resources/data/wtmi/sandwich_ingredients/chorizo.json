@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:chorizo",
+  "pieces": 3,
+  "flavors": {
+    "salty": 4,
+    "bitter": 2,
+    "hot": 4
+  },
+  "powers": {
+    "exp_point_power": 7,
+    "item_drop_power": -1,
+    "encounter_power": 4
+  },
+  "types": {
+    "normal": 12,
+    "poison": 12,
+    "bug": 12,
+    "fire": 12,
+    "electric": 12,
+    "dragon": 12
+  }
+}

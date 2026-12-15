@@ -36,6 +36,8 @@ import java.util.Objects;
 
 public class PicnicTableBlock extends BlockWithEntity {
 
+    public static final MapCodec<PicnicTableBlock> CODEC = createCodec(PicnicTableBlock::new);
+
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<TablePart> PART = EnumProperty.of("part", TablePart.class);
     public static final IntProperty PLAYER_COUNT = IntProperty.of("player_count", 0, 2);
@@ -57,7 +59,7 @@ public class PicnicTableBlock extends BlockWithEntity {
 
     @Override
     protected MapCodec<? extends BlockWithEntity> getCodec() {
-        return null;
+        return CODEC;
     }
 
     @Override
@@ -106,8 +108,11 @@ public class PicnicTableBlock extends BlockWithEntity {
             world.setBlockState(rightPartPos, state.with(PART, TablePart.RIGHT).with(PLAYER_COUNT, 0), Block.NOTIFY_ALL);
 
             if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity tableEntity) {
-                if (itemStack.getComponents().contains(DataComponentTypes.CUSTOM_NAME)) {
-                    tableEntity.getComponents().getOrDefault(DataComponentTypes.CUSTOM_NAME, itemStack.getName());
+                if (itemStack.contains(DataComponentTypes.CUSTOM_NAME)) {
+                    tableEntity.setCustomName(itemStack.getName());
+                }
+                if (placer instanceof PlayerEntity player) {
+                    tableEntity.setOwner(player.getUuid());
                 }
             }
         }
@@ -150,7 +155,7 @@ public class PicnicTableBlock extends BlockWithEntity {
             // Decrement limit if broken
             if (!world.isClient && state.get(PART) == TablePart.LEFT) {
                 if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity be && be.getOwner() != null) {
-                    TableLimitManager.get((ServerWorld)world).removeTable(be.getOwner());
+                    TableLimitManager.get((ServerWorld) world).removeTable(be.getOwner());
                 }
             }
             // Only drop items if this was the LEFT (Main) part
@@ -158,6 +163,7 @@ public class PicnicTableBlock extends BlockWithEntity {
                 BlockEntity blockEntity = world.getBlockEntity(pos);
                 if (blockEntity instanceof PicnicTableBlockEntity tableEntity) {
                     ItemScatterer.spawn(world, pos, tableEntity.getItems());
+                    tableEntity.clear();
                     world.updateComparators(pos, this);
                 }
             }
@@ -202,13 +208,9 @@ public class PicnicTableBlock extends BlockWithEntity {
             return ActionResult.PASS;
         }
 
-        PicnicTableBlockEntity blockEntity = (PicnicTableBlockEntity) world.getBlockEntity(pos);
-        if (blockEntity != null) {
-            // Try to open
-            if (blockEntity.tryOpen(player)) {
-                player.openHandledScreen(blockEntity);
-            }
-            return ActionResult.SUCCESS; // Hand swing even if denied, to show interaction
+        if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity blockEntity) {
+            player.openHandledScreen(blockEntity);
+            return ActionResult.SUCCESS;
         }
         return ActionResult.PASS;
     }

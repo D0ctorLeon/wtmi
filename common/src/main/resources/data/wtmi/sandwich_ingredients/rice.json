@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:rice",
+  "pieces": 1,
+  "flavors": {
+    "sweet": 3,
+    "sour": 1
+  },
+  "powers": {
+    "humungo_power": 21,
+    "teensy_power": -3,
+    "encounter_power": 12
+  },
+  "types": {
+    "normal": 30,
+    "fighting": 30,
+    "flying": 30,
+    "fire": 30,
+    "water": 30,
+    "grass": 30
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 144,
+  "name": "Tower Sandwich",
+  "translation_key": "recipe.wtmi.tower_sandwich",
+  "model_data": 144,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:noodles",
+    "wtmi:potato_salad",
+    "wtmi:rice"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:salt",
+    "wtmi:curry_powder"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "steel",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    },
+    {
+      "power": "humungo_power",
+      "type": "ghost",
+      "level": 1
+    }
+  ]
+}

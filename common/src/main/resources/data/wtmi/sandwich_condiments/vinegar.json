@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:vinegar",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 4,
+    "sour": 20,
+    "bitter": 4
+  },
+  "powers": {
+    "egg_power": 5,
+    "exp_point_power": -3,
+    "item_drop_power": 12,
+    "teensy_power": -15
+  },
+  "types": {
+    "psychic": 4,
+    "dragon": 4,
+    "fairy": 4
+  }
+}

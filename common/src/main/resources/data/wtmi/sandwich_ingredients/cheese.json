@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:cheese",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 1,
+    "salty": 3
+  },
+  "powers": {
+    "catching_power": 2,
+    "exp_point_power": 2,
+    "item_drop_power": 2,
+    "encounter_power": -2
+  },
+  "types": {
+    "normal": 5,
+    "fighting": 5,
+    "flying": 5,
+    "poison": 5,
+    "ground": 5,
+    "rock": 5,
+    "bug": 5,
+    "ghost": 5,
+    "steel": 5,
+    "fire": 5,
+    "water": 5,
+    "grass": 5,
+    "electric": 5,
+    "psychic": 5,
+    "ice": 5,
+    "dragon": 5,
+    "dark": 5,
+    "fairy": 5
+  }
+}

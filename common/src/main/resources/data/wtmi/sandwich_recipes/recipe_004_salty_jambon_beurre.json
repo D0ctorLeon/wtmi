@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 4,
+  "name": "Salty Jambon-Beurre",
+  "translation_key": "recipe.wtmi.salty_jambon_beurre",
+  "model_data": 4,
+  "enabled": true,
+  "fillings": [
+    "wtmi:ham"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "bug",
+      "level": 2
+    }
+  ]
+}

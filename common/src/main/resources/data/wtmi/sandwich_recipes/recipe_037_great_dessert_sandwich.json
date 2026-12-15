@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 37,
+  "name": "Great Dessert Sandwich",
+  "translation_key": "recipe.wtmi.great_dessert_sandwich",
+  "model_data": 37,
+  "enabled": true,
+  "fillings": [
+    "wtmi:apple",
+    "wtmi:apple",
+    "wtmi:kiwi"
+  ],
+  "condiments": [
+    "wtmi:yogurt",
+    "wtmi:whipped_cream"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "ice",
+      "level": 1
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:ketchup",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 8,
+    "salty": 16,
+    "sour": 16
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "flying": 2,
+    "poison": 2
+  }
+}

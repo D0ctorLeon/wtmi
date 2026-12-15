@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 130,
+  "name": "Ultra Spicy-Sweet Sandwich",
+  "translation_key": "recipe.wtmi.ultra_spicy_sweet_sandwich",
+  "model_data": 130,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:tomato",
+    "wtmi:kiwi",
+    "wtmi:pineapple",
+    "wtmi:avocado",
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:horseradish"
+  ],
+  "powers": [
+    {
+      "power": "catching_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 1
+    }
+  ]
+}

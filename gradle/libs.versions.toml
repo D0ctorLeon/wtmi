@@ -8,7 +8,7 @@ loom-plugin = "1.11-SNAPSHOT"
 architectury-plugin = "3.4-SNAPSHOT"
 
 # Common
-cobblemon = "1.7.1+1.21.1"
+cobblemon = "1.8.4+1.21.1"
 toml4j = "0.7.2"
 architectury_api = "13.0.8"
 

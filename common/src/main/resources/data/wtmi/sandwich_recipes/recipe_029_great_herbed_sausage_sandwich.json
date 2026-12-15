@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 29,
+  "name": "Great Herbed-Sausage Sandwich",
+  "translation_key": "recipe.wtmi.great_herbed_sausage_sandwich",
+  "model_data": 29,
+  "enabled": true,
+  "fillings": [
+    "wtmi:herbed_sausage"
+  ],
+  "condiments": [
+    "wtmi:ketchup",
+    "wtmi:mustard"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "ghost",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "fighting",
+      "level": 1
+    }
+  ]
+}

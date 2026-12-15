@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:green_bell_pepper",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 1,
+    "sour": 1,
+    "bitter": 5
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "poison": 6
+  }
+}

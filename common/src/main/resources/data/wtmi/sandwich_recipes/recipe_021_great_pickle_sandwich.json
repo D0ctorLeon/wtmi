@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 21,
+  "name": "Great Pickle Sandwich",
+  "translation_key": "recipe.wtmi.great_pickle_sandwich",
+  "model_data": 21,
+  "enabled": true,
+  "fillings": [
+    "wtmi:pickle",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:olive_oil"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fire",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "ghost",
+      "level": 1
+    }
+  ]
+}

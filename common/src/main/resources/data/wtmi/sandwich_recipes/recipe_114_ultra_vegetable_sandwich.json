@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 114,
+  "name": "Ultra Vegetable Sandwich",
+  "translation_key": "recipe.wtmi.ultra_vegetable_sandwich",
+  "model_data": 114,
+  "enabled": true,
+  "fillings": [
+    "wtmi:green_bell_pepper",
+    "wtmi:cherry_tomato",
+    "wtmi:cucumber",
+    "wtmi:red_onion",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:olive_oil",
+    "wtmi:vinegar"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "poison",
+      "level": 1
+    }
+  ]
+}

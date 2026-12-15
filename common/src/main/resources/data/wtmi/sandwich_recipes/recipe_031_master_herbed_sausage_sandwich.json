@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 31,
+  "name": "Master Herbed-Sausage Sandwich",
+  "translation_key": "recipe.wtmi.master_herbed_sausage_sandwich",
+  "model_data": 31,
+  "enabled": true,
+  "fillings": [
+    "wtmi:herbed_sausage",
+    "wtmi:lettuce"
+  ],
+  "condiments": [
+    "wtmi:ketchup",
+    "wtmi:mustard",
+    "wtmi:bitter_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 19,
+  "name": "Master Peanut Butter Sandwich",
+  "translation_key": "recipe.wtmi.master_peanut_butter_sandwich",
+  "model_data": 19,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana"
+  ],
+  "condiments": [
+    "wtmi:peanut_butter",
+    "wtmi:butter",
+    "wtmi:jam",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "electric",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "bug",
+      "level": 2
+    }
+  ]
+}

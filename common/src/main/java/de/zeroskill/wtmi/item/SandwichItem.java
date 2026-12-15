@@ -1,128 +1,144 @@
 package de.zeroskill.wtmi.item;
 
 import de.zeroskill.wtmi.Wtmi;
-import de.zeroskill.wtmi.enums.ElementType;
-import de.zeroskill.wtmi.enums.PowerType;
+import de.zeroskill.wtmi.calculator.CalcElementType;
+import de.zeroskill.wtmi.calculator.CalcPowerType;
+import de.zeroskill.wtmi.calculator.CalculatedPower;
+import de.zeroskill.wtmi.data.WtmiDataManager;
+import de.zeroskill.wtmi.meal.ActiveMeal;
+import de.zeroskill.wtmi.meal.ActiveMealManager;
+import de.zeroskill.wtmi.meal.ElementTypeBridge;
 import de.zeroskill.wtmi.misc.SandwichPower;
-import de.zeroskill.wtmi.statuseffect.SandwichPowerEffect;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
-import net.minecraft.util.*;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static de.zeroskill.wtmi.Wtmi.MOD_ID;
-
-
 public class SandwichItem extends Item {
-    private final List<SandwichPower> sandwichPowers;
+    private final List<SandwichPower> defaultPowers;
 
     public SandwichItem(Settings settings, List<SandwichPower> sandwichPowers) {
         super(settings);
-        this.sandwichPowers = sandwichPowers;
+        this.defaultPowers = sandwichPowers != null ? List.copyOf(sandwichPowers) : List.of();
     }
 
     @Override
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        if (!world.isClient && user instanceof PlayerEntity player) {
-            applySandwichEffects(stack, player);
-        }
-
-        if (user instanceof PlayerEntity player) {
-            if (!player.getAbilities().creativeMode) {
-                stack.decrement(1);
+        if (!world.isClient && user instanceof ServerPlayerEntity serverPlayer) {
+            List<CalculatedPower> powers = parsePowers(stack);
+            if (!powers.isEmpty()) {
+                ActiveMealManager.applyMeal(serverPlayer, powers);
             }
         }
-
+        // super.finishUsing delegates to LivingEntity.eatFood which handles nutrition, sound, and decrementUnlessCreative
         return super.finishUsing(stack, world, user);
     }
 
-    private void applySandwichEffects(ItemStack stack, PlayerEntity player) {
+    /**
+     * Parses {@link CalculatedPower} entries from the item's {@link DataComponentTypes#CUSTOM_DATA}
+     * {@code Powers} NBT list, falling back to {@code defaultPowers} if none are stored.
+     */
+    public List<CalculatedPower> parsePowers(ItemStack stack) {
+        List<CalculatedPower> result = new ArrayList<>(ActiveMeal.MAX_POWERS);
         NbtComponent component = stack.get(DataComponentTypes.CUSTOM_DATA);
-        if (component == null || !component.contains("Powers")) {
+        if (component != null && component.contains("Powers")) {
+            NbtCompound root = component.copyNbt();
+            NbtList powersList = root.getList("Powers", NbtElement.COMPOUND_TYPE);
+            for (int i = 0; i < powersList.size() && result.size() < ActiveMeal.MAX_POWERS; i++) {
+                NbtCompound powerData = powersList.getCompound(i);
+                try {
+                    String rawPower = powerData.getString("PowerType");
+                    if (rawPower == null || rawPower.isBlank()) {
+                        continue;
+                    }
+                    CalcPowerType powerType = CalcPowerType.fromId(rawPower);
+                    CalcElementType elementType = null;
+                    if (!powerType.isTypeless() && powerData.contains("ElementType", NbtElement.STRING_TYPE)) {
+                        String rawElement = powerData.getString("ElementType");
+                        if (rawElement != null && !rawElement.isBlank()) {
+                            elementType = CalcElementType.fromId(rawElement);
+                        }
+                    }
+                    if (!powerType.isTypeless() && elementType == null) {
+                        continue;
+                    }
+                    int level = Math.max(1, Math.min(3, powerData.getInt("Level")));
+                    result.add(new CalculatedPower(powerType, elementType, level));
+                } catch (IllegalArgumentException e) {
+                    Wtmi.LOGGER.warn("[WTMI] Skipping invalid sandwich power NBT entry: {}", e.getMessage());
+                }
+            }
+            return result;
+        }
+
+        for (SandwichPower sp : defaultPowers) {
+            if (result.size() >= ActiveMeal.MAX_POWERS) {
+                break;
+            }
+            CalcPowerType pt = ElementTypeBridge.fromLegacy(sp.getPowerType());
+            CalcElementType et = pt.isTypeless() ? null : ElementTypeBridge.fromLegacy(sp.getElementType());
+            if (!pt.isTypeless() && et == null) {
+                continue;
+            }
+            int level = Math.max(1, Math.min(3, sp.getLevel()));
+            result.add(new CalculatedPower(pt, et, level));
+        }
+        return result;
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        List<CalculatedPower> powers = parsePowers(stack);
+        if (powers.isEmpty()) {
+            super.appendTooltip(stack, context, tooltip, type);
             return;
         }
 
-        NbtList powersList = component.getNbt().getList("Powers", 10);
-        List<StatusEffectInstance> newEffects = new ArrayList<>();
-
-        for (int i = 0; i < powersList.size(); i++) {
-            NbtCompound powerData = powersList.getCompound(i);
-            PowerType powerType = PowerType.valueOf(powerData.getString("PowerType"));
-            ElementType elementType = ElementType.valueOf(powerData.getString("ElementType"));
-            int level = powerData.getInt("Level");
-
-            Identifier statusEffectId = Identifier.of(MOD_ID, powerType.name().toLowerCase() + "_" + elementType.name().toLowerCase());
-            StatusEffect statusEffect = Registries.STATUS_EFFECT.get(statusEffectId);
-            RegistryEntry<StatusEffect> effectEntry = Registries.STATUS_EFFECT.getEntry(statusEffectId).get();
-
-            if (effectEntry.value() instanceof SandwichPowerEffect) {
-                int amplifier = level - 1;
-                int duration = getDurationForAmplifier(amplifier);
-                StatusEffectInstance instance = new StatusEffectInstance(effectEntry, duration, amplifier);
-                newEffects.add(instance);
+        int durationTicks = WtmiDataManager.getEffectivePowerSettings().defaultDurationTicks();
+        NbtComponent component = stack.get(DataComponentTypes.CUSTOM_DATA);
+        if (component != null && component.contains("Powers")) {
+            NbtList list = component.copyNbt().getList("Powers", NbtElement.COMPOUND_TYPE);
+            if (!list.isEmpty()) {
+                int storedDuration = list.getCompound(0).getInt("Duration");
+                if (storedDuration > 0) {
+                    durationTicks = storedDuration;
+                }
             }
         }
 
-        int maxConcurrentEffects = Wtmi.configData.maxConcurrentSandwichEffects;
-        boolean preventEating = Wtmi.configData.preventEatingWithMaxEffects;
-
-        if (preventEating && player.getStatusEffects().size() >= maxConcurrentEffects) {
-            player.sendMessage(Text.translatable("message.wtmi.too_many_effects"), true);
-            return; // Stop processing if the player has too many effects and should be prevented
-        }
-
-        if (player.getStatusEffects().size() < maxConcurrentEffects || !preventEating)
-        {
-            for (StatusEffectInstance newEffect : newEffects) {
-                addOrReplaceEffect(player, newEffect);
+        for (CalculatedPower power : powers) {
+            MutableText line = Text.translatable("tooltip.wtmi.power." + power.powerType().id())
+                    .formatted(Formatting.AQUA);
+            if (power.elementType() != null) {
+                line.append(Text.literal(": ").formatted(Formatting.GRAY))
+                        .append(Text.translatable("tooltip.wtmi.element." + power.elementType().id())
+                                .formatted(Formatting.YELLOW));
             }
+            line.append(Text.literal(" Lv. " + power.level()).formatted(Formatting.GREEN));
+            tooltip.add(line);
         }
 
+        tooltip.add(Text.literal("Duration: " + ActiveMeal.formatDuration(durationTicks)).formatted(Formatting.GRAY));
+        super.appendTooltip(stack, context, tooltip, type);
     }
-
-
-    private int getDurationForAmplifier(int amplifier) {
-        return switch (amplifier) {
-            case 0 -> Wtmi.configData.sandwichEffectDurationLevel1;
-            case 1 -> Wtmi.configData.sandwichEffectDurationLevel2;
-            case 2 -> Wtmi.configData.sandwichEffectDurationLevel3;
-            default -> 36000; // Default duration
-        };
-    }
-
-
-    private void addOrReplaceEffect(PlayerEntity player, StatusEffectInstance newEffect)
-    {
-        StatusEffectInstance existingEffect = player.getStatusEffect(newEffect.getEffectType());
-
-        if (existingEffect != null) {
-            if(newEffect.getDuration() > existingEffect.getDuration())
-            {
-                player.removeStatusEffect(newEffect.getEffectType());
-                player.addStatusEffect(newEffect);
-            }
-        }
-        else {
-            player.addStatusEffect(newEffect);
-        }
-
-    }
-
 
     @Override
     public UseAction getUseAction(ItemStack stack) {
@@ -131,8 +147,8 @@ public class SandwichItem extends Item {
 
     @Override
     public int getMaxUseTime(ItemStack stack, LivingEntity user) {
-        FoodComponent foodComponent = (FoodComponent) stack.get(DataComponentTypes.FOOD);
-        return foodComponent != null ? foodComponent.getEatTicks() : 0;
+        FoodComponent foodComponent = stack.get(DataComponentTypes.FOOD);
+        return foodComponent != null ? foodComponent.getEatTicks() : 32;
     }
 
     @Override
@@ -140,5 +156,4 @@ public class SandwichItem extends Item {
         user.setCurrentHand(hand);
         return TypedActionResult.consume(user.getStackInHand(hand));
     }
-
 }

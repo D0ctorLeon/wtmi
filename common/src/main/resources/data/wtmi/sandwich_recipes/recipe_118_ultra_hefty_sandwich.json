@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 118,
+  "name": "Ultra Hefty Sandwich",
+  "translation_key": "recipe.wtmi.ultra_hefty_sandwich",
+  "model_data": 118,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_tortilla",
+    "wtmi:fried_fillet",
+    "wtmi:prosciutto",
+    "wtmi:potato_salad",
+    "wtmi:herbed_sausage",
+    "wtmi:hamburger"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:peanut_butter"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "steel",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

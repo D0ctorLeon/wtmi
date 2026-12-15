@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 38,
+  "name": "Ultra Dessert Sandwich",
+  "translation_key": "recipe.wtmi.ultra_dessert_sandwich",
+  "model_data": 38,
+  "enabled": true,
+  "fillings": [
+    "wtmi:apple",
+    "wtmi:apple",
+    "wtmi:kiwi",
+    "wtmi:strawberry"
+  ],
+  "condiments": [
+    "wtmi:yogurt",
+    "wtmi:whipped_cream"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "flying",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 52,
+  "name": "Potato Salad Sandwich",
+  "translation_key": "recipe.wtmi.potato_salad_sandwich",
+  "model_data": 52,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_salad",
+    "wtmi:cucumber",
+    "wtmi:red_bell_pepper"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "bug",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "steel",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "ghost",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "recipe_number": 139,
+  "name": "Master Tofu Sandwich",
+  "translation_key": "recipe.wtmi.master_tofu_sandwich",
+  "model_data": 139,
+  "enabled": true,
+  "fillings": [
+    "wtmi:tofu",
+    "wtmi:tofu",
+    "wtmi:rice",
+    "wtmi:lettuce",
+    "wtmi:avocado",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:wasabi",
+    "wtmi:salt",
+    "wtmi:horseradish",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "fighting",
+      "level": 2
+    }
+  ]
+}

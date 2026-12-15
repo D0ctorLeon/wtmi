@@ -53,6 +53,7 @@ public final class WtmiNeoForge {
     private static void onCommonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(Wtmi::postInit);
         event.enqueueWork(VillagerProfessionsInit::registerTrades);
+        event.enqueueWork(de.zeroskill.wtmi.init.PointOfInterestTypesInit::postInit);
     }
 
     // No @SubscribeEvent here, as it's registered directly in the constructor

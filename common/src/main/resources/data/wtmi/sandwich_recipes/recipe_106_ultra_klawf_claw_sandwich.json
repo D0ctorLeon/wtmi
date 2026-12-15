@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 106,
+  "name": "Ultra Klawf Claw Sandwich",
+  "translation_key": "recipe.wtmi.ultra_klawf_claw_sandwich",
+  "model_data": 106,
+  "enabled": true,
+  "fillings": [
+    "wtmi:klawf_stick",
+    "wtmi:tomato",
+    "wtmi:lettuce",
+    "wtmi:yellow_bell_pepper"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:olive_oil",
+    "wtmi:wasabi"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "electric",
+      "level": 1
+    }
+  ]
+}

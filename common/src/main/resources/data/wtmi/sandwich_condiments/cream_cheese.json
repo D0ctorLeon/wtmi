@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:cream_cheese",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 12,
+    "salty": 12,
+    "sour": 12
+  },
+  "powers": {
+    "egg_power": 5,
+    "exp_point_power": -3,
+    "item_drop_power": 12,
+    "teensy_power": -15
+  },
+  "types": {
+    "bug": 4,
+    "steel": 4,
+    "water": 4
+  }
+}

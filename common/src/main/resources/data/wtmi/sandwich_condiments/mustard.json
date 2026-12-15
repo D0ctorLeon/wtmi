@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:mustard",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 4,
+    "salty": 8,
+    "sour": 8,
+    "bitter": 8,
+    "hot": 16
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "ground": 2,
+    "rock": 2
+  }
+}

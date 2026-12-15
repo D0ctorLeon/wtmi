@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:noodles",
+  "pieces": 1,
+  "flavors": {
+    "salty": 4
+  },
+  "powers": {
+    "humungo_power": 21,
+    "teensy_power": -3,
+    "encounter_power": 12
+  },
+  "types": {
+    "poison": 30,
+    "ground": 30,
+    "rock": 30,
+    "electric": 30,
+    "psychic": 30,
+    "ice": 30
+  }
+}

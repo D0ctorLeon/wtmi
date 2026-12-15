@@ -10,7 +10,10 @@ import java.util.function.Supplier;
 
 public class BlockEntitesInit {
     public static void init() {
-    }    public static final Supplier<BlockEntityType<PicnicTableBlockEntity>> SANDWICH_TABLE_BLOCK_ENTITY = RegistryHelper.registerBlockEntity("picnic_table_block_entity", () -> BlockEntityType.Builder.create(PicnicTableBlockEntity::new,
+    }
+
+    public static final Supplier<BlockEntityType<PicnicTableBlockEntity>> SANDWICH_TABLE_BLOCK_ENTITY = RegistryHelper.registerBlockEntity("picnic_table_block_entity", () -> BlockEntityType.Builder.create(PicnicTableBlockEntity::new,
+                    BlockInit.SANDWICH_BLOCK.get(),
                     BlockInit.ACACIA_SANDWICH_TABLE.get(),
                     BlockInit.BAMBOO_SANDWICH_TABLE.get(),
                     BlockInit.BIRCH_SANDWICH_TABLE.get(),

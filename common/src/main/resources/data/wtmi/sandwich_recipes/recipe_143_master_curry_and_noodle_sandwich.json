@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 143,
+  "name": "Master Curry-and-Noodle Sandwich",
+  "translation_key": "recipe.wtmi.master_curry_and_noodle_sandwich",
+  "model_data": 143,
+  "enabled": true,
+  "fillings": [
+    "wtmi:noodles",
+    "wtmi:red_bell_pepper",
+    "wtmi:bacon",
+    "wtmi:yellow_bell_pepper",
+    "wtmi:jalapeno",
+    "wtmi:egg"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:salt",
+    "wtmi:curry_powder",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

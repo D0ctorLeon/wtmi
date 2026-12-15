@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 18,
+  "name": "Ultra Peanut Butter Sandwich",
+  "translation_key": "recipe.wtmi.ultra_peanut_butter_sandwich",
+  "model_data": 18,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana"
+  ],
+  "condiments": [
+    "wtmi:peanut_butter",
+    "wtmi:butter",
+    "wtmi:jam"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "bug",
+      "level": 1
+    }
+  ]
+}

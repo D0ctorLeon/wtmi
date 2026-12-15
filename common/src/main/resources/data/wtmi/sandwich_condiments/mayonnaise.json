@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:mayonnaise",
+  "is_herba": false,
+  "flavors": {
+    "salty": 8,
+    "sour": 20
+  },
+  "powers": {
+    "egg_power": -3,
+    "exp_point_power": 12,
+    "raid_power": 21
+  },
+  "types": {
+    "normal": 2,
+    "fighting": 2
+  }
+}

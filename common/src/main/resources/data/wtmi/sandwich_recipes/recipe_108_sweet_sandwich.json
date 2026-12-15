@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 108,
+  "name": "Sweet Sandwich",
+  "translation_key": "recipe.wtmi.sweet_sandwich",
+  "model_data": 108,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana",
+    "wtmi:apple",
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:whipped_cream",
+    "wtmi:butter"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "bug",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "flying",
+      "level": 1
+    }
+  ]
+}

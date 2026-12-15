@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 15,
+  "name": "Master Jam Sandwich",
+  "translation_key": "recipe.wtmi.master_jam_sandwich",
+  "model_data": 15,
+  "enabled": true,
+  "fillings": [
+    "wtmi:strawberry",
+    "wtmi:pineapple"
+  ],
+  "condiments": [
+    "wtmi:jam",
+    "wtmi:yogurt",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "fighting",
+      "level": 2
+    }
+  ]
+}

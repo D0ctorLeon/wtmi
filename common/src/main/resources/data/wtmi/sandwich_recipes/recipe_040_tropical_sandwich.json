@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "recipe_number": 40,
+  "name": "Tropical Sandwich",
+  "translation_key": "recipe.wtmi.tropical_sandwich",
+  "model_data": 40,
+  "enabled": true,
+  "fillings": [
+    "wtmi:klawf_stick",
+    "wtmi:avocado"
+  ],
+  "condiments": [
+    "wtmi:marmalade"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "dragon",
+      "level": 1
+    }
+  ]
+}

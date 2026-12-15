@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 59,
+  "name": "Master Zesty Sandwich",
+  "translation_key": "recipe.wtmi.master_zesty_sandwich",
+  "model_data": 59,
+  "enabled": true,
+  "fillings": [
+    "wtmi:jalapeno",
+    "wtmi:onion",
+    "wtmi:herbed_sausage",
+    "wtmi:green_bell_pepper",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:chili_sauce",
+    "wtmi:sour_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "psychic",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

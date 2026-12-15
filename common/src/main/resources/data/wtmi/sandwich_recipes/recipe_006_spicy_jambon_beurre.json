@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 6,
+  "name": "Spicy Jambon-Beurre",
+  "translation_key": "recipe.wtmi.spicy_jambon_beurre",
+  "model_data": 6,
+  "enabled": true,
+  "fillings": [
+    "wtmi:ham"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "bug",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:onion",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 2,
+    "bitter": 1,
+    "hot": 3
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "psychic": 6
+  }
+}

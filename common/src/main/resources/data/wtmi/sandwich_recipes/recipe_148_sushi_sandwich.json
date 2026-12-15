@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 148,
+  "name": "Sushi Sandwich",
+  "translation_key": "recipe.wtmi.sushi_sandwich",
+  "model_data": 148,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:smoked_fillet",
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:vinegar",
+    "wtmi:wasabi"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "dark",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "humungo_power",
+      "type": "normal",
+      "level": 1
+    }
+  ]
+}

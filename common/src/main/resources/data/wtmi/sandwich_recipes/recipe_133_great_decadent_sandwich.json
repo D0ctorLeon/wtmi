@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 133,
+  "name": "Great Decadent Sandwich",
+  "translation_key": "recipe.wtmi.great_decadent_sandwich",
+  "model_data": 133,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:watercress",
+    "wtmi:basil",
+    "wtmi:tofu"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:olive_oil",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

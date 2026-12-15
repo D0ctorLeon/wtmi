@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:egg",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 1,
+    "salty": 2,
+    "bitter": 1
+  },
+  "powers": {
+    "exp_point_power": 7,
+    "item_drop_power": -1,
+    "encounter_power": 4
+  },
+  "types": {
+    "flying": 12,
+    "rock": 12,
+    "steel": 12,
+    "grass": 12,
+    "ice": 12,
+    "fairy": 12
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 96,
+  "name": "Fruit Sandwich",
+  "translation_key": "recipe.wtmi.fruit_sandwich",
+  "model_data": 96,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana",
+    "wtmi:apple",
+    "wtmi:pineapple",
+    "wtmi:kiwi"
+  ],
+  "condiments": [
+    "wtmi:whipped_cream"
+  ],
+  "powers": [
+    {
+      "power": "item_drop_power",
+      "type": "normal",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "ground",
+      "level": 1
+    },
+    {
+      "power": "egg_power",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 90,
+  "name": "Ultra Hamburger Patty Sandwich",
+  "translation_key": "recipe.wtmi.ultra_hamburger_patty_sandwich",
+  "model_data": 90,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:onion",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:pepper",
+    "wtmi:horseradish"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "psychic",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "steel",
+      "level": 1
+    }
+  ]
+}

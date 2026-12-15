@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 88,
+  "name": "Hamburger Patty Sandwich",
+  "translation_key": "recipe.wtmi.hamburger_patty_sandwich",
+  "model_data": 88,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:onion"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:pepper"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "psychic",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "dragon",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "steel",
+      "level": 1
+    }
+  ]
+}

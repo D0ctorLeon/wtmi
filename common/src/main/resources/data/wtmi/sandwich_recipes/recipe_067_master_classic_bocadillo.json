@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 67,
+  "name": "Master Classic Bocadillo",
+  "translation_key": "recipe.wtmi.master_classic_bocadillo",
+  "model_data": 67,
+  "enabled": true,
+  "fillings": [
+    "wtmi:prosciutto",
+    "wtmi:cheese",
+    "wtmi:potato_tortilla",
+    "wtmi:avocado"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:curry_powder",
+    "wtmi:bitter_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

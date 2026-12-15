@@ -73,14 +73,14 @@ public class PointOfInterestTypesInit {
 
 
     private static void fillMissingPointOfInterestMapValues() {
-        REGISTERED_POINT_OF_INTEREST_TYPES.forEach((name, pointOfInterestType) -> fillMissingPointOfInterestMapValueForBlock(name, pointOfInterestType.get().blockStates().iterator().next().getBlock()));
-    }
-
-    private static void fillMissingPointOfInterestMapValueForBlock(String name, Block pointOfInterestBlock) {
-        var blockStates = PointOfInterestTypes.getStatesOfBlock(pointOfInterestBlock);
-        // Keep filtering even when filling the map, just in case.
-        blockStates.stream()
-                .filter(state -> state.getBlock() instanceof PicnicTableBlock && state.get(PicnicTableBlock.PART) == TablePart.LEFT)
-                .forEach(state -> PointOfInterestTypes.POI_STATES_TO_TYPE.put(state, Registries.POINT_OF_INTEREST_TYPE.getEntry(RegistryKey.of(RegistryKeys.POINT_OF_INTEREST_TYPE, Identifier.of(MOD_ID, name))).get()));
+        REGISTERED_POINT_OF_INTEREST_TYPES.forEach((name, supplier) -> {
+            RegistryKey<PointOfInterestType> key = RegistryKey.of(RegistryKeys.POINT_OF_INTEREST_TYPE, Identifier.of(MOD_ID, name));
+            Registries.POINT_OF_INTEREST_TYPE.getEntry(key).ifPresent(entry -> {
+                PointOfInterestType poiType = entry.value();
+                for (BlockState state : poiType.blockStates()) {
+                    PointOfInterestTypes.POI_STATES_TO_TYPE.putIfAbsent(state, entry);
+                }
+            });
+        });
     }
 }

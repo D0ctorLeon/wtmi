@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 33,
+  "name": "Great Curry-and-Rice-Style Sandwich",
+  "translation_key": "recipe.wtmi.great_curry_and_rice_style_sandwich",
+  "model_data": 33,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:jalapeno"
+  ],
+  "condiments": [
+    "wtmi:curry_powder",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 1
+    },
+    {
+      "power": "item_drop_power",
+      "type": "normal",
+      "level": 1
+    }
+  ]
+}

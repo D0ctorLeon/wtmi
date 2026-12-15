@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:potato_tortilla",
+  "pieces": 1,
+  "flavors": {
+    "sweet": 3,
+    "salty": 4,
+    "sour": 1,
+    "bitter": 3,
+    "hot": 1
+  },
+  "powers": {
+    "catching_power": 21,
+    "raid_power": 12,
+    "encounter_power": -3
+  },
+  "types": {
+    "fighting": 20,
+    "poison": 20,
+    "rock": 20,
+    "ghost": 20,
+    "fire": 20,
+    "grass": 20,
+    "psychic": 20,
+    "dragon": 20,
+    "fairy": 20
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:curry_powder",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 4,
+    "salty": 4,
+    "sour": 4,
+    "bitter": 12,
+    "hot": 30
+  },
+  "powers": {
+    "humungo_power": -3,
+    "teensy_power": 21,
+    "encounter_power": 12
+  },
+  "types": {
+    "bug": 2,
+    "ghost": 2,
+    "steel": 2,
+    "fire": 2,
+    "water": 2,
+    "grass": 2
+  }
+}

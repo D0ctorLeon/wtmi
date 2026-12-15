@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 87,
+  "name": "Master Cheese Sandwich",
+  "translation_key": "recipe.wtmi.master_cheese_sandwich",
+  "model_data": 87,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cheese",
+    "wtmi:avocado",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:cream_cheese",
+    "wtmi:pepper",
+    "wtmi:salt",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "exp_point_power",
+      "type": "electric",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "water",
+      "level": 2
+    }
+  ]
+}

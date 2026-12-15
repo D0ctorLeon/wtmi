@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 55,
+  "name": "Master Potato Salad Sandwich",
+  "translation_key": "recipe.wtmi.master_potato_salad_sandwich",
+  "model_data": 55,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_salad",
+    "wtmi:cucumber",
+    "wtmi:red_bell_pepper",
+    "wtmi:avocado",
+    "wtmi:red_onion"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

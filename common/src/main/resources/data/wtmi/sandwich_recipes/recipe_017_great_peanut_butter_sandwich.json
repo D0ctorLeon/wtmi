@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "recipe_number": 17,
+  "name": "Great Peanut Butter Sandwich",
+  "translation_key": "recipe.wtmi.great_peanut_butter_sandwich",
+  "model_data": 17,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana"
+  ],
+  "condiments": [
+    "wtmi:peanut_butter",
+    "wtmi:butter"
+  ],
+  "powers": [
+    {
+      "power": "egg_power",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "electric",
+      "level": 1
+    },
+    {
+      "power": "exp_point_power",
+      "type": "normal",
+      "level": 1
+    }
+  ]
+}

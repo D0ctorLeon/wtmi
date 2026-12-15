@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 99,
+  "name": "Master Fruit Sandwich",
+  "translation_key": "recipe.wtmi.master_fruit_sandwich",
+  "model_data": 99,
+  "enabled": true,
+  "fillings": [
+    "wtmi:banana",
+    "wtmi:apple",
+    "wtmi:pineapple",
+    "wtmi:kiwi"
+  ],
+  "condiments": [
+    "wtmi:whipped_cream",
+    "wtmi:marmalade",
+    "wtmi:yogurt",
+    "wtmi:sweet_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "flying",
+      "level": 2
+    }
+  ]
+}

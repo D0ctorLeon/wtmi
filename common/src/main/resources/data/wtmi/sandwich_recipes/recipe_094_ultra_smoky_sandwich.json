@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 94,
+  "name": "Ultra Smoky Sandwich",
+  "translation_key": "recipe.wtmi.ultra_smoky_sandwich",
+  "model_data": 94,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:watercress",
+    "wtmi:red_onion",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:pepper",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "psychic",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "ghost",
+      "level": 1
+    }
+  ]
+}

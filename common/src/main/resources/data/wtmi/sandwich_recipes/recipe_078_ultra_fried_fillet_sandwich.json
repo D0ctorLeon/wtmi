@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 78,
+  "name": "Ultra Fried Fillet Sandwich",
+  "translation_key": "recipe.wtmi.ultra_fried_fillet_sandwich",
+  "model_data": 78,
+  "enabled": true,
+  "fillings": [
+    "wtmi:fried_fillet",
+    "wtmi:potato_salad",
+    "wtmi:lettuce"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:ketchup",
+    "wtmi:horseradish"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "bug",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "steel",
+      "level": 1
+    }
+  ]
+}

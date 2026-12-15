@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 34,
+  "name": "Ultra Curry-and-Rice-Style Sandwich",
+  "translation_key": "recipe.wtmi.ultra_curry_and_rice_style_sandwich",
+  "model_data": 34,
+  "enabled": true,
+  "fillings": [
+    "wtmi:rice",
+    "wtmi:jalapeno",
+    "wtmi:tomato"
+  ],
+  "condiments": [
+    "wtmi:curry_powder",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "fairy",
+      "level": 1
+    }
+  ]
+}

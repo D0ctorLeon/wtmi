@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 140,
+  "name": "Curry-and-Noodle Sandwich",
+  "translation_key": "recipe.wtmi.curry_and_noodle_sandwich",
+  "model_data": 140,
+  "enabled": true,
+  "fillings": [
+    "wtmi:noodles",
+    "wtmi:red_bell_pepper",
+    "wtmi:bacon",
+    "wtmi:yellow_bell_pepper"
+  ],
+  "condiments": [
+    "wtmi:olive_oil",
+    "wtmi:salt",
+    "wtmi:curry_powder"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "electric",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "psychic",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "rock",
+      "level": 1
+    }
+  ]
+}

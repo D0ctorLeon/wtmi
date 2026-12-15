@@ -3,56 +3,62 @@ package de.zeroskill.wtmi.cobblemon.event;
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.pokemon.ShinyChanceCalculationEvent;
-import com.cobblemon.mod.common.pokemon.Pokemon;
-import de.zeroskill.wtmi.Wtmi;
-import de.zeroskill.wtmi.enums.PowerType;
-import de.zeroskill.wtmi.util.SandwichPowerUtils;
+import de.zeroskill.wtmi.calculator.CalcPowerType;
+import de.zeroskill.wtmi.cobblemon.spawning.SizeAndSparklingMath;
+import de.zeroskill.wtmi.cobblemon.spawning.WildSpawnContext;
+import de.zeroskill.wtmi.data.PowerSettings;
+import de.zeroskill.wtmi.data.WtmiDataManager;
+import de.zeroskill.wtmi.meal.ActiveMealManager;
 import kotlin.Unit;
 
-public class ShinyPowerEventHandler {
+/**
+ * Handles Sparkling Power via {@link CobblemonEvents#SHINY_CHANCE_CALCULATION}
+ * guarded by {@link WildSpawnContext} so starters, gifts, eggs, and commands are never affected.
+ * Uses the exact additive-roll formula in {@link SizeAndSparklingMath#applySparklingExtraRolls}.
+ */
+public final class ShinyPowerEventHandler {
+    private static volatile boolean registered = false;
+
+    private ShinyPowerEventHandler() {
+    }
 
     public static void register(Priority priority) {
+        if (registered) {
+            return;
+        }
+        registered = true;
+
         CobblemonEvents.SHINY_CHANCE_CALCULATION.subscribe(priority, event -> {
             onShinyChanceCalculation(event);
             return Unit.INSTANCE;
         });
-        //Wtmi.getLogger().debug("Registered ShinyChanceCalculationEvent");
     }
 
     private static void onShinyChanceCalculation(ShinyChanceCalculationEvent event) {
-        // We add a modification function to the event.
-        // This function will be called by Cobblemon when calculating the rate.
-        event.addModificationFunction((originalRate, player, pokemon) -> {
-
-            // Safety check
-            if (player == null || pokemon == null) return originalRate;
-
-            // Use our utility to get the power level (1, 2, or 3)
-            int powerLevel = SandwichPowerUtils.getPowerLevel(
-                    player,
-                    PowerType.SPARKLING_POWER,
-                    pokemon.getPrimaryType(),
-                    pokemon.getSecondaryType()
-            );
-
-            if (powerLevel > 0) {
-                // Sparkling Power Mechanics (Gen 9):
-                // Level 1: +1 Roll
-                // Level 2: +2 Rolls
-                // Level 3: +3 Rolls
-
-                // In Cobblemon, 'originalRate' is the denominator (e.g., 8192).
-                // To simulate extra rolls, we divide the denominator by (1 + extraRolls).
-                // Example: 1/8192 with 3 extra rolls -> 4/8192 -> 1/2048.
-                // Calculation: 8192 / (1 + 3) = 2048.
-
-                float newRate = originalRate / (1.0f + powerLevel);
-
-                //Wtmi.getLogger().debug("Sparkling Power Lv{} applied. Rate changed: {} -> {}", powerLevel, originalRate, newRate);
-                return newRate;
+        float baseChance = event.getBaseChance();
+        event.addModificationFunction((currentRate, player, pokemon) -> {
+            if (player == null || pokemon == null) {
+                return currentRate;
+            }
+            // Strictly wild PlayerSpawner spawns only (excludes starters, gifts, eggs, commands)
+            if (!WildSpawnContext.isWildSpawnFor(player.getUuid())) {
+                return currentRate;
             }
 
-            return originalRate;
+            PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+            int level = ActiveMealManager.getPowerLevel(
+                    player.getUuid(),
+                    CalcPowerType.SPARKLING_POWER,
+                    pokemon.getPrimaryType(),
+                    pokemon.getSecondaryType(),
+                    settings
+            );
+            if (level <= 0) {
+                return currentRate;
+            }
+
+            int extraRolls = settings.sparklingExtraRolls(level);
+            return SizeAndSparklingMath.applySparklingExtraRolls(currentRate, baseChance, extraRolls);
         });
     }
 }

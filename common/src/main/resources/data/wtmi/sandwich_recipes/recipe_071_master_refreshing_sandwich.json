@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 71,
+  "name": "Master Refreshing Sandwich",
+  "translation_key": "recipe.wtmi.master_refreshing_sandwich",
+  "model_data": 71,
+  "enabled": true,
+  "fillings": [
+    "wtmi:cherry_tomato",
+    "wtmi:avocado",
+    "wtmi:kiwi",
+    "wtmi:pickle"
+  ],
+  "condiments": [
+    "wtmi:marmalade",
+    "wtmi:salt",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 132,
+  "name": "Decadent Sandwich",
+  "translation_key": "recipe.wtmi.decadent_sandwich",
+  "model_data": 132,
+  "enabled": true,
+  "fillings": [
+    "wtmi:smoked_fillet",
+    "wtmi:klawf_stick",
+    "wtmi:watercress",
+    "wtmi:basil"
+  ],
+  "condiments": [
+    "wtmi:vinegar",
+    "wtmi:olive_oil",
+    "wtmi:salt"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "ice",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "psychic",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "dark",
+      "level": 1
+    }
+  ]
+}

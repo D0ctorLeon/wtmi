@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 30,
+  "name": "Ultra Herbed-Sausage Sandwich",
+  "translation_key": "recipe.wtmi.ultra_herbed_sausage_sandwich",
+  "model_data": 30,
+  "enabled": true,
+  "fillings": [
+    "wtmi:herbed_sausage",
+    "wtmi:lettuce"
+  ],
+  "condiments": [
+    "wtmi:ketchup",
+    "wtmi:mustard"
+  ],
+  "powers": [
+    {
+      "power": "exp_point_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 1
+    }
+  ]
+}

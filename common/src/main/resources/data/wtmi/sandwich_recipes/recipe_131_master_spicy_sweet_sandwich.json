@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 131,
+  "name": "Master Spicy-Sweet Sandwich",
+  "translation_key": "recipe.wtmi.master_spicy_sweet_sandwich",
+  "model_data": 131,
+  "enabled": true,
+  "fillings": [
+    "wtmi:hamburger",
+    "wtmi:tomato",
+    "wtmi:kiwi",
+    "wtmi:pineapple",
+    "wtmi:avocado",
+    "wtmi:cheese"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:horseradish",
+    "wtmi:bitter_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "item_drop_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

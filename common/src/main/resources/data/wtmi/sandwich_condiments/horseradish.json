@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:horseradish",
+  "is_herba": false,
+  "flavors": {
+    "sweet": 4,
+    "hot": 16
+  },
+  "powers": {
+    "humungo_power": -3,
+    "teensy_power": 21,
+    "encounter_power": 12
+  },
+  "types": {
+    "normal": 2,
+    "fighting": 2,
+    "flying": 2,
+    "poison": 2,
+    "ground": 2,
+    "rock": 2
+  }
+}

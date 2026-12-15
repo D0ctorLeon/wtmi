@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 138,
+  "name": "Ultra Tofu Sandwich",
+  "translation_key": "recipe.wtmi.ultra_tofu_sandwich",
+  "model_data": 138,
+  "enabled": true,
+  "fillings": [
+    "wtmi:tofu",
+    "wtmi:tofu",
+    "wtmi:rice",
+    "wtmi:lettuce",
+    "wtmi:avocado",
+    "wtmi:watercress"
+  ],
+  "condiments": [
+    "wtmi:wasabi",
+    "wtmi:salt",
+    "wtmi:horseradish"
+  ],
+  "powers": [
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "grass",
+      "level": 1
+    }
+  ]
+}

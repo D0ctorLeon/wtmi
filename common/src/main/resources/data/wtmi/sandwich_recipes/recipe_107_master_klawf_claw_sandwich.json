@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_number": 107,
+  "name": "Master Klawf Claw Sandwich",
+  "translation_key": "recipe.wtmi.master_klawf_claw_sandwich",
+  "model_data": 107,
+  "enabled": true,
+  "fillings": [
+    "wtmi:klawf_stick",
+    "wtmi:tomato",
+    "wtmi:lettuce",
+    "wtmi:yellow_bell_pepper"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:olive_oil",
+    "wtmi:wasabi",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "grass",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "electric",
+      "level": 2
+    }
+  ]
+}

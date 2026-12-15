@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_number": 83,
+  "name": "Master Ham Sandwich",
+  "translation_key": "recipe.wtmi.master_ham_sandwich",
+  "model_data": 83,
+  "enabled": true,
+  "fillings": [
+    "wtmi:pickle",
+    "wtmi:ham",
+    "wtmi:prosciutto",
+    "wtmi:jalapeno"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:mustard",
+    "wtmi:salty_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "fairy",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "grass",
+      "level": 2
+    }
+  ]
+}

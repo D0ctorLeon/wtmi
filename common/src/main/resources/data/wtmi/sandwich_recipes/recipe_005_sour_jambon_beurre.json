@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recipe_number": 5,
+  "name": "Sour Jambon-Beurre",
+  "translation_key": "recipe.wtmi.sour_jambon_beurre",
+  "model_data": 5,
+  "enabled": true,
+  "fillings": [
+    "wtmi:ham"
+  ],
+  "condiments": [
+    "wtmi:butter",
+    "wtmi:sour_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ground",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "bug",
+      "level": 2
+    }
+  ]
+}

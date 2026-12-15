@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 112,
+  "name": "Vegetable Sandwich",
+  "translation_key": "recipe.wtmi.vegetable_sandwich",
+  "model_data": 112,
+  "enabled": true,
+  "fillings": [
+    "wtmi:green_bell_pepper",
+    "wtmi:cherry_tomato",
+    "wtmi:cucumber"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:olive_oil",
+    "wtmi:vinegar"
+  ],
+  "powers": [
+    {
+      "power": "teensy_power",
+      "type": "poison",
+      "level": 1
+    },
+    {
+      "power": "encounter_power",
+      "type": "water",
+      "level": 1
+    },
+    {
+      "power": "catching_power",
+      "type": "bug",
+      "level": 1
+    }
+  ]
+}

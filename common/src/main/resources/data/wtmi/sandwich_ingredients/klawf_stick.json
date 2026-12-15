@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:klawf_stick",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 4,
+    "salty": 4
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "ice": 6
+  }
+}

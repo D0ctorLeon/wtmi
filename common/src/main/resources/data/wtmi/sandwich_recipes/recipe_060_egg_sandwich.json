@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 60,
+  "name": "Egg Sandwich",
+  "translation_key": "recipe.wtmi.egg_sandwich",
+  "model_data": 60,
+  "enabled": true,
+  "fillings": [
+    "wtmi:egg",
+    "wtmi:cucumber"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:mayonnaise"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "flying",
+      "level": 1
+    },
+    {
+      "power": "exp_point_power",
+      "type": "steel",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "rock",
+      "level": 1
+    }
+  ]
+}

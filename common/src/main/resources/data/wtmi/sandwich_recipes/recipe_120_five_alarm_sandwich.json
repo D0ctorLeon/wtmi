@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_number": 120,
+  "name": "Five-Alarm Sandwich",
+  "translation_key": "recipe.wtmi.five_alarm_sandwich",
+  "model_data": 120,
+  "enabled": true,
+  "fillings": [
+    "wtmi:chorizo",
+    "wtmi:onion",
+    "wtmi:green_bell_pepper"
+  ],
+  "condiments": [
+    "wtmi:mustard",
+    "wtmi:chili_sauce",
+    "wtmi:pepper"
+  ],
+  "powers": [
+    {
+      "power": "humungo_power",
+      "type": "poison",
+      "level": 1
+    },
+    {
+      "power": "exp_point_power",
+      "type": "normal",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "dragon",
+      "level": 1
+    }
+  ]
+}

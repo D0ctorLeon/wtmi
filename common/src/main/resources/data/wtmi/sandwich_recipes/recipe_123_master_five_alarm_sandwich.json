@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 123,
+  "name": "Master Five-Alarm Sandwich",
+  "translation_key": "recipe.wtmi.master_five_alarm_sandwich",
+  "model_data": 123,
+  "enabled": true,
+  "fillings": [
+    "wtmi:chorizo",
+    "wtmi:onion",
+    "wtmi:green_bell_pepper",
+    "wtmi:basil",
+    "wtmi:jalapeno"
+  ],
+  "condiments": [
+    "wtmi:mustard",
+    "wtmi:chili_sauce",
+    "wtmi:pepper",
+    "wtmi:spicy_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "poison",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "dragon",
+      "level": 2
+    },
+    {
+      "power": "raid_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

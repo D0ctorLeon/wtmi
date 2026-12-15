@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_number": 119,
+  "name": "Master Hefty Sandwich",
+  "translation_key": "recipe.wtmi.master_hefty_sandwich",
+  "model_data": 119,
+  "enabled": true,
+  "fillings": [
+    "wtmi:potato_tortilla",
+    "wtmi:fried_fillet",
+    "wtmi:prosciutto",
+    "wtmi:potato_salad",
+    "wtmi:herbed_sausage",
+    "wtmi:hamburger"
+  ],
+  "condiments": [
+    "wtmi:salt",
+    "wtmi:peanut_butter",
+    "wtmi:sour_herba_mystica"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "ghost",
+      "level": 2
+    },
+    {
+      "power": "teensy_power",
+      "type": "dark",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "normal",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "recipe_number": 81,
+  "name": "Great Ham Sandwich",
+  "translation_key": "recipe.wtmi.great_ham_sandwich",
+  "model_data": 81,
+  "enabled": true,
+  "fillings": [
+    "wtmi:pickle",
+    "wtmi:ham",
+    "wtmi:prosciutto"
+  ],
+  "condiments": [
+    "wtmi:mayonnaise",
+    "wtmi:mustard"
+  ],
+  "powers": [
+    {
+      "power": "encounter_power",
+      "type": "fighting",
+      "level": 2
+    },
+    {
+      "power": "catching_power",
+      "type": "flying",
+      "level": 1
+    },
+    {
+      "power": "raid_power",
+      "type": "ground",
+      "level": 1
+    }
+  ]
+}

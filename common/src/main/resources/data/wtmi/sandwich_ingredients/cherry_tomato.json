@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "item": "wtmi:cherry_tomato",
+  "pieces": 3,
+  "flavors": {
+    "sweet": 3,
+    "sour": 5,
+    "bitter": 1
+  },
+  "powers": {
+    "catching_power": 4,
+    "raid_power": -1,
+    "encounter_power": 7
+  },
+  "types": {
+    "bug": 6
+  }
+}

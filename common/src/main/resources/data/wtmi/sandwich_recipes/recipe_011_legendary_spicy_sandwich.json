@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "recipe_number": 11,
+  "name": "Legendary Spicy Sandwich",
+  "translation_key": "recipe.wtmi.legendary_spicy_sandwich",
+  "model_data": 11,
+  "enabled": true,
+  "fillings": [
+    "wtmi:lettuce",
+    "wtmi:bacon"
+  ],
+  "condiments": [
+    "wtmi:spicy_herba_mystica",
+    "wtmi:pepper"
+  ],
+  "powers": [
+    {
+      "power": "title_power",
+      "type": "rock",
+      "level": 2
+    },
+    {
+      "power": "humungo_power",
+      "type": "ice",
+      "level": 2
+    },
+    {
+      "power": "encounter_power",
+      "type": "grass",
+      "level": 2
+    }
+  ]
+}
