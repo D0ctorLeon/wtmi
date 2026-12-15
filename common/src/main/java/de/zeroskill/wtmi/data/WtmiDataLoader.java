@@ -465,8 +465,19 @@ public final class WtmiDataLoader {
         }
 
         double[] egg = base.eggHatchSpeedMultipliers();
-        if (obj.has("egg") && obj.getAsJsonObject("egg").has("hatch_speed_multipliers")) {
-            egg = readDoubleArray(obj.getAsJsonObject("egg").getAsJsonArray("hatch_speed_multipliers"), 3);
+        double[] eggBasketRate = base.eggBasketRateMultipliers();
+        int eggPastureRange = base.eggPastureRangeBlocks();
+        if (obj.has("egg") && obj.get("egg").isJsonObject()) {
+            JsonObject eggObj = obj.getAsJsonObject("egg");
+            if (eggObj.has("hatch_speed_multipliers")) {
+                egg = readDoubleArray(eggObj.getAsJsonArray("hatch_speed_multipliers"), 3);
+            }
+            if (eggObj.has("basket_rate_multipliers")) {
+                eggBasketRate = readDoubleArray(eggObj.getAsJsonArray("basket_rate_multipliers"), 3);
+            }
+            if (eggObj.has("pasture_range_blocks")) {
+                eggPastureRange = eggObj.get("pasture_range_blocks").getAsInt();
+            }
         }
 
         int[] raid = base.raidExtraRewards();
@@ -497,6 +508,8 @@ public final class WtmiDataLoader {
                 teensyRanges,
                 teensyScale,
                 egg,
+                eggBasketRate,
+                eggPastureRange,
                 raid,
                 calcRules
         );
@@ -824,6 +837,8 @@ public final class WtmiDataLoader {
 
         JsonObject egg = new JsonObject();
         egg.add("hatch_speed_multipliers", toDoubleArray(ps.eggHatchSpeedMultipliers()));
+        egg.add("basket_rate_multipliers", toDoubleArray(ps.eggBasketRateMultipliers()));
+        egg.addProperty("pasture_range_blocks", ps.eggPastureRangeBlocks());
         o.add("egg", egg);
 
         JsonObject raid = new JsonObject();

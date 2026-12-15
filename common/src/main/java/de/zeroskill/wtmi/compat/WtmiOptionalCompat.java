@@ -41,7 +41,7 @@ public final class WtmiOptionalCompat {
             try {
                 cobbreedingActive = CobbreedingCompat.tryInit();
                 if (cobbreedingActive) {
-                    Wtmi.LOGGER.info("[WTMI] Enabled optional Egg Power hatch-speed integration for Cobbreeding.");
+                    Wtmi.LOGGER.info("[WTMI] Enabled optional Egg Power hatch-speed and pasture egg-rate integration for Cobbreeding.");
                 }
             } catch (Throwable t) {
                 cobbreedingActive = false;

@@ -36,6 +36,8 @@ public final class WtmiRuntimeOverrides {
     private int[] sparklingExtraRolls;
     private int[] titleExtraRolls;
     private double[] eggHatchSpeedMultipliers;
+    private double[] eggBasketRateMultipliers;
+    private Integer eggPastureRangeBlocks;
     private int[] raidExtraRewards;
 
     public synchronized boolean isEmpty() {
@@ -52,6 +54,8 @@ public final class WtmiRuntimeOverrides {
                 && sparklingExtraRolls == null
                 && titleExtraRolls == null
                 && eggHatchSpeedMultipliers == null
+                && eggBasketRateMultipliers == null
+                && eggPastureRangeBlocks == null
                 && raidExtraRewards == null;
     }
 
@@ -69,6 +73,8 @@ public final class WtmiRuntimeOverrides {
         sparklingExtraRolls = null;
         titleExtraRolls = null;
         eggHatchSpeedMultipliers = null;
+        eggBasketRateMultipliers = null;
+        eggPastureRangeBlocks = null;
         raidExtraRewards = null;
     }
 
@@ -131,6 +137,17 @@ public final class WtmiRuntimeOverrides {
         this.eggHatchSpeedMultipliers = multipliers != null ? multipliers.clone() : null;
     }
 
+    public synchronized void setEggBasketRateMultipliers(double[] multipliers) {
+        this.eggBasketRateMultipliers = multipliers != null ? multipliers.clone() : null;
+    }
+
+    public synchronized void setEggPastureRangeBlocks(Integer rangeBlocks) {
+        if (rangeBlocks != null && rangeBlocks < 0) {
+            throw new IllegalArgumentException("eggPastureRangeBlocks must be >= 0");
+        }
+        this.eggPastureRangeBlocks = rangeBlocks;
+    }
+
     public synchronized void setRaidExtraRewards(int[] rewards) {
         this.raidExtraRewards = rewards != null ? rewards.clone() : null;
     }
@@ -161,6 +178,8 @@ public final class WtmiRuntimeOverrides {
                 base.teensyRanges(),
                 base.teensyScaleMapping(),
                 eggHatchSpeedMultipliers != null ? eggHatchSpeedMultipliers : base.eggHatchSpeedMultipliers(),
+                eggBasketRateMultipliers != null ? eggBasketRateMultipliers : base.eggBasketRateMultipliers(),
+                eggPastureRangeBlocks != null ? eggPastureRangeBlocks : base.eggPastureRangeBlocks(),
                 raidExtraRewards != null ? raidExtraRewards : base.raidExtraRewards(),
                 base.calculatorRules()
         );
@@ -187,6 +206,8 @@ public final class WtmiRuntimeOverrides {
         if (sparklingExtraRolls != null) root.add("sparkling_extra_rolls", toIntArray(sparklingExtraRolls));
         if (titleExtraRolls != null) root.add("title_extra_rolls", toIntArray(titleExtraRolls));
         if (eggHatchSpeedMultipliers != null) root.add("egg_hatch_speed_multipliers", toDoubleArray(eggHatchSpeedMultipliers));
+        if (eggBasketRateMultipliers != null) root.add("egg_basket_rate_multipliers", toDoubleArray(eggBasketRateMultipliers));
+        if (eggPastureRangeBlocks != null) root.addProperty("egg_pasture_range_blocks", eggPastureRangeBlocks);
         if (raidExtraRewards != null) root.add("raid_extra_rewards", toIntArray(raidExtraRewards));
 
         if (file.getParent() != null) {
@@ -220,6 +241,8 @@ public final class WtmiRuntimeOverrides {
         if (root.has("sparkling_extra_rolls")) sparklingExtraRolls = readIntArray3(root.getAsJsonArray("sparkling_extra_rolls"));
         if (root.has("title_extra_rolls")) titleExtraRolls = readIntArray3(root.getAsJsonArray("title_extra_rolls"));
         if (root.has("egg_hatch_speed_multipliers")) eggHatchSpeedMultipliers = readDoubleArray3(root.getAsJsonArray("egg_hatch_speed_multipliers"));
+        if (root.has("egg_basket_rate_multipliers")) eggBasketRateMultipliers = readDoubleArray3(root.getAsJsonArray("egg_basket_rate_multipliers"));
+        if (root.has("egg_pasture_range_blocks")) setEggPastureRangeBlocks(root.get("egg_pasture_range_blocks").getAsInt());
         if (root.has("raid_extra_rewards")) raidExtraRewards = readIntArray3(root.getAsJsonArray("raid_extra_rewards"));
     }
 

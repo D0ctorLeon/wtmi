@@ -1,11 +1,13 @@
 {
   "required": true,
   "package": "de.zeroskill.wtmi.mixin",
+  "plugin": "de.zeroskill.wtmi.mixin.WtmiMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
   ],
   "mixins": [
+    "CobbreedingPastureTickMixin"
   ],
   "injectors": {
     "defaultRequire": 1

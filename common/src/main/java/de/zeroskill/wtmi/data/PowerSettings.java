@@ -105,8 +105,13 @@ public final class PowerSettings {
     private final SizeRange[] teensyRanges;
     private final ScaleMapping teensyScaleMapping;
     private final double[] eggHatchSpeedMultipliers;
+    private final double[] eggBasketRateMultipliers;
+    private final int eggPastureRangeBlocks;
     private final int[] raidExtraRewards;
     private final CalculatorRules calculatorRules;
+
+    public static final double[] DEFAULT_EGG_BASKET_RATE_MULTIPLIERS = {5.0, 7.0, 10.0};
+    public static final int DEFAULT_EGG_PASTURE_RANGE_BLOCKS = 32;
 
     public PowerSettings(
             int defaultDurationTicks,
@@ -129,8 +134,59 @@ public final class PowerSettings {
             int[] raidExtraRewards,
             CalculatorRules calculatorRules
     ) {
+        this(
+                defaultDurationTicks,
+                persistAcrossRestart,
+                persistAcrossDeath,
+                replaceActiveMealOnEat,
+                enabledPowers,
+                encounterForceChances,
+                encounterFallbackStrategy,
+                catchingMultipliers,
+                expPointMultipliers,
+                itemDropExtraChances,
+                sparklingExtraRolls,
+                titleExtraRolls,
+                humungoRanges,
+                humungoScaleMapping,
+                teensyRanges,
+                teensyScaleMapping,
+                eggHatchSpeedMultipliers,
+                DEFAULT_EGG_BASKET_RATE_MULTIPLIERS,
+                DEFAULT_EGG_PASTURE_RANGE_BLOCKS,
+                raidExtraRewards,
+                calculatorRules
+        );
+    }
+
+    public PowerSettings(
+            int defaultDurationTicks,
+            boolean persistAcrossRestart,
+            boolean persistAcrossDeath,
+            boolean replaceActiveMealOnEat,
+            Map<CalcPowerType, Boolean> enabledPowers,
+            double[] encounterForceChances,
+            EncounterFallbackStrategy encounterFallbackStrategy,
+            double[] catchingMultipliers,
+            double[] expPointMultipliers,
+            double[] itemDropExtraChances,
+            int[] sparklingExtraRolls,
+            int[] titleExtraRolls,
+            SizeRange[] humungoRanges,
+            ScaleMapping humungoScaleMapping,
+            SizeRange[] teensyRanges,
+            ScaleMapping teensyScaleMapping,
+            double[] eggHatchSpeedMultipliers,
+            double[] eggBasketRateMultipliers,
+            int eggPastureRangeBlocks,
+            int[] raidExtraRewards,
+            CalculatorRules calculatorRules
+    ) {
         if (defaultDurationTicks <= 0) {
             throw new IllegalArgumentException("defaultDurationTicks must be > 0, got " + defaultDurationTicks);
+        }
+        if (eggPastureRangeBlocks < 0) {
+            throw new IllegalArgumentException("eggPastureRangeBlocks must be >= 0, got " + eggPastureRangeBlocks);
         }
         validateProbabilities("encounterForceChances", encounterForceChances);
         validatePositiveMultipliers("catchingMultipliers", catchingMultipliers);
@@ -141,6 +197,7 @@ public final class PowerSettings {
         validateSizeRanges("humungoRanges", humungoRanges);
         validateSizeRanges("teensyRanges", teensyRanges);
         validatePositiveMultipliers("eggHatchSpeedMultipliers", eggHatchSpeedMultipliers);
+        validatePositiveMultipliers("eggBasketRateMultipliers", eggBasketRateMultipliers);
         validateNonNegativeInts("raidExtraRewards", raidExtraRewards);
 
         this.defaultDurationTicks = defaultDurationTicks;
@@ -166,6 +223,8 @@ public final class PowerSettings {
         this.teensyRanges = Arrays.copyOf(teensyRanges, 3);
         this.teensyScaleMapping = Objects.requireNonNull(teensyScaleMapping, "teensyScaleMapping");
         this.eggHatchSpeedMultipliers = Arrays.copyOf(eggHatchSpeedMultipliers, 3);
+        this.eggBasketRateMultipliers = Arrays.copyOf(eggBasketRateMultipliers, 3);
+        this.eggPastureRangeBlocks = eggPastureRangeBlocks;
         this.raidExtraRewards = Arrays.copyOf(raidExtraRewards, 3);
         this.calculatorRules = Objects.requireNonNull(calculatorRules, "calculatorRules");
     }
@@ -193,6 +252,8 @@ public final class PowerSettings {
                 new SizeRange[]{new SizeRange(0, 127), new SizeRange(0, 95), new SizeRange(0, 63)},
                 new ScaleMapping(0.75f, 1.25f),
                 new double[]{1.2, 1.5, 2.0},
+                DEFAULT_EGG_BASKET_RATE_MULTIPLIERS,
+                DEFAULT_EGG_PASTURE_RANGE_BLOCKS,
                 new int[]{1, 2, 3},
                 CalculatorRules.SCARLET_VIOLET_DEFAULT
         );
@@ -304,6 +365,18 @@ public final class PowerSettings {
 
     public double[] eggHatchSpeedMultipliers() {
         return Arrays.copyOf(eggHatchSpeedMultipliers, 3);
+    }
+
+    public double eggBasketRateMultiplier(int level) {
+        return eggBasketRateMultipliers[clampLevelIndex(level)];
+    }
+
+    public double[] eggBasketRateMultipliers() {
+        return Arrays.copyOf(eggBasketRateMultipliers, 3);
+    }
+
+    public int eggPastureRangeBlocks() {
+        return eggPastureRangeBlocks;
     }
 
     public int raidExtraRewards(int level) {

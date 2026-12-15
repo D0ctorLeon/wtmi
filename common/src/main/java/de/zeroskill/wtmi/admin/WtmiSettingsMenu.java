@@ -306,7 +306,10 @@ public final class WtmiSettingsMenu {
                 case ITEM_DROP_POWER -> overrides.setItemDropExtraChances(isDefault ? null : scaleProbabilities(base.itemDropExtraChances(), scale));
                 case SPARKLING_POWER -> overrides.setSparklingExtraRolls(isDefault ? null : scaleInts(base.sparklingExtraRolls(), scale));
                 case TITLE_POWER -> overrides.setTitleExtraRolls(isDefault ? null : scaleInts(base.titleExtraRolls(), scale));
-                case EGG_POWER -> overrides.setEggHatchSpeedMultipliers(isDefault ? null : scaleMultipliers(base.eggHatchSpeedMultipliers(), scale));
+                case EGG_POWER -> {
+                    overrides.setEggHatchSpeedMultipliers(isDefault ? null : scaleMultipliers(base.eggHatchSpeedMultipliers(), scale));
+                    overrides.setEggBasketRateMultipliers(isDefault ? null : scaleMultipliers(base.eggBasketRateMultipliers(), scale));
+                }
                 case RAID_POWER -> overrides.setRaidExtraRewards(isDefault ? null : scaleInts(base.raidExtraRewards(), scale));
                 default -> {
                 }
@@ -481,6 +484,14 @@ public final class WtmiSettingsMenu {
             lore.add(Text.translatable("gui.wtmi.settings.power_levels", formatPowerLevels(powerType, effective)).formatted(Formatting.AQUA));
 
             if (powerType == CalcPowerType.EGG_POWER) {
+                lore.add(Text.translatable(
+                        "gui.wtmi.settings.egg_pasture_rate",
+                        String.format(Locale.ROOT, "%.1fx / %.1fx / %.1fx",
+                                effective.eggBasketRateMultiplier(1),
+                                effective.eggBasketRateMultiplier(2),
+                                effective.eggBasketRateMultiplier(3)),
+                        effective.eggPastureRangeBlocks()
+                ).formatted(Formatting.AQUA));
                 boolean loaded = isCobbreedingLoaded();
                 lore.add(Text.translatable(
                         loaded ? "gui.wtmi.settings.addon.cobbreeding_loaded" : "gui.wtmi.settings.addon.cobbreeding_missing"

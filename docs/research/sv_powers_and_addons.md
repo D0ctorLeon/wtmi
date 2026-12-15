@@ -209,20 +209,28 @@ Gemäß `AGENTS.md` dürfen Raid Power und Egg Power keine wirkungslose oder eig
 - **Projekt:** [Modrinth: Cobbreeding](https://modrinth.com/mod/cobbreeding) (`cobbreeding`, Autor: `ludichat`)
 - **Quellcode & Lizenz:** [gitlab.com/ludichat/Cobbreeding](https://gitlab.com/ludichat/Cobbreeding) — **LicenseRef-MIT-no-AI-no-reupload** *(Wichtig: keinen Code aus Cobbreeding übernehmen; nur öffentliche Minecraft-Registries/DataComponents ansprechen!)*
 - **Verbreitung & Support:** ~9,41 Mio. Downloads (de-facto Standard-Breeding-Mod für Cobblemon); **Minecraft 1.20.1 & 1.21.1 (Fabric, Forge, NeoForge)**.
-- **Öffentliche Schnittstellen (geprüft im Quellcode):**
+- **Öffentliche Schnittstellen & geprüfte Bytecode-Signaturen (Cobbreeding 2.4.1, MC 1.21.1 Fabric & NeoForge):**
   - Kein eigener öffentlicher Event-Bus für Ei-Erzeugung oder Schlupf-Tick (feuert erst beim Schlüpfen Cobblemons `HatchEggEvent`).
   - **Standard Minecraft DataComponent (`cobbreeding:timer`):**
     - `PokemonEgg.inventoryTick` dekrementiert `cobbreeding:timer` (`DataComponentType<Integer>`) alle 20 Ticks um `20` (bzw. `40` mit Flame Body / Magma Armor / Steam Engine).
-    - Über `BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath("cobbreeding", "timer"))` lässt sich der Timer **komplett ohne Compile-Abhängigkeit, ohne Mixin und ohne Code-Kopie** lesen und reduzieren!
-  - **Pasture-Ei-Erzeugung (`PastureBreedingData.registry`):**
-    - Interne `Map<BlockPos, PastureBreedingData>` ohne Spieler-Buff-Zuordnung (mehrere Spieler können dieselbe Pasture nutzen) und ohne öffentliche Event-API. Eine Manipulation interner Felder wäre fragil.
-- **Bewertung & Integrationsstrategie (ohne Pflichtabhängigkeit):**
-  - **Schlupfgeschwindigkeit (Hatch Speed): Sehr sauber umsetzbar!** Wenn `cobbreeding` geladen ist, cacht WTMI einmalig die `DataComponentType<Integer>` für `cobbreeding:timer`. Alle 20 Server-Ticks (nur für Online-Spieler mit aktiver **Egg Power**, kein Welt-Scan!) wird bei Inventar-Stacks mit `cobbreeding:timer > 20` der Zusatzfortschritt abgezogen:
-    - Lv. 1 (`×1,25` = +25 %): `-5` extra Ticks/Sekunde (bzw. `-10` bei aktivem Flame-Body-Multiplikator, oder proportional)
-    - Lv. 2 (`×1,50` = +50 %): `-10` extra Ticks/Sekunde
-    - Lv. 3 (`×2,00` = +100 %): `-20` extra Ticks/Sekunde
-    - Wert auf `>= 1` klemmen, damit `PokemonEgg.inventoryTick` selbst sauber schlüpft und Cobblemons `HatchEggEvent` auslöst.
-  - **Ei-Erzeugungsrate im Pasture:** Als bekannte Grenze dokumentieren (fehlende öffentliche API + fehlende Spielerzuordnung pro Pasture-Block), bis Cobblemon offizielles Breeding oder Cobbreeding eine öffentliche API anbietet.
+    - Über `Registries.DATA_COMPONENT_TYPE.getOrEmpty(Identifier.of("cobbreeding", "timer"))` lässt sich der Timer **komplett ohne Compile-Abhängigkeit, ohne Mixin und ohne Code-Kopie** lesen und reduzieren.
+  - **Pasture-Ei-Erzeugung (`ludichat.cobbreeding.PastureBreedingData`):**
+    - Cobbreeding injiziert selbst in `com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity` (`TICKER$lambda$0`) und prüft alle `Cobblemon.config.getPastureBlockUpdateTicks()` Ticks `PastureBreedingData.registry` (`public static final Map<BlockPos, PastureBreedingData>`).
+    - `PastureBreedingData` hält auf Fabric und NeoForge identisch benannte öffentliche Methoden: `long getTime()` / `void setTime(long)` (Start-Zeitstempel des aktuellen Ei-Zyklus; `-1L` als Sentinel für inaktiv/pausiert), `int getRequiredTicks()` und `getEggs()` (`DefaultedList`/`NonNullList` — beides `java.util.List<ItemStack>`).
+    - Ein Ei wird erzeugt, sobald `worldTime - data.getTime() >= data.getRequiredTicks()` und mindestens ein leerer Slot in `getEggs()` existiert.
+- **Bewertung & Integrationsstrategie (100 % optional, null Pflichtabhängigkeit):**
+  - **1. Schlupfgeschwindigkeit (Hatch Speed, ohne Mixin):** Wenn `cobbreeding` geladen ist, cacht `CobbreedingCompat` einmalig die `ComponentType<Integer>` für `cobbreeding:timer`. Alle 20 Server-Ticks (nur für Online-Spieler mit aktiver **Egg Power**, kein Welt-Scan) wird bei Inventar-Stacks mit `cobbreeding:timer > 20` der Zusatzfortschritt abgezogen (`round(20 * (mult - 1.0))`, geklemmt auf `>= 1`), damit `PokemonEgg.inventoryTick` sauber schlüpft und Cobblemons `HatchEggEvent` auslöst.
+  - **2. Pasture-Ei-Erzeugungsrate (optionaler Mixin mit `IMixinConfigPlugin`-Guard):**
+    - **Fehlender öffentlicher Hook:** Weder Cobblemon (`PokemonPastureBlockEntity.TICKER`) noch Cobbreeding (`PastureBreedingData`) bieten ein öffentliches Tick- oder Egg-Rate-Event.
+    - **Geprüfte Alternativen:**
+      - *Reiner Server-Tick über `PastureBreedingData.registry`:* Verworfen, weil die Map nur nach `BlockPos` (ohne `World`/Dimension) indiziert ist und ein Welt-Scan/Chunk-Lookup drohen würde.
+      - *Verkürzung von `requiredTicks`:* Verworfen, weil ein Unterschreiten von `<= 0` in Cobbreedings `while (elapsed >= requiredTicks)`-Schleife eine Endlosschleife riskieren würde.
+      - *Rückverschieben von `startTime` (`data.setTime(currentTime - extraTicks)` mit Schutz gegen den `-1L`-Sentinel):* Sicher gegen Endlosschleifen, da `requiredTicks` unverändert bleibt (`> 0`), und behält bereits verdienten Fortschritt beim Ablauf der Power bei.
+    - **Engster Injection-Punkt:** `de.zeroskill.wtmi.mixin.CobbreedingPastureTickMixin` injiziert mit `@Inject(method = "TICKER$lambda$0", at = @At("TAIL"), require = 0)` auf `com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity` und delegiert an `CobbreedingCompat.onPastureTick(...)`.
+    - **Versionsbindung:** Cobblemon `1.8.4+1.21.1` (`PokemonPastureBlockEntity.TICKER$lambda$0`), Cobbreeding `2.x` für `1.21.1` (geprüft gegen `2.4.1` Fabric & NeoForge). Dank `require = 0` und fail-closed Reflection bricht ein künftiger Refactor niemals den Serverstart.
+    - **Optional-Guard (`WtmiMixinPlugin`):** `de.zeroskill.wtmi.mixin.WtmiMixinPlugin` (`IMixinConfigPlugin` in `wtmi.mixins.json`) prüft per Classloader-Ressourcencheck (`getResource("ludichat/cobbreeding/PastureBreedingData.class") != null`), sodass das Mixin ohne installiertes Cobbreeding **gar nicht erst angewendet** wird.
+    - **Spielerzuordnung & Performance:** O(1)-Abbruch, wenn kein Spieler ein aktives Sandwich hat; nur im `pastureBlockUpdateTicks`-Takt. Berücksichtigt den höchsten aktiven Egg-Power-Level aller **Online-Besitzer angeleinter Pokémon** (`tethering.getPlayerId()`) sowie **Online-Spieler mit aktivem Sandwich im konfigurierbaren Radius** (`egg.pasture_range_blocks`, Standard `32`, `0` = nur Besitzer). Standard-Multiplikatoren gemäß SV: `egg.basket_rate_multipliers = [5.0, 7.0, 10.0]` (konfigurierbar via Datapack-JSON und `WtmiRuntimeOverrides`).
+    - **Entfernbarkeit:** Sobald Cobblemon offizielles Breeding oder Cobbreeding ein öffentliches Egg-Rate-Event anbietet, kann `CobbreedingPastureTickMixin` ersatzlos entfernt werden.
 
 ### 4.3 Weitere geprüfte Addons
 

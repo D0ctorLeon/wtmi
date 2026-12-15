@@ -60,7 +60,9 @@
     }
   },
   "egg": {
-    "hatch_speed_multipliers": [1.2, 1.5, 2.0]
+    "hatch_speed_multipliers": [1.2, 1.5, 2.0],
+    "basket_rate_multipliers": [5.0, 7.0, 10.0],
+    "pasture_range_blocks": 32
   },
   "raid": {
     "extra_rewards": [1, 2, 3]
