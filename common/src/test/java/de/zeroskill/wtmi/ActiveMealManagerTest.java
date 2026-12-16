@@ -187,4 +187,48 @@ class ActiveMealManagerTest {
         assertEquals(0, ActiveMealManager.getActiveCount());
         assertTrue(ActiveMealManager.getActiveMeal(player).isEmpty());
     }
+
+    @Test
+    void externalEffectAddUpdateAndSinglePowerRemoval() {
+        UUID player = UUID.randomUUID();
+
+        // Simulate /effect give @s wtmi:encounter_power_fire 600 2 (Lv 3, 12000 ticks)
+        ActiveMealManager.addOrUpdateExternalPower(
+                player,
+                new CalculatedPower(CalcPowerType.ENCOUNTER_POWER, CalcElementType.FIRE, 3),
+                12000
+        );
+        assertEquals(3, ActiveMealManager.getPowerLevel(player, CalcPowerType.ENCOUNTER_POWER, CalcElementType.FIRE, null, defaultSettings));
+        assertEquals(12000, ActiveMealManager.getActiveMeal(player).orElseThrow().remainingTicks());
+
+        // Add a second power (e.g. /effect give @s wtmi:sparkling_power_fire 300 2)
+        ActiveMealManager.addOrUpdateExternalPower(
+                player,
+                new CalculatedPower(CalcPowerType.SPARKLING_POWER, CalcElementType.FIRE, 3),
+                6000
+        );
+        assertEquals(2, ActiveMealManager.getActiveMeal(player).orElseThrow().powers().size());
+        assertEquals(12000, ActiveMealManager.getActiveMeal(player).orElseThrow().remainingTicks());
+
+        // Update existing power level (e.g. re-applying Encounter Fire at Lv 1)
+        ActiveMealManager.addOrUpdateExternalPower(
+                player,
+                new CalculatedPower(CalcPowerType.ENCOUNTER_POWER, CalcElementType.FIRE, 1),
+                15000
+        );
+        assertEquals(1, ActiveMealManager.getPowerLevel(player, CalcPowerType.ENCOUNTER_POWER, CalcElementType.FIRE, null, defaultSettings));
+        assertEquals(3, ActiveMealManager.getPowerLevel(player, CalcPowerType.SPARKLING_POWER, CalcElementType.FIRE, null, defaultSettings));
+        assertEquals(15000, ActiveMealManager.getActiveMeal(player).orElseThrow().remainingTicks());
+
+        // Remove only Encounter Fire -> Sparkling Fire remains intact
+        ActiveMealManager.removePower(player, CalcPowerType.ENCOUNTER_POWER, CalcElementType.FIRE);
+        assertEquals(0, ActiveMealManager.getPowerLevel(player, CalcPowerType.ENCOUNTER_POWER, CalcElementType.FIRE, null, defaultSettings));
+        assertEquals(3, ActiveMealManager.getPowerLevel(player, CalcPowerType.SPARKLING_POWER, CalcElementType.FIRE, null, defaultSettings));
+        assertEquals(1, ActiveMealManager.getActiveMeal(player).orElseThrow().powers().size());
+
+        // Remove remaining power -> active meal is cleared completely
+        ActiveMealManager.removePower(player, CalcPowerType.SPARKLING_POWER, CalcElementType.FIRE);
+        assertTrue(ActiveMealManager.getActiveMeal(player).isEmpty());
+        assertEquals(0, ActiveMealManager.getActiveCount());
+    }
 }

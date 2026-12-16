@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -43,10 +44,15 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ActiveMealManager {
     private static final ConcurrentHashMap<UUID, ActiveMeal> ACTIVE_MEALS = new ConcurrentHashMap<>();
+    private static final ThreadLocal<Boolean> SYNCING_HUD = new ThreadLocal<>();
     private static volatile boolean registered = false;
     private static int tickCounter = 0;
 
     private ActiveMealManager() {
+    }
+
+    public static boolean isSyncingHud() {
+        return Boolean.TRUE.equals(SYNCING_HUD.get());
     }
 
     public static void register() {
@@ -97,6 +103,58 @@ public final class ActiveMealManager {
             }
         }
         ACTIVE_MEALS.put(playerId, new ActiveMeal(merged, Math.max(current.remainingTicks(), durationTicks)));
+    }
+
+    public static void addOrUpdateExternalPower(UUID playerId, CalculatedPower power, int durationTicks) {
+        if (playerId == null || power == null || durationTicks <= 0) {
+            return;
+        }
+        ActiveMeal current = ACTIVE_MEALS.get(playerId);
+        if (current == null || current.isExpired()) {
+            ACTIVE_MEALS.put(playerId, new ActiveMeal(List.of(power), durationTicks));
+            return;
+        }
+        List<CalculatedPower> merged = new ArrayList<>(current.powers());
+        boolean replaced = false;
+        for (int i = 0; i < merged.size(); i++) {
+            CalculatedPower existing = merged.get(i);
+            if (existing.powerType() == power.powerType() && Objects.equals(existing.elementType(), power.elementType())) {
+                merged.set(i, power);
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            if (merged.size() >= ActiveMeal.MAX_POWERS) {
+                merged.remove(0);
+            }
+            merged.add(power);
+        }
+        ACTIVE_MEALS.put(playerId, new ActiveMeal(merged, Math.max(current.remainingTicks(), durationTicks)));
+    }
+
+    public static void removePower(UUID playerId, CalcPowerType powerType, CalcElementType elementType) {
+        if (playerId == null || powerType == null) {
+            return;
+        }
+        ActiveMeal current = ACTIVE_MEALS.get(playerId);
+        if (current == null || current.isExpired()) {
+            ACTIVE_MEALS.remove(playerId);
+            return;
+        }
+        CalcElementType normalizedElement = powerType.isTypeless() ? null : elementType;
+        List<CalculatedPower> remaining = new ArrayList<>(current.powers().size());
+        for (CalculatedPower existing : current.powers()) {
+            if (existing.powerType() == powerType && Objects.equals(existing.elementType(), normalizedElement)) {
+                continue;
+            }
+            remaining.add(existing);
+        }
+        if (remaining.isEmpty()) {
+            ACTIVE_MEALS.remove(playerId);
+        } else if (remaining.size() != current.powers().size()) {
+            ACTIVE_MEALS.put(playerId, new ActiveMeal(remaining, current.remainingTicks()));
+        }
     }
 
     public static void clearMeal(UUID playerId) {
@@ -187,17 +245,57 @@ public final class ActiveMealManager {
     // ---- ServerPlayerEntity integration & HUD mirroring ----
 
     public static void applyMeal(ServerPlayerEntity player, List<CalculatedPower> powers) {
-        if (player == null || powers == null || powers.isEmpty()) {
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        applyMeal(player, powers, settings.defaultDurationTicks());
+    }
+
+    public static void applyMeal(ServerPlayerEntity player, List<CalculatedPower> powers, int durationTicks) {
+        if (player == null || powers == null || powers.isEmpty() || durationTicks <= 0) {
             return;
         }
         PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
-        applyMeal(player.getUuid(), powers, settings.defaultDurationTicks(), settings.replaceActiveMealOnEat());
+        applyMeal(player.getUuid(), powers, durationTicks, settings.replaceActiveMealOnEat());
         syncHudEffects(player);
         try {
             WtmiSpawning.attachToPlayer(player);
         } catch (Throwable t) {
             Wtmi.LOGGER.debug("[WTMI] Could not attach spawning hooks on applyMeal: {}", t.getMessage());
         }
+    }
+
+    public static void onExternalEffectApplied(ServerPlayerEntity player, SandwichPowerEffect effect, int amplifier) {
+        if (player == null || effect == null || isSyncingHud()) {
+            return;
+        }
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        StatusEffectInstance instance = player.getStatusEffect(effect);
+        int durationTicks = (instance != null && instance.getDuration() > 0)
+                ? instance.getDuration()
+                : settings.defaultDurationTicks();
+        CalcPowerType powerType = ElementTypeBridge.fromLegacy(effect.getPowerType());
+        if (powerType == null) {
+            return;
+        }
+        CalcElementType elementType = powerType.isTypeless() ? null : ElementTypeBridge.fromLegacy(effect.getElementType());
+        int level = Math.max(1, Math.min(3, amplifier + 1));
+        addOrUpdateExternalPower(player.getUuid(), new CalculatedPower(powerType, elementType, level), durationTicks);
+        try {
+            WtmiSpawning.attachToPlayer(player);
+        } catch (Throwable t) {
+            Wtmi.LOGGER.debug("[WTMI] Could not attach spawning hooks on external effect apply: {}", t.getMessage());
+        }
+    }
+
+    public static void onExternalEffectRemoved(ServerPlayerEntity player, SandwichPowerEffect effect) {
+        if (player == null || effect == null || isSyncingHud() || player.isDead() || player.isRemoved()) {
+            return;
+        }
+        CalcPowerType powerType = ElementTypeBridge.fromLegacy(effect.getPowerType());
+        if (powerType == null) {
+            return;
+        }
+        CalcElementType elementType = powerType.isTypeless() ? null : ElementTypeBridge.fromLegacy(effect.getElementType());
+        removePower(player.getUuid(), powerType, elementType);
     }
 
     public static void clearMeal(ServerPlayerEntity player) {
@@ -226,6 +324,16 @@ public final class ActiveMealManager {
         if (tickCounter >= 20) {
             tickCounter = 0;
             if (!ACTIVE_MEALS.isEmpty()) {
+                for (UUID playerId : ACTIVE_MEALS.keySet()) {
+                    ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+                    if (player != null) {
+                        try {
+                            WtmiSpawning.attachToPlayer(player);
+                        } catch (Throwable t) {
+                            Wtmi.LOGGER.debug("[WTMI] Could not attach spawning hooks on tick: {}", t.getMessage());
+                        }
+                    }
+                }
                 CobbreedingCompat.tickEggPower(server);
             }
         }
@@ -282,26 +390,34 @@ public final class ActiveMealManager {
         if (player == null) {
             return;
         }
-        clearHudEffects(player);
-        ActiveMeal meal = ACTIVE_MEALS.get(player.getUuid());
-        if (meal == null || meal.isExpired()) {
-            return;
-        }
-        int remaining = Math.max(1, meal.remainingTicks());
-        for (CalculatedPower power : meal.powers()) {
-            String elementSuffix = power.elementType() != null ? power.elementType().id() : "normal";
-            Identifier effectId = new Identifier(Wtmi.MOD_ID, power.powerType().id() + "_" + elementSuffix);
-            StatusEffect effect = Registries.STATUS_EFFECT.get(effectId);
-            if (effect != null) {
-                StatusEffectInstance instance = new StatusEffectInstance(
-                        effect,
-                        remaining,
-                        Math.max(0, power.level() - 1),
-                        false,
-                        false,
-                        true
-                );
-                player.addStatusEffect(instance);
+        boolean wasSyncing = isSyncingHud();
+        SYNCING_HUD.set(Boolean.TRUE);
+        try {
+            clearHudEffects(player);
+            ActiveMeal meal = ACTIVE_MEALS.get(player.getUuid());
+            if (meal == null || meal.isExpired()) {
+                return;
+            }
+            int remaining = Math.max(1, meal.remainingTicks());
+            for (CalculatedPower power : meal.powers()) {
+                String elementSuffix = power.elementType() != null ? power.elementType().id() : "normal";
+                Identifier effectId = new Identifier(Wtmi.MOD_ID, power.powerType().id() + "_" + elementSuffix);
+                StatusEffect effect = Registries.STATUS_EFFECT.get(effectId);
+                if (effect != null) {
+                    StatusEffectInstance instance = new StatusEffectInstance(
+                            effect,
+                            remaining,
+                            Math.max(0, power.level() - 1),
+                            false,
+                            false,
+                            true
+                    );
+                    player.addStatusEffect(instance);
+                }
+            }
+        } finally {
+            if (!wasSyncing) {
+                SYNCING_HUD.remove();
             }
         }
     }
@@ -310,14 +426,22 @@ public final class ActiveMealManager {
         if (player == null) {
             return;
         }
-        List<StatusEffect> toRemove = new ArrayList<>();
-        for (StatusEffectInstance inst : player.getStatusEffects()) {
-            if (inst.getEffectType() instanceof SandwichPowerEffect) {
-                toRemove.add(inst.getEffectType());
+        boolean wasSyncing = isSyncingHud();
+        SYNCING_HUD.set(Boolean.TRUE);
+        try {
+            List<StatusEffect> toRemove = new ArrayList<>();
+            for (StatusEffectInstance inst : player.getStatusEffects()) {
+                if (inst.getEffectType() instanceof SandwichPowerEffect) {
+                    toRemove.add(inst.getEffectType());
+                }
             }
-        }
-        for (StatusEffect effect : toRemove) {
-            player.removeStatusEffect(effect);
+            for (StatusEffect effect : toRemove) {
+                player.removeStatusEffect(effect);
+            }
+        } finally {
+            if (!wasSyncing) {
+                SYNCING_HUD.remove();
+            }
         }
     }
 

@@ -4,7 +4,9 @@ import de.zeroskill.wtmi.data.PowerSettings;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -12,11 +14,26 @@ import java.util.function.Predicate;
 /**
  * Pure, deterministic Encounter Power selection logic decoupled from Cobblemon's runtime classes
  * so unit tests can verify Lv 1/2/3 force chances, strict Lv 3 0% non-matching exclusion,
- * relative weight preservation, and 0-match fallback policies.
+ * relative weight preservation, probability blending, and 0-match fallback policies.
  */
 public final class EncounterSelectionLogic {
 
     private EncounterSelectionLogic() {
+    }
+
+    /**
+     * Returns the clamped force chance in {@code [0.0, 1.0]} for the given Encounter Power level.
+     * Defaults: Lv 1 = 0.50, Lv 2 = 0.75, Lv 3 = 1.00.
+     */
+    public static double getForceChance(int level, PowerSettings settings) {
+        if (level <= 0 || settings == null) {
+            return 0.0;
+        }
+        double chance = settings.encounterForceChance(level);
+        if (Double.isNaN(chance) || chance <= 0.0) {
+            return 0.0;
+        }
+        return Math.min(1.0, chance);
     }
 
     /**
@@ -25,7 +42,7 @@ public final class EncounterSelectionLogic {
      * When {@code forceChance <= 0.0}, returns {@code false} deterministically.
      */
     public static boolean shouldForceEncounter(int level, PowerSettings settings, DoubleSupplier randomUnit) {
-        double chance = settings.encounterForceChance(level);
+        double chance = getForceChance(level, settings);
         if (chance >= 1.0) {
             return true;
         }
@@ -33,6 +50,64 @@ public final class EncounterSelectionLogic {
             return false;
         }
         return randomUnit.getAsDouble() < chance;
+    }
+
+    /**
+     * Blends normal and forced-type spawn probability maps according to the active Encounter Power
+     * force chance {@code p} and 0-match fallback strategy, preserving the exact total probability sum.
+     * <ul>
+     *   <li>If {@code p <= 0}: returns a copy of {@code normal}.</li>
+     *   <li>If {@code forced} is empty: returns an empty map for {@link PowerSettings.EncounterFallbackStrategy#CANCEL_SPAWN},
+     *       otherwise a copy of {@code normal}.</li>
+     *   <li>If {@code p >= 1}: returns a copy of {@code forced} (strictly 0% non-matching).</li>
+     *   <li>If {@code 0 < p < 1}: returns {@code p * forced[k] + (1 - p) * normal[k]} for each candidate {@code k}.</li>
+     * </ul>
+     */
+    public static <K> Map<K, Float> blendProbabilities(
+            Map<K, Float> normal,
+            Map<K, Float> forced,
+            double forceChance,
+            PowerSettings.EncounterFallbackStrategy fallback
+    ) {
+        double p = Double.isNaN(forceChance) ? 0.0 : Math.max(0.0, Math.min(1.0, forceChance));
+        if (p <= 0.0) {
+            return normal != null && !normal.isEmpty() ? new LinkedHashMap<>(normal) : Collections.emptyMap();
+        }
+        if (forced == null || forced.isEmpty()) {
+            if (fallback == PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN) {
+                return Collections.emptyMap();
+            }
+            return normal != null && !normal.isEmpty() ? new LinkedHashMap<>(normal) : Collections.emptyMap();
+        }
+        if (p >= 1.0) {
+            return new LinkedHashMap<>(forced);
+        }
+
+        Map<K, Float> safeNormal = normal != null ? normal : Collections.emptyMap();
+        Map<K, Float> blended = new LinkedHashMap<>();
+        double oneMinusP = 1.0 - p;
+
+        for (Map.Entry<K, Float> entry : forced.entrySet()) {
+            K key = entry.getKey();
+            float f = entry.getValue() != null ? entry.getValue() : 0f;
+            float n = safeNormal.getOrDefault(key, 0f);
+            float value = (float) (p * f + oneMinusP * n);
+            if (value > 0f) {
+                blended.put(key, value);
+            }
+        }
+        for (Map.Entry<K, Float> entry : safeNormal.entrySet()) {
+            K key = entry.getKey();
+            if (blended.containsKey(key) || forced.containsKey(key)) {
+                continue;
+            }
+            float n = entry.getValue() != null ? entry.getValue() : 0f;
+            float value = (float) (oneMinusP * n);
+            if (value > 0f) {
+                blended.put(key, value);
+            }
+        }
+        return blended;
     }
 
     /**

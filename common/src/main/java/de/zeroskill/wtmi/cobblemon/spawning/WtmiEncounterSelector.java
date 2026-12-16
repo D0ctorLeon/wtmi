@@ -13,6 +13,7 @@ import kotlin.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,12 +48,80 @@ public final class WtmiEncounterSelector implements SpawningSelector {
 
     @Override
     public @NotNull Map<SpawnDetail, Float> getTotalWeights(@NotNull Spawner spawner, @NotNull List<? extends SpawningContext> contexts) {
+        Optional<ActiveMeal> mealOpt = ActiveMealManager.getActiveMeal(playerId);
+        if (mealOpt.isEmpty()) {
+            return delegate.getTotalWeights(spawner, contexts);
+        }
+
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        Optional<CalculatedPower> encounterOpt = mealOpt.get().getEncounterPower(settings);
+        if (encounterOpt.isEmpty()) {
+            return delegate.getTotalWeights(spawner, contexts);
+        }
+
+        CalculatedPower encounter = encounterOpt.get();
+        double p = EncounterSelectionLogic.getForceChance(encounter.level(), settings);
+        if (p < 1.0) {
+            return delegate.getTotalWeights(spawner, contexts);
+        }
+
+        Map<SpawnDetail, Float> forced;
+        influence.setEnforcedEncounterType(encounter.elementType());
+        try {
+            forced = delegate.getTotalWeights(spawner, contexts);
+        } finally {
+            influence.clearEnforcedEncounterType();
+        }
+
+        if (!forced.isEmpty()) {
+            return forced;
+        }
+        if (settings.encounterFallbackStrategy() == PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN) {
+            return Collections.emptyMap();
+        }
         return delegate.getTotalWeights(spawner, contexts);
     }
 
     @Override
     public @NotNull Map<SpawnDetail, Float> getProbabilities(@NotNull Spawner spawner, @NotNull List<? extends SpawningContext> contexts) {
-        return delegate.getProbabilities(spawner, contexts);
+        Optional<ActiveMeal> mealOpt = ActiveMealManager.getActiveMeal(playerId);
+        if (mealOpt.isEmpty()) {
+            return delegate.getProbabilities(spawner, contexts);
+        }
+
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        Optional<CalculatedPower> encounterOpt = mealOpt.get().getEncounterPower(settings);
+        if (encounterOpt.isEmpty()) {
+            return delegate.getProbabilities(spawner, contexts);
+        }
+
+        CalculatedPower encounter = encounterOpt.get();
+        double p = EncounterSelectionLogic.getForceChance(encounter.level(), settings);
+        if (p <= 0.0) {
+            return delegate.getProbabilities(spawner, contexts);
+        }
+
+        Map<SpawnDetail, Float> forced;
+        influence.setEnforcedEncounterType(encounter.elementType());
+        try {
+            forced = delegate.getProbabilities(spawner, contexts);
+        } finally {
+            influence.clearEnforcedEncounterType();
+        }
+
+        if (forced.isEmpty()) {
+            if (settings.encounterFallbackStrategy() == PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN) {
+                return Collections.emptyMap();
+            }
+            return delegate.getProbabilities(spawner, contexts);
+        }
+
+        if (p >= 1.0) {
+            return forced;
+        }
+
+        Map<SpawnDetail, Float> normal = delegate.getProbabilities(spawner, contexts);
+        return EncounterSelectionLogic.blendProbabilities(normal, forced, p, settings.encounterFallbackStrategy());
     }
 
     @Override

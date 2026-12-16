@@ -39,12 +39,11 @@ public final class WtmiSpawning {
             return;
         }
 
-        WtmiSpawningInfluence influence = findOrAddInfluence(spawner, playerId);
-
         SpawningSelector current = spawner.getSpawningSelector();
         if (current instanceof WtmiEncounterSelector) {
             return;
         }
+        WtmiSpawningInfluence influence = findOrAddInfluence(spawner, playerId);
         spawner.setSpawningSelector(new WtmiEncounterSelector(current, playerId, influence));
     }
 
