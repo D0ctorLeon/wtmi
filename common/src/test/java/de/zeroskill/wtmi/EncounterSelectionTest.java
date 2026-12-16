@@ -175,4 +175,75 @@ class EncounterSelectionTest {
         );
         assertTrue(cancelResult.isEmpty());
     }
+
+    @Test
+    void blendProbabilitiesMatchesLv1Lv2Lv3AndFallbackRules() {
+        PowerSettings settings = PowerSettings.scarletVioletDefault();
+        java.util.Map<String, Float> normal = new java.util.LinkedHashMap<>();
+        normal.put("magikarp", 60.0f);
+        normal.put("pidgey", 20.0f);
+        normal.put("growlithe", 15.0f);
+        normal.put("vulpix", 5.0f);
+
+        java.util.Map<String, Float> forcedFire = new java.util.LinkedHashMap<>();
+        forcedFire.put("growlithe", 75.0f);
+        forcedFire.put("vulpix", 25.0f);
+
+        // Lv 3 (p = 1.00): strictly 0% non-matching, 100% matching
+        java.util.Map<String, Float> lv3 = EncounterSelectionLogic.blendProbabilities(
+                normal,
+                forcedFire,
+                EncounterSelectionLogic.getForceChance(3, settings),
+                PowerSettings.EncounterFallbackStrategy.NORMAL_SELECTION
+        );
+        assertFalse(lv3.containsKey("magikarp"));
+        assertFalse(lv3.containsKey("pidgey"));
+        assertEquals(75.0f, lv3.get("growlithe"), 1e-4f);
+        assertEquals(25.0f, lv3.get("vulpix"), 1e-4f);
+        assertEquals(100.0f, lv3.values().stream().reduce(0f, Float::sum), 1e-4f);
+
+        // Lv 2 (p = 0.75): 75% forced + 25% normal, exact 100% sum
+        java.util.Map<String, Float> lv2 = EncounterSelectionLogic.blendProbabilities(
+                normal,
+                forcedFire,
+                EncounterSelectionLogic.getForceChance(2, settings),
+                PowerSettings.EncounterFallbackStrategy.NORMAL_SELECTION
+        );
+        assertEquals(0.25f * 60.0f, lv2.get("magikarp"), 1e-4f);
+        assertEquals(0.25f * 20.0f, lv2.get("pidgey"), 1e-4f);
+        assertEquals(0.75f * 75.0f + 0.25f * 15.0f, lv2.get("growlithe"), 1e-4f);
+        assertEquals(0.75f * 25.0f + 0.25f * 5.0f, lv2.get("vulpix"), 1e-4f);
+        assertEquals(100.0f, lv2.values().stream().reduce(0f, Float::sum), 1e-4f);
+
+        // Lv 1 (p = 0.50): 50% forced + 50% normal, exact 100% sum
+        java.util.Map<String, Float> lv1 = EncounterSelectionLogic.blendProbabilities(
+                normal,
+                forcedFire,
+                EncounterSelectionLogic.getForceChance(1, settings),
+                PowerSettings.EncounterFallbackStrategy.NORMAL_SELECTION
+        );
+        assertEquals(0.50f * 60.0f, lv1.get("magikarp"), 1e-4f);
+        assertEquals(0.50f * 20.0f, lv1.get("pidgey"), 1e-4f);
+        assertEquals(0.50f * 75.0f + 0.50f * 15.0f, lv1.get("growlithe"), 1e-4f);
+        assertEquals(0.50f * 25.0f + 0.50f * 5.0f, lv1.get("vulpix"), 1e-4f);
+        assertEquals(100.0f, lv1.values().stream().reduce(0f, Float::sum), 1e-4f);
+
+        // 0-match fallback: NORMAL_SELECTION returns normal pool
+        java.util.Map<String, Float> fallbackNormal = EncounterSelectionLogic.blendProbabilities(
+                normal,
+                java.util.Collections.emptyMap(),
+                1.0,
+                PowerSettings.EncounterFallbackStrategy.NORMAL_SELECTION
+        );
+        assertEquals(normal, fallbackNormal);
+
+        // 0-match fallback: CANCEL_SPAWN returns empty map
+        java.util.Map<String, Float> fallbackCancel = EncounterSelectionLogic.blendProbabilities(
+                normal,
+                java.util.Collections.emptyMap(),
+                1.0,
+                PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN
+        );
+        assertTrue(fallbackCancel.isEmpty());
+    }
 }

@@ -29,6 +29,7 @@ import java.util.function.Consumer;
  *   <li>{@code /wtmi powers} — displays the caller's active Meal Powers and remaining duration</li>
  *   <li>{@code /wtmi clear [player]} — clears active Meal Powers</li>
  *   <li>{@code /wtmi apply <power> <type|none> <level>} — OP helper to apply a Meal Power directly</li>
+ *   <li>{@code /wtmi give <power> <type|none> <level> [seconds]} — OP helper to apply a Meal Power with optional duration</li>
  *   <li>{@code /wtmi reload} — OP command to re-sync WTMI runtime overrides and clear spawn caches</li>
  *   <li>{@code /wtmi settings} — OP command to open the Admin Settings GUI (registered via {@link #setSettingsOpener})</li>
  * </ul>
@@ -65,8 +66,34 @@ public final class WtmiCommand {
                                                                 ctx.getSource().getPlayerOrThrow(),
                                                                 StringArgumentType.getString(ctx, "power"),
                                                                 StringArgumentType.getString(ctx, "type"),
-                                                                IntegerArgumentType.getInteger(ctx, "level")
+                                                                IntegerArgumentType.getInteger(ctx, "level"),
+                                                                -1
                                                         ))
+                                                )
+                                        )
+                                )
+                        )
+                        .then(CommandManager.literal("give")
+                                .requires(src -> src.hasPermissionLevel(2))
+                                .then(CommandManager.argument("power", StringArgumentType.word())
+                                        .then(CommandManager.argument("type", StringArgumentType.word())
+                                                .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 3))
+                                                        .executes(ctx -> applyPower(
+                                                                ctx.getSource().getPlayerOrThrow(),
+                                                                StringArgumentType.getString(ctx, "power"),
+                                                                StringArgumentType.getString(ctx, "type"),
+                                                                IntegerArgumentType.getInteger(ctx, "level"),
+                                                                -1
+                                                        ))
+                                                        .then(CommandManager.argument("seconds", IntegerArgumentType.integer(1, 86400))
+                                                                .executes(ctx -> applyPower(
+                                                                        ctx.getSource().getPlayerOrThrow(),
+                                                                        StringArgumentType.getString(ctx, "power"),
+                                                                        StringArgumentType.getString(ctx, "type"),
+                                                                        IntegerArgumentType.getInteger(ctx, "level"),
+                                                                        IntegerArgumentType.getInteger(ctx, "seconds")
+                                                                ))
+                                                        )
                                                 )
                                         )
                                 )
@@ -111,7 +138,7 @@ public final class WtmiCommand {
         return 1;
     }
 
-    private static int applyPower(ServerPlayerEntity player, String powerRaw, String typeRaw, int level) {
+    private static int applyPower(ServerPlayerEntity player, String powerRaw, String typeRaw, int level, int seconds) {
         CalcPowerType powerType;
         try {
             powerType = CalcPowerType.fromId(powerRaw);
@@ -131,8 +158,13 @@ public final class WtmiCommand {
         }
 
         CalculatedPower power = new CalculatedPower(powerType, elementType, level);
-        ActiveMealManager.applyMeal(player, List.of(power));
-        player.sendMessage(Text.literal("[WTMI] Applied " + power + ".").formatted(Formatting.GREEN));
+        if (seconds > 0) {
+            ActiveMealManager.applyMeal(player, List.of(power), seconds * 20);
+            player.sendMessage(Text.literal("[WTMI] Applied " + power + " for " + seconds + "s.").formatted(Formatting.GREEN));
+        } else {
+            ActiveMealManager.applyMeal(player, List.of(power));
+            player.sendMessage(Text.literal("[WTMI] Applied " + power + ".").formatted(Formatting.GREEN));
+        }
         return 1;
     }
 

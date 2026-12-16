@@ -40,13 +40,13 @@ public final class WtmiSpawning {
             return;
         }
 
-        UUID playerId = player.getUuid();
-        WtmiSpawningInfluence influence = findOrAddInfluence(spawner, playerId);
-
         SpawningSelector<?> current = spawner.getSelector();
         if (current instanceof WtmiEncounterSelector<?>) {
             return;
         }
+
+        UUID playerId = player.getUuid();
+        WtmiSpawningInfluence influence = findOrAddInfluence(spawner, playerId);
         spawner.setSelector(new WtmiEncounterSelector<>((SpawningSelector<SpawnSelectionData>) (SpawningSelector) current, playerId, influence));
     }
 

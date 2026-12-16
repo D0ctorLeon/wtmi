@@ -3,6 +3,7 @@ package de.zeroskill.wtmi.statuseffect;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import de.zeroskill.wtmi.enums.ElementType;
 import de.zeroskill.wtmi.enums.PowerType;
+import de.zeroskill.wtmi.meal.ActiveMealManager;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -33,10 +34,12 @@ public class SandwichPowerEffect extends StatusEffect {
     public ElementalType getElementalType() {
         return this.elementType.getElementalType();
     }
+
     @Override
     public void onApplied(LivingEntity entity, int amplifier) {
         super.onApplied(entity, amplifier);
-        if (entity instanceof ServerPlayerEntity player && this.powerType == PowerType.ENCOUNTER_POWER) {
+        if (entity instanceof ServerPlayerEntity player && !ActiveMealManager.isSyncingHud()) {
+            ActiveMealManager.onExternalEffectApplied(player, this, amplifier);
         }
     }
 

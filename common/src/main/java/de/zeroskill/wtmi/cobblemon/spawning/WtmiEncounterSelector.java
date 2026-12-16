@@ -60,12 +60,80 @@ public final class WtmiEncounterSelector<T extends SpawnSelectionData> implement
 
     @Override
     public @NotNull Map<SpawnDetail, Float> getTotalWeights(@NotNull Spawner spawner, @NotNull String bucket, @NotNull List<? extends SpawnablePosition> spawnablePositions) {
+        Optional<ActiveMeal> mealOpt = ActiveMealManager.getActiveMeal(playerId);
+        if (mealOpt.isEmpty()) {
+            return delegate.getTotalWeights(spawner, bucket, spawnablePositions);
+        }
+
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        Optional<CalculatedPower> encounterOpt = mealOpt.get().getEncounterPower(settings);
+        if (encounterOpt.isEmpty()) {
+            return delegate.getTotalWeights(spawner, bucket, spawnablePositions);
+        }
+
+        CalculatedPower encounter = encounterOpt.get();
+        double p = EncounterSelectionLogic.getForceChance(encounter.level(), settings);
+        if (p < 1.0) {
+            return delegate.getTotalWeights(spawner, bucket, spawnablePositions);
+        }
+
+        Map<SpawnDetail, Float> forced;
+        influence.setEnforcedEncounterType(encounter.elementType());
+        try {
+            forced = delegate.getTotalWeights(spawner, bucket, spawnablePositions);
+        } finally {
+            influence.clearEnforcedEncounterType();
+        }
+
+        if (!forced.isEmpty()) {
+            return forced;
+        }
+        if (settings.encounterFallbackStrategy() == PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN) {
+            return Collections.emptyMap();
+        }
         return delegate.getTotalWeights(spawner, bucket, spawnablePositions);
     }
 
     @Override
     public @NotNull Map<SpawnDetail, Float> getProbabilities(@NotNull Spawner spawner, @NotNull String bucket, @NotNull List<? extends SpawnablePosition> spawnablePositions) {
-        return delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        Optional<ActiveMeal> mealOpt = ActiveMealManager.getActiveMeal(playerId);
+        if (mealOpt.isEmpty()) {
+            return delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        }
+
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        Optional<CalculatedPower> encounterOpt = mealOpt.get().getEncounterPower(settings);
+        if (encounterOpt.isEmpty()) {
+            return delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        }
+
+        CalculatedPower encounter = encounterOpt.get();
+        double p = EncounterSelectionLogic.getForceChance(encounter.level(), settings);
+        if (p <= 0.0) {
+            return delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        }
+
+        Map<SpawnDetail, Float> forced;
+        influence.setEnforcedEncounterType(encounter.elementType());
+        try {
+            forced = delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        } finally {
+            influence.clearEnforcedEncounterType();
+        }
+
+        if (forced.isEmpty()) {
+            if (settings.encounterFallbackStrategy() == PowerSettings.EncounterFallbackStrategy.CANCEL_SPAWN) {
+                return Collections.emptyMap();
+            }
+            return delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        }
+
+        if (p >= 1.0) {
+            return forced;
+        }
+
+        Map<SpawnDetail, Float> normal = delegate.getProbabilities(spawner, bucket, spawnablePositions);
+        return EncounterSelectionLogic.blendProbabilities(normal, forced, p, settings.encounterFallbackStrategy());
     }
 
     @Override
