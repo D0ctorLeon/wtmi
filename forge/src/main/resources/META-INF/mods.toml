@@ -1,12 +1,12 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="All Rights Reserved"
-logoFile="assets/wtmi/icon.jpg"
+logoFile="assets/wtmi/icon.png"
 
 [[mods]]
 modId="wtmi"
 version="${version}"
-displayName="WayTooManyIngredients"
+displayName="Way Too Many Ingredients"
 authors="D0ctorLeon"
 description='''
 Way Too Many Ingredients brings Pokémon Scarlet and Violet sandwich crafting and Meal Powers to Cobblemon.
@@ -37,5 +37,12 @@ side="BOTH"
 modId="cobblemon"
 mandatory=true
 versionRange="[1.5.2,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.wtmi]]
+modId="cobbreeding"
+mandatory=false
+versionRange="[1.7.0,)"
 ordering="AFTER"
 side="BOTH"

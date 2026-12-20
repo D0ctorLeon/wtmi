@@ -39,9 +39,7 @@ dependencies {
     implementation(libs.bundles.fabric.implementation)
 
 
-    // Include toml4j directly since it's not part of a bundle
-    modApi(libs.toml4j)
-    include(libs.toml4j)
+    // Common module dependency
 }
 
 processResources {

@@ -31,7 +31,7 @@ import java.util.UUID;
  */
 public final class WtmiSpawningInfluence implements SpawningInfluence {
     private final UUID playerId;
-    private volatile CalcElementType enforcedEncounterType;
+    private final ThreadLocal<CalcElementType> enforcedEncounterType = new ThreadLocal<>();
 
     public WtmiSpawningInfluence(UUID playerId) {
         this.playerId = playerId;
@@ -42,11 +42,15 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
     }
 
     public void setEnforcedEncounterType(CalcElementType type) {
-        this.enforcedEncounterType = type;
+        if (type == null) {
+            this.enforcedEncounterType.remove();
+        } else {
+            this.enforcedEncounterType.set(type);
+        }
     }
 
     public void clearEnforcedEncounterType() {
-        this.enforcedEncounterType = null;
+        this.enforcedEncounterType.remove();
     }
 
     @Override
@@ -56,7 +60,7 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
 
     @Override
     public boolean affectSpawnable(@NotNull SpawnDetail detail, @NotNull SpawningContext ctx) {
-        CalcElementType target = this.enforcedEncounterType;
+        CalcElementType target = this.enforcedEncounterType.get();
         if (target == null) {
             return true;
         }
@@ -73,6 +77,7 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
         if (action instanceof PokemonSpawnAction psa) {
             WildSpawnContext.setWildSpawnPlayer(playerId);
             WildSpawnContext.setExplicitShinyWasNull(psa.getProps().getShiny() == null);
+            WildSpawnContext.setSpawningContext(action.getCtx());
         }
     }
 

@@ -60,6 +60,23 @@ class CobbreedingPastureLogicTest {
     }
 
     @Test
+    void reduceCountdownClampsPositiveIntAndLeavesOneOrLessUntouched() {
+        // Normal positive countdown reduction
+        assertEquals(120, CobbreedingPastureLogic.reduceCountdown(200, 80L));
+        // Clamped to >= 1 when extraTicks >= currentTime - 1
+        assertEquals(1, CobbreedingPastureLogic.reduceCountdown(100, 100L));
+        assertEquals(1, CobbreedingPastureLogic.reduceCountdown(100, 180L));
+        assertEquals(1, CobbreedingPastureLogic.reduceCountdown(50, Long.MAX_VALUE));
+        // Countdown <= 1 is untouched
+        assertEquals(1, CobbreedingPastureLogic.reduceCountdown(1, 80L));
+        assertEquals(0, CobbreedingPastureLogic.reduceCountdown(0, 80L));
+        assertEquals(-1, CobbreedingPastureLogic.reduceCountdown(-1, 80L));
+        // Non-positive extraTicks is untouched
+        assertEquals(200, CobbreedingPastureLogic.reduceCountdown(200, 0L));
+        assertEquals(200, CobbreedingPastureLogic.reduceCountdown(200, -10L));
+    }
+
+    @Test
     void ownerAndProximityAttributionSelectsHighestLevelAndRespectsDisabledPower() {
         PowerSettings enabled = PowerSettings.scarletVioletDefault();
         UUID ownerLv1 = UUID.randomUUID();

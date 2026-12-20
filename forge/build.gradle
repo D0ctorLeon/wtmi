@@ -56,10 +56,7 @@ dependencies {
 
     implementation(libs.bundles.forge.implementation)
 
-    // Include toml4j directly since it's not part of a bundle
-    forgeRuntimeLibrary(libs.toml4j)
-    modApi(libs.toml4j)
-    include(libs.toml4j)
+    // Common module dependency
 }
 
 processResources {

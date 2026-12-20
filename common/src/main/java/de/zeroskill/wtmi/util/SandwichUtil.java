@@ -118,24 +118,6 @@ public class SandwichUtil {
         nbt.putInt("CustomModelData", modelData);
 
         int durationTicks = WtmiDataManager.getEffectivePowerSettings().defaultDurationTicks();
-        int durationSeconds = durationTicks / 20;
-        int minutes = durationSeconds / 60;
-        int seconds = durationSeconds % 60;
-        String durationFormatted = minutes + "m " + seconds + "s";
-
-        NbtList loreList = new NbtList();
-        for (SandwichPower power : sandwichPowers) {
-            String elementPart = power.getElementType() != null
-                    ? ", Element: " + power.getElementType().name()
-                    : "";
-            Text loreLine = Text.of("Power: " + power.getPowerType().name()
-                    + ", Duration: " + durationFormatted
-                    + ", Level: " + power.getLevel()
-                    + elementPart);
-            loreList.add(NbtString.of(Text.Serializer.toJson(loreLine)));
-        }
-        NbtCompound display = sandwichStack.getOrCreateSubNbt("display");
-        display.put("Lore", loreList);
 
         NbtList powersList = new NbtList();
         for (SandwichPower power : sandwichPowers) {

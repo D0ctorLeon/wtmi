@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.entity.SpawnEvent;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import com.cobblemon.mod.common.entity.pokemon.PokemonServerDelegate;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import de.zeroskill.wtmi.calculator.CalcPowerType;
 import de.zeroskill.wtmi.cobblemon.spawning.SizeAndSparklingMath;
@@ -51,8 +52,10 @@ public final class ShinyPowerEventHandler {
     }
 
     private static void onPokemonEntitySpawn(SpawnEvent<?> event) {
-        boolean explicitShinyWasNull = WildSpawnContext.wasExplicitShinyNull();
         try {
+            if (event.isCanceled()) {
+                return;
+            }
             if (!(event.getEntity() instanceof PokemonEntity pokemonEntity)) {
                 return;
             }
@@ -61,12 +64,15 @@ public final class ShinyPowerEventHandler {
                 return;
             }
 
+            boolean contextMatches = event.getCtx() != null && event.getCtx() == WildSpawnContext.getSpawningContext();
+            boolean explicitShinyWasNull = contextMatches && WildSpawnContext.wasExplicitShinyNull();
+
             UUID playerId = playerSpawner.getUuid();
             Pokemon pokemon = pokemonEntity.getPokemon();
             PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
 
-            applySparklingPower(playerId, pokemon, settings, explicitShinyWasNull);
-            applySizePowers(playerId, pokemon, settings);
+            applySparklingPower(playerId, pokemonEntity, pokemon, settings, explicitShinyWasNull);
+            applySizePowers(playerId, pokemonEntity, pokemon, settings);
         } finally {
             WildSpawnContext.clear();
         }
@@ -74,6 +80,7 @@ public final class ShinyPowerEventHandler {
 
     private static void applySparklingPower(
             UUID playerId,
+            PokemonEntity pokemonEntity,
             Pokemon pokemon,
             PowerSettings settings,
             boolean explicitShinyWasNull
@@ -94,7 +101,7 @@ public final class ShinyPowerEventHandler {
 
         int extraRolls = settings.sparklingExtraRolls(level);
         float shinyRate = Cobblemon.config.getShinyRate();
-        if (extraRolls <= 0 || shinyRate <= 0.0F) {
+        if (extraRolls <= 0 || shinyRate < 1.0F) {
             return;
         }
 
@@ -103,12 +110,25 @@ public final class ShinyPowerEventHandler {
         for (int i = 0; i < extraRolls; i++) {
             if (rng.nextFloat() < chance) {
                 pokemon.setShiny(true);
+                if (pokemonEntity.getDelegate() instanceof PokemonServerDelegate sd) {
+                    sd.updateTrackedValues();
+                } else {
+                    pokemonEntity.getDataTracker().set(PokemonEntity.Companion.getASPECTS(), pokemon.getAspects());
+                }
                 break;
             }
         }
     }
 
-    private static void applySizePowers(UUID playerId, Pokemon pokemon, PowerSettings settings) {
+    private static void applySizePowers(
+            UUID playerId,
+            PokemonEntity pokemonEntity,
+            Pokemon pokemon,
+            PowerSettings settings
+    ) {
+        if (Math.abs(pokemon.getScaleModifier() - 1.0F) > 1.0e-5F) {
+            return;
+        }
         int humungoLevel = ActiveMealManager.getPowerLevel(
                 playerId,
                 CalcPowerType.HUMUNGO_POWER,
@@ -138,6 +158,7 @@ public final class ShinyPowerEventHandler {
         );
         if (roll != null) {
             pokemon.setScaleModifier(roll.scaleModifier());
+            pokemonEntity.calculateDimensions();
         }
     }
 }

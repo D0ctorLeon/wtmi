@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Thin delegating wrapper around Cobblemon's {@link ExperienceCalculator}.
  * <p>
- * In Cobblemon 1.8.4 ({@code PokemonBattle.kt:309}), {@link #calculate(BattlePokemon, BattlePokemon, double)}
+ * In Cobblemon 1.5.2 ({@code PokemonBattle.kt:245}), {@link #calculate(BattlePokemon, BattlePokemon, double)}
  * is called with {@code battlePokemon} as the XP recipient (including sidelined Exp. Share holders)
  * and {@code opponentPokemon} as the exact fainted/defeated Pokémon.
  * <p>
@@ -22,8 +22,6 @@ import org.jetbrains.annotations.NotNull;
  * against the <b>defeated Pokémon's</b> concrete primary/secondary types.
  */
 public final class WtmiExperienceCalculator implements ExperienceCalculator {
-    private static volatile ExperienceCalculator originalCalculator;
-
     private final ExperienceCalculator delegate;
 
     private WtmiExperienceCalculator(ExperienceCalculator delegate) {
@@ -35,7 +33,6 @@ public final class WtmiExperienceCalculator implements ExperienceCalculator {
         if (current instanceof WtmiExperienceCalculator) {
             return;
         }
-        originalCalculator = current;
         Cobblemon.INSTANCE.setExperienceCalculator(new WtmiExperienceCalculator(current));
     }
 
@@ -43,10 +40,7 @@ public final class WtmiExperienceCalculator implements ExperienceCalculator {
         ExperienceCalculator current = Cobblemon.INSTANCE.getExperienceCalculator();
         if (current instanceof WtmiExperienceCalculator wrapped) {
             Cobblemon.INSTANCE.setExperienceCalculator(wrapped.delegate);
-        } else if (originalCalculator != null) {
-            Cobblemon.INSTANCE.setExperienceCalculator(originalCalculator);
         }
-        originalCalculator = null;
     }
 
     @Override

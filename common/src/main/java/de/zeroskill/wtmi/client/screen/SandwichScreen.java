@@ -129,9 +129,9 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
                 this.previewPanelX = this.x + TABLE_W + PANEL_GAP;
                 this.showPreviewPanel = false;
             } else {
-                // Very small window: collapse recipe book to avoid clipping offscreen
-                this.recipeBookOpen = false;
+                // Narrow window (e.g. GUI Scale 4): render recipe book as clamped overlay instead of forcing closed
                 this.x = Math.max(2, (this.width - TABLE_W) / 2);
+                this.recipePanelX = Math.max(4, this.x - 4);
                 this.showPreviewPanel = false;
             }
         } else {
@@ -325,7 +325,7 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
         Text header = Text.translatable("gui.wtmi.preview_title");
         context.drawTextWithShadow(this.textRenderer, header, px + 6, py + 6, 0xFFE8C89E);
 
-        CalculatorResult result = SandwichUtil.calculateFromInventory(this.handler.inventory, this.handler.getViewerCount());
+        CalculatorResult result = SandwichUtil.calculateFromInventory(this.handler.inventory, 1);
         int cursorY = py + 24;
 
         if (!result.isValid()) {
@@ -374,23 +374,25 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
             } else {
                 for (CalculatedPower power : result.powers()) {
                     boolean unsupported = isUnsupportedIn152(power.powerType());
-                    int elemColor = unsupported ? 0xFFAA6666 : getElementColor(power.elementType());
+                    boolean disabled = !unsupported && !WtmiDataManager.getEffectivePowerSettings().isPowerEnabled(power.powerType());
+                    int elemColor = (unsupported || disabled) ? 0xFFAA6666 : getElementColor(power.elementType());
                     context.fill(px + 6, cursorY, px + pw - 6, cursorY + 26, 0xAA1C140F);
                     context.fill(px + 6, cursorY, px + 9, cursorY + 26, elemColor);
 
                     Text powerName = Text.translatable("tooltip.wtmi.power." + power.powerType().id());
                     String trimmedPower = this.textRenderer.trimToWidth(powerName.getString(), pw - 20);
-                    context.drawTextWithShadow(this.textRenderer, trimmedPower, px + 13, cursorY + 3, unsupported ? 0xFFBBBBBB : 0xFFFFFF);
+                    context.drawTextWithShadow(this.textRenderer, trimmedPower, px + 13, cursorY + 3, (unsupported || disabled) ? 0xFFBBBBBB : 0xFFFFFF);
 
                     MutableText detail = Text.empty();
+                    if (power.elementType() != null) {
+                        detail.append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()));
+                        detail.append(Text.literal(" • "));
+                    }
+                    detail.append(Text.translatable("gui.wtmi.power_level", power.level()));
                     if (unsupported) {
-                        detail.append(Text.translatable("tooltip.wtmi.unsupported_1_5_2"));
-                    } else {
-                        if (power.elementType() != null) {
-                            detail.append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()));
-                            detail.append(Text.literal(" • "));
-                        }
-                        detail.append(Text.translatable("gui.wtmi.power_level", power.level()));
+                        detail.append(Text.literal(" ")).append(Text.translatable("tooltip.wtmi.unsupported_1_5_2"));
+                    } else if (disabled) {
+                        detail.append(Text.literal(" ")).append(Text.translatable("tooltip.wtmi.disabled"));
                     }
                     String trimmedDetail = this.textRenderer.trimToWidth(detail.getString(), pw - 20);
                     context.drawText(this.textRenderer, trimmedDetail, px + 13, cursorY + 14, elemColor, false);

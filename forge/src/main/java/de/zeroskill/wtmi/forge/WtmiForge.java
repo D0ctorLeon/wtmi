@@ -2,7 +2,6 @@ package de.zeroskill.wtmi.forge;
 
 import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.forge.client.WtmiForgeClient;
-import de.zeroskill.wtmi.init.PointOfInterestTypesInit;
 import de.zeroskill.wtmi.init.VillagerProfessionsInit;
 import de.zeroskill.wtmi.platform.forge.RegistryHelperImpl;
 import dev.architectury.platform.forge.EventBuses;
@@ -42,7 +41,6 @@ public final class WtmiForge {
     private static void onCommonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(Wtmi::postInit);
         event.enqueueWork(VillagerProfessionsInit::registerTrades);
-        event.enqueueWork(PointOfInterestTypesInit::postInit);
     }
 
     public static void addItemsToTabs(BuildCreativeModeTabContentsEvent event) {

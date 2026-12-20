@@ -232,7 +232,7 @@ public final class PowerSettings {
     public static PowerSettings scarletVioletDefault() {
         EnumMap<CalcPowerType, Boolean> enabled = new EnumMap<>(CalcPowerType.class);
         for (CalcPowerType type : CalcPowerType.values()) {
-            enabled.put(type, true);
+            enabled.put(type, type != CalcPowerType.TITLE_POWER && type != CalcPowerType.RAID_POWER);
         }
         return new PowerSettings(
                 36000,
@@ -243,7 +243,7 @@ public final class PowerSettings {
                 new double[]{0.5, 0.75, 1.0},
                 EncounterFallbackStrategy.NORMAL_SELECTION,
                 new double[]{1.1, 1.25, 2.0},
-                new double[]{1.1, 1.2, 1.3},
+                new double[]{1.1, 1.3, 1.5},
                 new double[]{0.25, 0.5, 1.0},
                 new int[]{1, 2, 3},
                 new int[]{1, 2, 3},
@@ -251,7 +251,7 @@ public final class PowerSettings {
                 new ScaleMapping(0.75f, 1.25f),
                 new SizeRange[]{new SizeRange(0, 127), new SizeRange(0, 95), new SizeRange(0, 63)},
                 new ScaleMapping(0.75f, 1.25f),
-                new double[]{1.2, 1.5, 2.0},
+                new double[]{1.25, 1.5, 2.0},
                 DEFAULT_EGG_BASKET_RATE_MULTIPLIERS,
                 DEFAULT_EGG_PASTURE_RANGE_BLOCKS,
                 new int[]{1, 2, 3},

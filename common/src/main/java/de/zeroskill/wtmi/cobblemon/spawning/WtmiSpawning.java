@@ -1,10 +1,13 @@
 package de.zeroskill.wtmi.cobblemon.spawning;
 
+import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.spawning.CobblemonWorldSpawnerManager;
 import com.cobblemon.mod.common.api.spawning.influence.SpawningInfluence;
 import com.cobblemon.mod.common.api.spawning.selection.SpawningSelector;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner;
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawnerFactory;
+import com.cobblemon.mod.common.platform.events.PlatformEvents;
+import kotlin.Unit;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.UUID;
@@ -27,6 +30,10 @@ public final class WtmiSpawning {
         registered = true;
 
         PlayerSpawnerFactory.INSTANCE.getInfluenceBuilders().add(player -> new WtmiSpawningInfluence(player.getUuid()));
+        PlatformEvents.SERVER_PLAYER_LOGIN.subscribe(Priority.LOW, event -> {
+            attachToPlayer(event.getPlayer());
+            return Unit.INSTANCE;
+        });
     }
 
     public static void attachToPlayer(ServerPlayerEntity player) {

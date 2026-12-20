@@ -3,14 +3,17 @@ package de.zeroskill.wtmi.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.zeroskill.wtmi.calculator.CalcElementType;
 import de.zeroskill.wtmi.calculator.CalcPowerType;
 import de.zeroskill.wtmi.calculator.CalculatedPower;
 import de.zeroskill.wtmi.cobblemon.spawning.WtmiSpawnTypeResolver;
+import de.zeroskill.wtmi.data.PowerSettings;
 import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.meal.ActiveMeal;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
 import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -19,6 +22,8 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -28,15 +33,35 @@ import java.util.function.Consumer;
  * <ul>
  *   <li>{@code /wtmi powers} — displays the caller's active Meal Powers and remaining duration</li>
  *   <li>{@code /wtmi clear [player]} — clears active Meal Powers</li>
- *   <li>{@code /wtmi apply <power> <type|none> <level>} — OP helper to apply a Meal Power directly</li>
+ *   <li>{@code /wtmi apply <power> [<type|none>] <level>} — OP helper to apply a Meal Power directly</li>
+ *   <li>{@code /wtmi give <power> [<type|none>] <level> [seconds]} — OP helper with optional duration</li>
  *   <li>{@code /wtmi reload} — OP command to re-sync WTMI runtime overrides and clear spawn caches</li>
  *   <li>{@code /wtmi settings} — OP command to open the Admin Settings GUI (registered via {@link #setSettingsOpener})</li>
  * </ul>
  */
 public final class WtmiCommand {
+    private static final List<String> POWER_SUGGESTIONS = Arrays.stream(CalcPowerType.values())
+            .map(CalcPowerType::id)
+            .toList();
+    private static final List<String> ELEMENT_SUGGESTIONS = buildElementSuggestions();
+
+    private static final SuggestionProvider<ServerCommandSource> SUGGEST_POWER =
+            (ctx, builder) -> CommandSource.suggestMatching(POWER_SUGGESTIONS, builder);
+    private static final SuggestionProvider<ServerCommandSource> SUGGEST_ELEMENT =
+            (ctx, builder) -> CommandSource.suggestMatching(ELEMENT_SUGGESTIONS, builder);
+
     private static volatile Consumer<ServerPlayerEntity> settingsOpener;
 
     private WtmiCommand() {
+    }
+
+    private static List<String> buildElementSuggestions() {
+        List<String> list = new ArrayList<>(CalcElementType.values().length + 1);
+        for (CalcElementType type : CalcElementType.values()) {
+            list.add(type.id());
+        }
+        list.add("none");
+        return List.copyOf(list);
     }
 
     public static void setSettingsOpener(Consumer<ServerPlayerEntity> opener) {
@@ -59,7 +84,18 @@ public final class WtmiCommand {
                         .then(CommandManager.literal("apply")
                                 .requires(src -> src.hasPermissionLevel(2))
                                 .then(CommandManager.argument("power", StringArgumentType.word())
+                                        .suggests(SUGGEST_POWER)
+                                        .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 3))
+                                                .executes(ctx -> applyPower(
+                                                        ctx.getSource().getPlayerOrThrow(),
+                                                        StringArgumentType.getString(ctx, "power"),
+                                                        null,
+                                                        IntegerArgumentType.getInteger(ctx, "level"),
+                                                        -1
+                                                ))
+                                        )
                                         .then(CommandManager.argument("type", StringArgumentType.word())
+                                                .suggests(SUGGEST_ELEMENT)
                                                 .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 3))
                                                         .executes(ctx -> applyPower(
                                                                 ctx.getSource().getPlayerOrThrow(),
@@ -75,7 +111,27 @@ public final class WtmiCommand {
                         .then(CommandManager.literal("give")
                                 .requires(src -> src.hasPermissionLevel(2))
                                 .then(CommandManager.argument("power", StringArgumentType.word())
+                                        .suggests(SUGGEST_POWER)
+                                        .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 3))
+                                                .executes(ctx -> applyPower(
+                                                        ctx.getSource().getPlayerOrThrow(),
+                                                        StringArgumentType.getString(ctx, "power"),
+                                                        null,
+                                                        IntegerArgumentType.getInteger(ctx, "level"),
+                                                        -1
+                                                ))
+                                                .then(CommandManager.argument("seconds", IntegerArgumentType.integer(1, 86400))
+                                                        .executes(ctx -> applyPower(
+                                                                ctx.getSource().getPlayerOrThrow(),
+                                                                StringArgumentType.getString(ctx, "power"),
+                                                                null,
+                                                                IntegerArgumentType.getInteger(ctx, "level"),
+                                                                IntegerArgumentType.getInteger(ctx, "seconds")
+                                                        ))
+                                                )
+                                        )
                                         .then(CommandManager.argument("type", StringArgumentType.word())
+                                                .suggests(SUGGEST_ELEMENT)
                                                 .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 3))
                                                         .executes(ctx -> applyPower(
                                                                 ctx.getSource().getPlayerOrThrow(),
@@ -115,16 +171,15 @@ public final class WtmiCommand {
             return 0;
         }
         ActiveMeal meal = mealOpt.get();
-        player.sendMessage(Text.literal("[WTMI] Active Meal Powers (" + ActiveMeal.formatDuration(meal.remainingTicks()) + " remaining):")
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+        String remainingStr = meal.remainingTicks() == Integer.MAX_VALUE
+                ? "∞"
+                : ActiveMeal.formatDuration(meal.remainingTicks());
+        player.sendMessage(Text.literal("[WTMI] Active Meal Powers (" + remainingStr + " remaining):")
                 .formatted(Formatting.GOLD));
         for (CalculatedPower power : meal.powers()) {
             MutableText line = Text.literal(" - ").formatted(Formatting.DARK_GRAY)
-                    .append(Text.translatable("tooltip.wtmi.power." + power.powerType().id()).formatted(Formatting.AQUA));
-            if (power.elementType() != null) {
-                line.append(Text.literal(": ").formatted(Formatting.GRAY))
-                        .append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()).formatted(Formatting.YELLOW));
-            }
-            line.append(Text.literal(" Lv. " + power.level()).formatted(Formatting.GREEN));
+                    .append(formatPowerText(power, settings));
             player.sendMessage(line);
         }
         return meal.powers().size();
@@ -148,6 +203,10 @@ public final class WtmiCommand {
 
         CalcElementType elementType = null;
         if (!powerType.isTypeless()) {
+            if (typeRaw == null || typeRaw.equalsIgnoreCase("none")) {
+                player.sendMessage(Text.literal("[WTMI] Power " + powerType.id() + " requires an element type.").formatted(Formatting.RED));
+                return 0;
+            }
             try {
                 elementType = CalcElementType.fromId(typeRaw);
             } catch (IllegalArgumentException e) {
@@ -157,14 +216,37 @@ public final class WtmiCommand {
         }
 
         CalculatedPower power = new CalculatedPower(powerType, elementType, level);
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
         if (seconds > 0) {
             ActiveMealManager.applyMeal(player, List.of(power), seconds * 20);
-            player.sendMessage(Text.literal("[WTMI] Applied " + power + " for " + seconds + "s.").formatted(Formatting.GREEN));
         } else {
             ActiveMealManager.applyMeal(player, List.of(power));
-            player.sendMessage(Text.literal("[WTMI] Applied " + power + ".").formatted(Formatting.GREEN));
         }
+
+        MutableText msg = Text.literal("[WTMI] Applied ").formatted(Formatting.GREEN)
+                .append(formatPowerText(power, settings));
+        if (seconds > 0) {
+            msg.append(Text.literal(" for " + seconds + "s.").formatted(Formatting.GREEN));
+        } else {
+            msg.append(Text.literal(".").formatted(Formatting.GREEN));
+        }
+        player.sendMessage(msg);
         return 1;
+    }
+
+    private static MutableText formatPowerText(CalculatedPower power, PowerSettings settings) {
+        MutableText text = Text.translatable("tooltip.wtmi.power." + power.powerType().id()).formatted(Formatting.AQUA);
+        if (power.elementType() != null) {
+            text.append(Text.literal(": ").formatted(Formatting.GRAY))
+                    .append(Text.translatable("tooltip.wtmi.element." + power.elementType().id()).formatted(Formatting.YELLOW));
+        }
+        text.append(Text.literal(" Lv. " + power.level()).formatted(Formatting.GREEN));
+        if (ActiveMealManager.isUnsupportedOn152(power.powerType())) {
+            text.append(Text.literal(" ").append(Text.translatable("tooltip.wtmi.unsupported_1_5_2")).formatted(Formatting.DARK_GRAY));
+        } else if (!settings.isPowerEnabled(power.powerType())) {
+            text.append(Text.literal(" ").append(Text.translatable("tooltip.wtmi.disabled")).formatted(Formatting.DARK_GRAY));
+        }
+        return text;
     }
 
     private static int reloadOverrides(ServerCommandSource source) {

@@ -121,16 +121,25 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
     }
 
     private void updateViewerBlockState() {
-        if (world == null || world.isClient) {
+        if (world == null || world.isClient || isRemoved()) {
             return;
         }
-        BlockState state = getCachedState();
+        BlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof PicnicTableBlock)
+                || state.get(PicnicTableBlock.PART) != de.zeroskill.wtmi.enums.TablePart.LEFT) {
+            return;
+        }
         if (state.contains(PicnicTableBlock.PLAYER_COUNT)) {
             int clamped = Math.min(2, viewers.size());
             if (state.get(PicnicTableBlock.PLAYER_COUNT) != clamped) {
                 world.setBlockState(pos, state.with(PicnicTableBlock.PLAYER_COUNT, clamped), Block.NOTIFY_LISTENERS);
             }
         }
+    }
+
+    @Override
+    public int getMaxCountPerStack() {
+        return 1;
     }
 
     /**
@@ -179,7 +188,7 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
             return false;
         }
 
-        CalculatorResult result = SandwichUtil.calculateFromInventory(this, Math.max(1, viewers.size()));
+        CalculatorResult result = SandwichUtil.calculateFromInventory(this, 1);
         if (!result.isValid()) {
             player.sendMessage(Text.translatable("message.wtmi.craft_invalid").formatted(Formatting.RED), true);
             return false;
@@ -339,9 +348,7 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
         // Return any unused items from previous table contents safely to player
         for (ItemStack leftover : returnedPool) {
             if (!leftover.isEmpty()) {
-                if (!player.getInventory().insertStack(leftover)) {
-                    player.dropItem(leftover, false);
-                }
+                player.getInventory().offerOrDrop(leftover);
             }
         }
 

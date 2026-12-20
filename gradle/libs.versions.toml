@@ -2,28 +2,22 @@
 
 # Plugins
 shadow-plugin = "8.1.1"
-licenser-plugin = "0.6.1"
 kotlin-plugin = "2.0.21"
 loom-plugin = "1.9-SNAPSHOT"
 architectury-plugin = "3.4-SNAPSHOT"
 
 # Common
 cobblemon = "1.5.2+1.20.1"
-toml4j = "0.7.2"
 architectury_api = "9.2.14"
 
 # Fabric
 fabric-loader = "0.15.11"
 fabric-api = "0.92.2+1.20.1"
 fabric-kotlin = "1.10.19+kotlin.1.9.23"
-fabric-permissions-api = "0.2-SNAPSHOT"
 
 # Forge
 forge = "1.20.1-47.3.0"
 kotlin-for-forge = "4.11.0"
-
-# Data Storage
-mongo = "4.10.2"
 
 [libraries]
 
@@ -31,12 +25,10 @@ mongo = "4.10.2"
 architectury = { group = "architectury-plugin", name = "architectury-plugin.gradle.plugin", version.ref = "architectury-plugin" }
 shadow = { group = "com.github.johnrengelman", name = "shadow", version.ref = "shadow-plugin" }
 loom = { group = "dev.architectury", name = "architectury-loom", version.ref = "loom-plugin" }
-licenser = { group = "org.cadixdev.licenser", name = "licenser", version.ref = "licenser-plugin" }
 kotlin = { group = "org.jetbrains.kotlin.jvm", name = "kotlin", version.ref = "kotlin-plugin" }
 
 # Common
 cobblemon-common = { group = "com.cobblemon", name = "mod", version.ref = "cobblemon" }
-toml4j = { group = "com.moandjiezana.toml", name = "toml4j", version.ref = "toml4j" }
 architectury-common = { group = "dev.architectury", name = "architectury", version.ref = "architectury_api" }
 
 # Fabric
@@ -52,14 +44,10 @@ kotlin-forge = { group = "thedarkcolour", name = "kotlinforforge", version.ref =
 cobblemon-forge = { group = "com.cobblemon", name = "forge", version.ref = "cobblemon" }
 architectury-forge = { group = "dev.architectury", name = "architectury-forge", version.ref = "architectury_api" }
 
-# Data Storage
-mongo-driver-core = { group = "org.mongodb", name = "mongodb-driver-core", version.ref = "mongo" }
-mongo-driver-sync = { group = "org.mongodb", name = "mongodb-driver-sync", version.ref = "mongo" }
-
 [bundles]
 # Common Dependencies (shared across Fabric and Forge)
 common-modimplementation = ["fabric-loader"]
-common-modapi = ["architectury-common", "cobblemon-common", "toml4j"]
+common-modapi = ["architectury-common", "cobblemon-common"]
 
 # Fabric-Specific Dependencies
 fabric-modimplementation = ["fabric-loader"]
@@ -69,6 +57,3 @@ fabric-implementation = ["fabric-kotlin"]
 # Forge-Specific Dependencies
 forge-modImplementation = ["architectury-forge", "cobblemon-forge"]
 forge-implementation = ["kotlin-forge"]
-
-# MongoDB Dependencies
-mongo = ["mongo-driver-core", "mongo-driver-sync"]

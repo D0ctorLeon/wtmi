@@ -1,50 +1,49 @@
-# Way Too Many Ingredients
+# Way Too Many Ingredients (WTMI)
 
-WTMI überträgt die Sandwich-Berechnung und Sandwich-Kräfte aus Pokémon Scarlet
-und Violet auf Cobblemon. Ein einfach bedienbarer Picknicktisch, überprüfbare
-Originalmechaniken und zuverlässiger Multiplayerbetrieb bilden das Ziel.
+WTMI überträgt die Sandwich-Berechnung, alle **151 offiziellen Sandwich-Rezepte** und alle **Meal Powers** aus *Pokémon Scarlet & Violet* nativ auf **Cobblemon** — inklusive Picknicktisch in 11 Holzarten, Dorfbewohner-Beruf *Sandwich-Macher* (`sandwich_maker`), vollständiger Datapack-Anpassbarkeit, Ingame-Admin-Menü (`/wtmi settings`) und optionaler Addon-Unterstützung (*Cobbreeding* & *Cobblemon Raid Dens*).
 
-Das vorhandene Projekt ist ein Prototyp. Die neue Arbeitsgrundlage ist
-vorbereitet; Calculator und Effekte sind noch nicht als originalgetreu validiert.
-Diese Vorbereitung ändert keine Spielmechanik.
+---
 
-## Projektgrundlage
+## Unterstützte Versionslinien (v1.0.0)
 
-Der Prototyp verwendet Java 21, Minecraft 1.21.1, Architectury, Fabric und
-NeoForge und deklariert noch Cobblemon `1.7.1+1.21.1`.
+Jede Ziel-/Loader-Kombination wird als eigenes geprüftes Artefakt gebaut (keine Universal-JAR):
 
-Verbindliche Entwicklungsreihenfolge:
+| Linie | Branch | Version | Minecraft | Cobblemon | Java | Loader |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Modern** | `main` | `1.0.0+1.21.1` | `1.21.1` | `1.8.4` | Java 21 | **Fabric**, **NeoForge** |
+| **Legacy** | `mc-1.20.1-cobblemon-1.5.2` | `1.0.0+1.20.1` | `1.20.1` | `1.5.2` | Java 17 | **Fabric**, **Forge** |
 
-1. Zuerst auf die aktuelle stabile Cobblemon-Version bringen, zum Recherchestand
-   15.12.2026 **1.8.4 auf Minecraft 1.21.1**, für Fabric und NeoForge.
-2. Danach dieselbe Sandwich-Mechanik auf **Cobblemon 1.5.2 / Minecraft 1.20.1**
-   für Fabric und Forge portieren.
+### Optionale Addon-Integrationen (keine Pflichtabhängigkeiten)
+- **Cobbreeding** (`2.4.x` auf `1.21.1` / `1.7.x` auf `1.20.1`): aktiviert **Egg Power** (Schlüpfgeschwindigkeit im Inventar `×1.25 / ×1.50 / ×2.00` + Weideblock/Pasture-Eierzeugungsrate `×5 / ×7 / ×10`).
+- **Cobblemon Raid Dens** (nur `1.21.1`): aktiviert **Raid Power** (`+1 / +2 / +3` zusätzliche Raid-Pouch-Belohnungen passend zum Raid-Typ).
+- Auf Cobblemon `1.5.2` (`1.20.1`) sind **Title Power** (kein Mark-System in 1.5.2) und **Raid Power** ehrlich als nicht unterstützt ausgewiesen.
 
-Das sind geplante Zielplattformen, noch keine bestätigten Kompatibilitäten.
-Gemeinsame Berechnungsdaten und Tests sichern gleiche Ergebnisse; die
-Minecraft-/Cobblemon-Anbindungen und ausgelieferten JARs bleiben getrennt.
+---
 
-- [Agentenauftrag](AGENTS.md): verbindliche Entwicklungsregeln.
-- [Bestandsaufnahme und Historie](docs/BASELINE.md): vorhandene Ansätze und konkrete Lücken.
-- [Recherche](docs/RESEARCH.md): Quellen, Nachweisanforderungen und Hook-Kandidaten.
-- [Umsetzungsplan](docs/IMPLEMENTATION_PLAN.md): Reihenfolge und Abnahmebedingungen.
-- [Versionsstrategie](docs/VERSION_SUPPORT.md): moderne Linie zuerst, Legacy-Port danach.
-- [Mechanikanforderungen](docs/MECHANICS_REQUIREMENTS.md): Encounter Level 3,
-  Original-Größenverteilungen, alle 151 Spielrezepte und Datapack-Anpassbarkeit
-  einschließlich Händlerangeboten.
+## Dokumentation & Prüfleitfaden
 
-## Entwicklung
+- [**Testgruppen-Prüfleitfaden (`docs/TEST_GROUP_GUIDE.md`)**](docs/TEST_GROUP_GUIDE.md): Kompletter Ingame-Testplan mit Schnellstart-Befehlen, allen 10 Meal-Power-Szenarien, Erwartungswerten, Anti-Dupe-Checks und kopierbarer Feedback-Vorlage.
+- [**Release- & Upload-Checkliste (`docs/RELEASE_CHECKLIST.md`)**](docs/RELEASE_CHECKLIST.md): Übersicht der 4 Artefakte, Modrinth-/CurseForge-Abhängigkeiten und Feature-Matrix.
+- [**Beispiel-Datapacks (`docs/example_datapacks/`)**](docs/example_datapacks/README.md): Eigene Rezepte, Power-Werte und Dorfbewohner-Trades per Datapack anpassen.
+- [Recherche-Nachweise (`docs/research/`)](docs/research/): Belegte SV-Calculator-Daten, Meal-Power-Regeln, Cobblemon-1.8.4-Hooks und 1.20.1-Backport-Spezifikation.
+- [Agentenauftrag (`AGENTS.md`)](AGENTS.md), [Umsetzungsplan (`docs/IMPLEMENTATION_PLAN.md`)](docs/IMPLEMENTATION_PLAN.md) & [Versionsstrategie (`docs/VERSION_SUPPORT.md`)](docs/VERSION_SUPPORT.md).
 
-Unter Windows mit Java 21 und Zugriff auf die Gradle-Abhängigkeiten:
+---
 
-```powershell
-.\gradlew.bat :common:compileJava :fabric:compileJava :neoforge:compileJava
-.\gradlew.bat build
+## Build & Tests
+
+### Moderne Linie (`main` — MC 1.21.1 / Cobblemon 1.8.4, Java 21)
+```bash
+./gradlew clean test build
 ```
+Erzeugt:
+- `fabric/build/libs/wtmi-fabric-1.0.0+1.21.1.jar`
+- `neoforge/build/libs/wtmi-neoforge-1.0.0+1.21.1.jar`
 
-Client und Dedicated Server für beide Loader zusätzlich im Spiel prüfen.
-Die konkreten Run-Tasks bei Bedarf mit `.\gradlew.bat tasks --all` ermitteln.
-Ein Build bestätigt weder den Calculator noch Multiplayer- oder GUI-Verhalten.
-
-Der Baseline-Build vom 15.12.2026 kam wegen verweigerten Schreibzugriffs auf den
-lokalen Gradle-Wrapper-Cache nicht bis zur Kompilierung; siehe Bestandsaufnahme.
+### Legacy-Linie (`mc-1.20.1-cobblemon-1.5.2` — MC 1.20.1 / Cobblemon 1.5.2, Java 17+)
+```bash
+./gradlew clean test build
+```
+Erzeugt:
+- `fabric/build/libs/wtmi-fabric-1.0.0+1.20.1.jar`
+- `forge/build/libs/wtmi-forge-1.0.0+1.20.1.jar`

@@ -263,15 +263,24 @@ public final class ActiveMealManager {
         }
     }
 
+    public static boolean isUnsupportedOn152(CalcPowerType powerType) {
+        return powerType == CalcPowerType.TITLE_POWER || powerType == CalcPowerType.RAID_POWER;
+    }
+
     public static void onExternalEffectApplied(ServerPlayerEntity player, SandwichPowerEffect effect, int amplifier) {
         if (player == null || effect == null || isSyncingHud()) {
             return;
         }
         PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
         StatusEffectInstance instance = player.getStatusEffect(effect);
-        int durationTicks = (instance != null && instance.getDuration() > 0)
-                ? instance.getDuration()
-                : settings.defaultDurationTicks();
+        int durationTicks;
+        if (instance != null && (instance.isInfinite() || instance.getDuration() == StatusEffectInstance.INFINITE)) {
+            durationTicks = Integer.MAX_VALUE;
+        } else if (instance != null && instance.getDuration() > 0) {
+            durationTicks = instance.getDuration();
+        } else {
+            durationTicks = settings.defaultDurationTicks();
+        }
         CalcPowerType powerType = ElementTypeBridge.fromLegacy(effect.getPowerType());
         if (powerType == null) {
             return;
@@ -279,6 +288,7 @@ public final class ActiveMealManager {
         CalcElementType elementType = powerType.isTypeless() ? null : ElementTypeBridge.fromLegacy(effect.getElementType());
         int level = Math.max(1, Math.min(3, amplifier + 1));
         addOrUpdateExternalPower(player.getUuid(), new CalculatedPower(powerType, elementType, level), durationTicks);
+        syncHudEffects(player);
         try {
             WtmiSpawning.attachToPlayer(player);
         } catch (Throwable t) {
@@ -398,8 +408,14 @@ public final class ActiveMealManager {
             if (meal == null || meal.isExpired()) {
                 return;
             }
-            int remaining = Math.max(1, meal.remainingTicks());
+            PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+            int remaining = meal.remainingTicks() == Integer.MAX_VALUE
+                    ? StatusEffectInstance.INFINITE
+                    : Math.max(1, meal.remainingTicks());
             for (CalculatedPower power : meal.powers()) {
+                if (isUnsupportedOn152(power.powerType()) || !settings.isPowerEnabled(power.powerType())) {
+                    continue;
+                }
                 String elementSuffix = power.elementType() != null ? power.elementType().id() : "normal";
                 Identifier effectId = new Identifier(Wtmi.MOD_ID, power.powerType().id() + "_" + elementSuffix);
                 StatusEffect effect = Registries.STATUS_EFFECT.get(effectId);
@@ -454,16 +470,23 @@ public final class ActiveMealManager {
                     break;
                 }
                 CalcPowerType pt = ElementTypeBridge.fromLegacy(spe.getPowerType());
+                if (pt == null || isUnsupportedOn152(pt)) {
+                    continue;
+                }
                 CalcElementType et = pt.isTypeless() ? null : ElementTypeBridge.fromLegacy(spe.getElementType());
                 int level = Math.max(1, Math.min(3, inst.getAmplifier() + 1));
                 restored.add(new CalculatedPower(pt, et, level));
-                if (inst.getDuration() > maxDuration) {
-                    maxDuration = inst.getDuration();
+                int instDuration = (inst.isInfinite() || inst.getDuration() == StatusEffectInstance.INFINITE)
+                        ? Integer.MAX_VALUE
+                        : inst.getDuration();
+                if (instDuration > maxDuration) {
+                    maxDuration = instDuration;
                 }
             }
         }
         if (!restored.isEmpty() && maxDuration > 0) {
             ACTIVE_MEALS.put(player.getUuid(), new ActiveMeal(restored, maxDuration));
+            syncHudEffects(player);
         }
     }
 }

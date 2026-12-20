@@ -1,13 +1,26 @@
 {
   "type": "minecraft:block",
-  "pools": [{
-    "rolls": 1,
-    "entries": [{
-      "type": "minecraft:item",
-      "name": "wtmi:acacia_picnic_table"
-    }],
-    "conditions": [{
-      "condition": "minecraft:survives_explosion"
-    }]
-  }]
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wtmi:acacia_picnic_table"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "wtmi:acacia_picnic_table",
+          "properties": {
+            "part": "left"
+          }
+        }
+      ]
+    }
+  ]
 }

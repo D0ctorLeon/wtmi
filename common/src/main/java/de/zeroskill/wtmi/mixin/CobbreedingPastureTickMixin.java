@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = PokemonPastureBlockEntity.class, remap = false)
 public abstract class CobbreedingPastureTickMixin {
-    @Inject(method = "TICKER$lambda$0", at = @At("TAIL"), require = 0)
+    @Inject(method = {"TICKER$lambda$11", "TICKER$lambda$0"}, at = @At("TAIL"), require = 0)
     private static void wtmi$onPastureTick(
             World world,
             BlockPos pos,

@@ -61,6 +61,18 @@ public final class CobbreedingPastureLogic {
     }
 
     /**
+     * Reduces Cobbreeding 1.7.x's positive {@code int} tick countdown by {@code extraTicks} while
+     * clamping the result to at least {@code 1} so Cobbreeding's own tick decrement triggers the
+     * egg roll cleanly. Countdowns {@code <= 1} or non-positive {@code extraTicks} are untouched.
+     */
+    public static int reduceCountdown(int currentTime, long extraTicks) {
+        if (currentTime <= 1 || extraTicks <= 0L) {
+            return currentTime;
+        }
+        return Math.max(1, (int) Math.max(1L, (long) currentTime - extraTicks));
+    }
+
+    /**
      * Checks whether a player offset {@code (dx, dy, dz)} from a pasture block center falls within
      * the configured {@code rangeBlocks}. A {@code rangeBlocks <= 0} disables proximity attribution
      * (tethered-owner attribution only).

@@ -125,7 +125,8 @@ public class SandwichItem extends Item {
         }
 
         for (CalculatedPower power : powers) {
-            boolean enabled = settings.isPowerEnabled(power.powerType());
+            boolean unsupported = ActiveMealManager.isUnsupportedOn152(power.powerType());
+            boolean enabled = !unsupported && settings.isPowerEnabled(power.powerType());
             MutableText line = Text.translatable("tooltip.wtmi.power." + power.powerType().id())
                     .formatted(enabled ? Formatting.AQUA : Formatting.DARK_GRAY);
             if (power.elementType() != null) {
@@ -134,19 +135,15 @@ public class SandwichItem extends Item {
                                 .formatted(enabled ? Formatting.YELLOW : Formatting.DARK_GRAY));
             }
             line.append(Text.literal(" Lv. " + power.level()).formatted(enabled ? Formatting.GREEN : Formatting.DARK_GRAY));
-            if (!enabled) {
-                if (power.powerType() == CalcPowerType.TITLE_POWER) {
-                    line.append(Text.literal(" (Marks unavailable in Cobblemon 1.5.2)").formatted(Formatting.DARK_GRAY));
-                } else if (power.powerType() == CalcPowerType.RAID_POWER) {
-                    line.append(Text.literal(" (Raids unavailable on 1.20.1)").formatted(Formatting.DARK_GRAY));
-                } else {
-                    line.append(Text.literal(" (Disabled)").formatted(Formatting.DARK_GRAY));
-                }
+            if (unsupported) {
+                line.append(Text.literal(" ").append(Text.translatable("tooltip.wtmi.unsupported_1_5_2")).formatted(Formatting.DARK_GRAY));
+            } else if (!enabled) {
+                line.append(Text.literal(" ").append(Text.translatable("tooltip.wtmi.disabled")).formatted(Formatting.DARK_GRAY));
             }
             tooltip.add(line);
         }
 
-        tooltip.add(Text.literal("Duration: " + ActiveMeal.formatDuration(durationTicks)).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.wtmi.duration", ActiveMeal.formatDuration(durationTicks)).formatted(Formatting.GRAY));
         super.appendTooltip(stack, world, tooltip, context);
     }
 

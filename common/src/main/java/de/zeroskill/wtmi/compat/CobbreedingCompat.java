@@ -54,6 +54,7 @@ public final class CobbreedingCompat {
     private static volatile Method pastureGetTimeMethod;
     private static volatile Method pastureSetTimeMethod;
     private static volatile Method pastureGetEggsMethod;
+    private static volatile boolean pastureUsesIntCountdown = false;
 
     private CobbreedingCompat() {
     }
@@ -186,31 +187,52 @@ public final class CobbreedingCompat {
             return;
         }
 
-        advancePastureBreedingTimer(pos, extraTicks);
+        advancePastureBreedingTimer(pos, blockEntity, extraTicks);
     }
 
-    private static void advancePastureBreedingTimer(BlockPos pos, long extraTicks) {
+    private static void advancePastureBreedingTimer(BlockPos pos, PokemonPastureBlockEntity blockEntity, long extraTicks) {
         try {
             Object registryObj = pastureRegistryField.get(null);
             if (!(registryObj instanceof Map<?, ?> registry)) {
                 return;
             }
-            Object data = registry.get(pos);
+            Object data = pastureUsesIntCountdown
+                    ? registry.get(Integer.valueOf(blockEntity.hashCode()))
+                    : registry.get(pos);
+            if (data == null) {
+                data = pastureUsesIntCountdown
+                        ? registry.get(pos)
+                        : registry.get(Integer.valueOf(blockEntity.hashCode()));
+            }
             if (data == null) {
                 return;
             }
             Object timeObj = pastureGetTimeMethod.invoke(data);
-            if (!(timeObj instanceof Long currentTime) || currentTime == CobbreedingPastureLogic.COBBREEDING_UNINITIALIZED_TIME) {
-                return;
-            }
-            // Only advance while the pasture still has an empty egg slot
-            Object eggsObj = pastureGetEggsMethod.invoke(data);
-            if (!hasEmptyEggSlot(eggsObj)) {
-                return;
-            }
-            long nextTime = CobbreedingPastureLogic.advanceStartTime(currentTime, extraTicks);
-            if (nextTime != currentTime) {
-                pastureSetTimeMethod.invoke(data, nextTime);
+            if (pastureUsesIntCountdown) {
+                if (!(timeObj instanceof Integer currentTime) || currentTime <= 1) {
+                    return;
+                }
+                Object eggsObj = pastureGetEggsMethod.invoke(data);
+                if (!hasEmptyEggSlot(eggsObj)) {
+                    return;
+                }
+                int nextTime = CobbreedingPastureLogic.reduceCountdown(currentTime, extraTicks);
+                if (nextTime != currentTime) {
+                    pastureSetTimeMethod.invoke(data, nextTime);
+                }
+            } else {
+                if (!(timeObj instanceof Long currentTime) || currentTime == CobbreedingPastureLogic.COBBREEDING_UNINITIALIZED_TIME) {
+                    return;
+                }
+                // Only advance while the pasture still has an empty egg slot
+                Object eggsObj = pastureGetEggsMethod.invoke(data);
+                if (!hasEmptyEggSlot(eggsObj)) {
+                    return;
+                }
+                long nextTime = CobbreedingPastureLogic.advanceStartTime(currentTime, extraTicks);
+                if (nextTime != currentTime) {
+                    pastureSetTimeMethod.invoke(data, nextTime);
+                }
             }
         } catch (Throwable t) {
             Wtmi.LOGGER.debug("[WTMI] Cobbreeding pasture timer acceleration skipped: {}", t.getMessage());
@@ -238,13 +260,26 @@ public final class CobbreedingCompat {
             Class<?> dataClass = Class.forName(PASTURE_DATA_CLASS);
             Field registryField = dataClass.getField("registry");
             Method getTime = dataClass.getMethod("getTime");
-            Method setTime = dataClass.getMethod("setTime", long.class);
-            Method getEggs = dataClass.getMethod("getEggs");
+            Method setTime;
+            Method getEggs;
+            boolean usesIntCountdown;
+            if (getTime.getReturnType() == int.class) {
+                // Cobbreeding 1.7.x (MC 1.20.1): int countdown, setTime(int), getEgg()
+                setTime = dataClass.getMethod("setTime", int.class);
+                getEggs = dataClass.getMethod("getEgg");
+                usesIntCountdown = true;
+            } else {
+                // Cobbreeding 2.x fallback: long startTime, setTime(long), getEggs()
+                setTime = dataClass.getMethod("setTime", long.class);
+                getEggs = dataClass.getMethod("getEggs");
+                usesIntCountdown = false;
+            }
 
             pastureRegistryField = registryField;
             pastureGetTimeMethod = getTime;
             pastureSetTimeMethod = setTime;
             pastureGetEggsMethod = getEggs;
+            pastureUsesIntCountdown = usesIntCountdown;
             pastureBridgeAvailable = true;
         } catch (Throwable t) {
             pastureBridgeAvailable = false;
