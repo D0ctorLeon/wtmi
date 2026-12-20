@@ -47,11 +47,6 @@ dependencies {
     implementation(libs.bundles.neoforge.implementation) {
         exclude group: "net.neoforged.fancymodloader", module: "loader"
     }
-
-    // Include toml4j directly since it's not part of a bundle
-    forgeRuntimeLibrary(libs.toml4j)
-    modApi(libs.toml4j)
-    include(libs.toml4j)
 }
 
 processResources {

@@ -9,6 +9,7 @@ import de.zeroskill.wtmi.calculator.IngredientDefinition;
 import de.zeroskill.wtmi.calculator.SandwichCatalog;
 import de.zeroskill.wtmi.client.screen.SandwichScreenHandler;
 import de.zeroskill.wtmi.data.WtmiDataManager;
+import de.zeroskill.wtmi.enums.TablePart;
 import de.zeroskill.wtmi.init.BlockEntitesInit;
 import de.zeroskill.wtmi.misc.SandwichPower;
 import de.zeroskill.wtmi.util.ImplementedInventory;
@@ -122,10 +123,13 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
     }
 
     private void updateViewerBlockState() {
-        if (world == null || world.isClient) {
+        if (world == null || world.isClient || isRemoved()) {
             return;
         }
-        BlockState state = getCachedState();
+        BlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof PicnicTableBlock) || state.get(PicnicTableBlock.PART) != TablePart.LEFT) {
+            return;
+        }
         if (state.contains(PicnicTableBlock.PLAYER_COUNT)) {
             int clamped = Math.min(2, viewers.size());
             if (state.get(PicnicTableBlock.PLAYER_COUNT) != clamped) {
@@ -180,7 +184,7 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
             return false;
         }
 
-        CalculatorResult result = SandwichUtil.calculateFromInventory(this, Math.max(1, viewers.size()));
+        CalculatorResult result = SandwichUtil.calculateFromInventory(this, 1);
         if (!result.isValid()) {
             player.sendMessage(Text.translatable("message.wtmi.craft_invalid").formatted(Formatting.RED), true);
             return false;
@@ -340,9 +344,7 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
         // Return any unused items from previous table contents safely to player
         for (ItemStack leftover : returnedPool) {
             if (!leftover.isEmpty()) {
-                if (!player.getInventory().insertStack(leftover)) {
-                    player.dropItem(leftover, false);
-                }
+                player.getInventory().offerOrDrop(leftover);
             }
         }
 
@@ -480,6 +482,11 @@ public class PicnicTableBlockEntity extends BlockEntity implements NamedScreenHa
     @Override
     public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         return new SandwichScreenHandler(syncId, playerInventory, this, this.propertyDelegate);
+    }
+
+    @Override
+    public int getMaxCountPerStack() {
+        return 1;
     }
 
     @Override

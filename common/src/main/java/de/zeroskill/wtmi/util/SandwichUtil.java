@@ -112,24 +112,6 @@ public class SandwichUtil {
         sandwichStack.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(modelData));
 
         int durationTicks = WtmiDataManager.getEffectivePowerSettings().defaultDurationTicks();
-        int durationSeconds = durationTicks / 20;
-        int minutes = durationSeconds / 60;
-        int seconds = durationSeconds % 60;
-        String durationFormatted = minutes + "m " + seconds + "s";
-
-        List<Text> loreTexts = sandwichPowers.stream()
-                .map(power -> {
-                    String elementPart = power.getElementType() != null
-                            ? ", Element: " + power.getElementType().name()
-                            : "";
-                    return Text.of("Power: " + power.getPowerType().name()
-                            + ", Duration: " + durationFormatted
-                            + ", Level: " + power.getLevel()
-                            + elementPart);
-                })
-                .collect(Collectors.toList());
-
-        sandwichStack.set(DataComponentTypes.LORE, new LoreComponent(loreTexts));
 
         NbtCompound powerNbt = new NbtCompound();
         NbtList powersList = new NbtList();

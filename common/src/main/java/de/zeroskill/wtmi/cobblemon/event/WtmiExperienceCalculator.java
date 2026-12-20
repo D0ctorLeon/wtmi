@@ -22,8 +22,6 @@ import org.jetbrains.annotations.NotNull;
  * against the <b>defeated Pokémon's</b> concrete primary/secondary types.
  */
 public final class WtmiExperienceCalculator implements ExperienceCalculator {
-    private static volatile ExperienceCalculator originalCalculator;
-
     private final ExperienceCalculator delegate;
 
     private WtmiExperienceCalculator(ExperienceCalculator delegate) {
@@ -32,10 +30,9 @@ public final class WtmiExperienceCalculator implements ExperienceCalculator {
 
     public static synchronized void install() {
         ExperienceCalculator current = Cobblemon.INSTANCE.getExperienceCalculator();
-        if (current instanceof WtmiExperienceCalculator) {
+        if (containsWtmiWrapper(current)) {
             return;
         }
-        originalCalculator = current;
         Cobblemon.INSTANCE.setExperienceCalculator(new WtmiExperienceCalculator(current));
     }
 
@@ -43,10 +40,16 @@ public final class WtmiExperienceCalculator implements ExperienceCalculator {
         ExperienceCalculator current = Cobblemon.INSTANCE.getExperienceCalculator();
         if (current instanceof WtmiExperienceCalculator wrapped) {
             Cobblemon.INSTANCE.setExperienceCalculator(wrapped.delegate);
-        } else if (originalCalculator != null) {
-            Cobblemon.INSTANCE.setExperienceCalculator(originalCalculator);
         }
-        originalCalculator = null;
+    }
+
+    private static boolean containsWtmiWrapper(ExperienceCalculator calc) {
+        ExperienceCalculator cursor = calc;
+        int depth = 0;
+        while (cursor instanceof WtmiExperienceCalculator wrapped && depth < 16) {
+            return true;
+        }
+        return false;
     }
 
     @Override

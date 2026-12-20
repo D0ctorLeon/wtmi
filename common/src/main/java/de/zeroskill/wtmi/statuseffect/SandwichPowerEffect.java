@@ -57,8 +57,7 @@ public class SandwichPowerEffect extends StatusEffect {
 
     @Override
     public boolean canApplyUpdateEffect(int duration, int amplifier) {
-        // This determines if the effect should be applied every tick, if it's not instant.
-        return true;
+        return false;
     }
 
 

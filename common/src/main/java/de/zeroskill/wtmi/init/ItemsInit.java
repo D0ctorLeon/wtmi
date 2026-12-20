@@ -27,7 +27,7 @@ public class ItemsInit {
     public static final Supplier<Item> SANDWICH_ITEM = RegistryHelper.registerItem("sandwich", () -> new SandwichItem(new Item.Settings().maxCount(1).food(new FoodComponent(
             4,                 // nutrition
             1.2f,              // saturation
-            false,             // canAlwaysEat
+            true,              // canAlwaysEat
             1.6f,              // eatSeconds
             Optional.empty(),  // usingConvertsTo (empty because it's a sandwich)
             List.of()          // effects (empty, no status effects)

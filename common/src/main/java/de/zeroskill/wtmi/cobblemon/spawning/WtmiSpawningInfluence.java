@@ -1,12 +1,14 @@
 package de.zeroskill.wtmi.cobblemon.spawning;
 
 import com.cobblemon.mod.common.api.mark.Mark;
+import com.cobblemon.mod.common.api.mark.Marks;
 import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnAction;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnAction;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import com.cobblemon.mod.common.api.spawning.influence.SpawningInfluence;
 import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import com.cobblemon.mod.common.entity.pokemon.PokemonServerDelegate;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import de.zeroskill.wtmi.calculator.CalcElementType;
 import de.zeroskill.wtmi.calculator.CalcPowerType;
@@ -14,6 +16,7 @@ import de.zeroskill.wtmi.data.PowerSettings;
 import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashSet;
@@ -31,18 +34,22 @@ import java.util.concurrent.ThreadLocalRandom;
  *       {@link #affectSpawnable} filters candidates strictly by concrete form types.</li>
  *   <li><b>Sparkling Power (wild-spawn guard)</b>: {@link #affectAction} marks {@link WildSpawnContext}
  *       for this player right before {@code PokemonSpawnAction.createEntity()} runs, and
- *       {@link #affectSpawn} clears it.</li>
+ *       {@link #affectSpawn} + the action's completion future clear it.</li>
  *   <li><b>Humungo &amp; Teensy Power</b>: {@link #affectSpawn} draws a uniform inclusive SV scale
- *       value (skipping Alphas and explicit {@code props.scaleModifier}) and persists it via
- *       {@link Pokemon#setScaleModifier(float)}.</li>
+ *       value (skipping Alphas and explicit {@code props.scaleModifier}), persists it via
+ *       {@link Pokemon#setScaleModifier(float)}, syncs tick-0 tracked values/dimensions, and
+ *       reconciles {@code cobblemon:mark_mini}/{@code cobblemon:mark_jumbo}.</li>
  *   <li><b>Title Power</b>: {@link #affectSpawn} runs {@code +1/+2/+3} extra independent wild mark
  *       rolls via {@link Pokemon#applyPotentialMarks(double)}, snapshotting and restoring
  *       {@code potentialMarks} on misses so Cobblemon's capture-time base roll still executes.</li>
  * </ol>
  */
 public final class WtmiSpawningInfluence implements SpawningInfluence {
+    private static final Identifier MARK_MINI_ID = Identifier.of("cobblemon", "mark_mini");
+    private static final Identifier MARK_JUMBO_ID = Identifier.of("cobblemon", "mark_jumbo");
+
     private final UUID playerId;
-    private volatile CalcElementType enforcedEncounterType;
+    private final ThreadLocal<CalcElementType> enforcedEncounterType = new ThreadLocal<>();
 
     public WtmiSpawningInfluence(UUID playerId) {
         this.playerId = playerId;
@@ -53,11 +60,15 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
     }
 
     public void setEnforcedEncounterType(CalcElementType type) {
-        this.enforcedEncounterType = type;
+        if (type == null) {
+            this.enforcedEncounterType.remove();
+        } else {
+            this.enforcedEncounterType.set(type);
+        }
     }
 
     public void clearEnforcedEncounterType() {
-        this.enforcedEncounterType = null;
+        this.enforcedEncounterType.remove();
     }
 
     @Override
@@ -67,7 +78,7 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
 
     @Override
     public boolean affectSpawnable(@NotNull SpawnDetail detail, @NotNull SpawnablePosition spawnablePosition) {
-        CalcElementType target = this.enforcedEncounterType;
+        CalcElementType target = this.enforcedEncounterType.get();
         if (target == null) {
             return true;
         }
@@ -78,6 +89,7 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
     public void affectAction(@NotNull SpawnAction<?> action) {
         if (action instanceof PokemonSpawnAction) {
             WildSpawnContext.setWildSpawnPlayer(playerId);
+            action.getFuture().whenComplete((res, ex) -> WildSpawnContext.clear());
         }
     }
 
@@ -90,14 +102,14 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
             Pokemon pokemon = pokemonEntity.getPokemon();
             PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
 
-            applySizePowers(action, pokemon, settings);
+            applySizePowers(action, pokemonEntity, pokemon, settings);
             applyTitlePower(pokemon, settings);
         } finally {
             WildSpawnContext.clear();
         }
     }
 
-    private void applySizePowers(SpawnAction<?> action, Pokemon pokemon, PowerSettings settings) {
+    private void applySizePowers(SpawnAction<?> action, PokemonEntity pokemonEntity, Pokemon pokemon, PowerSettings settings) {
         // Skip Alphas (Cobblemon's fixed-size Titan equivalent) and explicitly fixed-scale spawn details
         if (pokemon.isAlpha()) {
             return;
@@ -135,6 +147,20 @@ public final class WtmiSpawningInfluence implements SpawningInfluence {
         );
         if (roll != null) {
             pokemon.setScaleModifier(roll.scaleModifier());
+            if (pokemonEntity.getDelegate() instanceof PokemonServerDelegate psd) {
+                psd.updateTrackedValues();
+            }
+            pokemonEntity.calculateDimensions();
+
+            // Reconcile Cobblemon's size marks (which apply_marks.molang rolled on pre-sandwich scale)
+            Mark miniMark = Marks.INSTANCE.getByIdentifier(MARK_MINI_ID);
+            if (miniMark != null) {
+                pokemon.exchangeMark(miniMark, roll.sizeValue0To255() == 0);
+            }
+            Mark jumboMark = Marks.INSTANCE.getByIdentifier(MARK_JUMBO_ID);
+            if (jumboMark != null) {
+                pokemon.exchangeMark(jumboMark, roll.sizeValue0To255() == 255);
+            }
         }
     }
 

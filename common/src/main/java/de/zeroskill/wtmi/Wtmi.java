@@ -7,7 +7,6 @@ import de.zeroskill.wtmi.cobblemon.event.ShinyPowerEventHandler;
 import de.zeroskill.wtmi.cobblemon.spawning.WtmiSpawning;
 import de.zeroskill.wtmi.command.WtmiCommand;
 import de.zeroskill.wtmi.compat.WtmiOptionalCompat;
-import de.zeroskill.wtmi.config.ConfigManager;
 import de.zeroskill.wtmi.data.WtmiDataManager;
 import de.zeroskill.wtmi.event.PlayerHooks;
 import de.zeroskill.wtmi.event.ServerLifecycleHooks;
@@ -22,21 +21,15 @@ import de.zeroskill.wtmi.init.VillagerProfessionsInit;
 import de.zeroskill.wtmi.meal.ActiveMealManager;
 import de.zeroskill.wtmi.net.WtmiNetworking;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.core.config.Configurator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Wtmi {
     public static final String MOD_ID = "wtmi";
     public static final Logger LOGGER = LoggerFactory.getLogger("WayTooManyIngredients");
-    public static ConfigManager configManager;
-    public static ConfigManager.ConfigData configData;
 
     public static void init() {
         LOGGER.info("Initializing WTMI");
-        configManager = ConfigManager.getInstance();
-        reloadConfig();
 
         ItemsInit.init();
         BlockInit.init();
@@ -74,20 +67,11 @@ public final class Wtmi {
         ItemsInit.addItemsToItemGroup();
     }
 
-    public static void reloadConfig() {
-        configData = configManager.getConfigData();
-    }
-
     public static String createStringID(String name) {
         return MOD_ID + ":" + name;
     }
 
     public static Logger getLogger() {
-        if (configData != null && configData.debugMode) {
-            Configurator.setLevel(MOD_ID, Level.DEBUG);
-        } else {
-            Configurator.setLevel(MOD_ID, Level.INFO);
-        }
         return LOGGER;
     }
 

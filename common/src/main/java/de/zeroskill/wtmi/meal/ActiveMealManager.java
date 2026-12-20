@@ -271,9 +271,14 @@ public final class ActiveMealManager {
         PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
         RegistryEntry<StatusEffect> entry = Registries.STATUS_EFFECT.getEntry(effect);
         StatusEffectInstance instance = player.getStatusEffect(entry);
-        int durationTicks = (instance != null && instance.getDuration() > 0)
-                ? instance.getDuration()
-                : settings.defaultDurationTicks();
+        int durationTicks;
+        if (instance != null && instance.isInfinite()) {
+            durationTicks = Integer.MAX_VALUE;
+        } else if (instance != null && instance.getDuration() > 0) {
+            durationTicks = instance.getDuration();
+        } else {
+            durationTicks = settings.defaultDurationTicks();
+        }
         CalcPowerType powerType = ElementTypeBridge.fromLegacy(effect.getPowerType());
         if (powerType == null) {
             return;
@@ -281,6 +286,7 @@ public final class ActiveMealManager {
         CalcElementType elementType = powerType.isTypeless() ? null : ElementTypeBridge.fromLegacy(effect.getElementType());
         int level = Math.max(1, Math.min(3, amplifier + 1));
         addOrUpdateExternalPower(player.getUuid(), new CalculatedPower(powerType, elementType, level), durationTicks);
+        syncHudEffects(player);
         try {
             WtmiSpawning.attachToPlayer(player);
         } catch (Throwable t) {
@@ -345,7 +351,11 @@ public final class ActiveMealManager {
         if (meal == null || meal.isExpired()) {
             return;
         }
+        PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
         for (CalculatedPower power : meal.powers()) {
+            if (!settings.isPowerEnabled(power.powerType())) {
+                continue;
+            }
             Optional<RegistryEntry.Reference<StatusEffect>> entryOpt = getEffectEntry(power);
             if (entryOpt.isPresent() && !player.hasStatusEffect(entryOpt.get())) {
                 removePower(playerId, power.powerType(), power.elementType());
@@ -412,13 +422,19 @@ public final class ActiveMealManager {
             if (meal == null || meal.isExpired()) {
                 return;
             }
-            int remaining = Math.max(1, meal.remainingTicks());
+            PowerSettings settings = WtmiDataManager.getEffectivePowerSettings();
+            int hudDuration = meal.remainingTicks() == Integer.MAX_VALUE
+                    ? StatusEffectInstance.INFINITE
+                    : Math.max(1, meal.remainingTicks());
             for (CalculatedPower power : meal.powers()) {
+                if (!settings.isPowerEnabled(power.powerType())) {
+                    continue;
+                }
                 Optional<RegistryEntry.Reference<StatusEffect>> entryOpt = getEffectEntry(power);
                 if (entryOpt.isPresent()) {
                     StatusEffectInstance instance = new StatusEffectInstance(
                             entryOpt.get(),
-                            remaining,
+                            hudDuration,
                             Math.max(0, power.level() - 1),
                             false,
                             false,
@@ -479,8 +495,9 @@ public final class ActiveMealManager {
                 CalcElementType et = pt.isTypeless() ? null : ElementTypeBridge.fromLegacy(spe.getElementType());
                 int level = Math.max(1, Math.min(3, inst.getAmplifier() + 1));
                 restored.add(new CalculatedPower(pt, et, level));
-                if (inst.getDuration() > maxDuration) {
-                    maxDuration = inst.getDuration();
+                int dur = inst.isInfinite() ? Integer.MAX_VALUE : inst.getDuration();
+                if (dur > maxDuration) {
+                    maxDuration = dur;
                 }
             }
         }

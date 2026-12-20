@@ -33,7 +33,6 @@
   "tooltip.wtmi.element.dark": "Dark",
   "tooltip.wtmi.element.fairy": "Fairy",
   "tooltip.wtmi.pieces": "Pieces ",
-
   "item.wtmi.mayonnaise": "Mayonnaise",
   "item.wtmi.ketchup": "Ketchup",
   "item.wtmi.mustard": "Mustard",
@@ -92,9 +91,7 @@
   "item.wtmi.jalapeno": "Jalapeno",
   "item.wtmi.watercress": "Watercress",
   "item.wtmi.basil": "Basil",
-
   "item.wtmi.sandwich": "Sandwich",
-
   "block.wtmi.sandwich_block": "Picnic Table",
   "block.wtmi.oak_picnic_table": "Oak Picnic Table",
   "block.wtmi.birch_picnic_table": "Birch Picnic Table",
@@ -107,7 +104,6 @@
   "block.wtmi.mangrove_picnic_table": "Mangrove Picnic Table",
   "block.wtmi.bamboo_picnic_table": "Bamboo Picnic Table",
   "block.wtmi.warped_picnic_table": "Warped Picnic Table",
-
   "item.wtmi.oak_picnic_table": "Oak Picnic Table",
   "item.wtmi.birch_picnic_table": "Birch Picnic Table",
   "item.wtmi.spruce_picnic_table": "Spruce Picnic Table",
@@ -119,9 +115,7 @@
   "item.wtmi.mangrove_picnic_table": "Mangrove Picnic Table",
   "item.wtmi.bamboo_picnic_table": "Bamboo Picnic Table",
   "item.wtmi.warped_picnic_table": "Warped Picnic Table",
-
   "container.picnic_table": "Picnic Table",
-
   "block_entity.wtmi.oak_picnic_table_entity": "Oak Picnic Table Entity",
   "block_entity.wtmi.birch_picnic_table_entity": "Birch Picnic Table Entity",
   "block_entity.wtmi.spruce_picnic_table_entity": "Spruce Picnic Table Entity",
@@ -130,30 +124,27 @@
   "block_entity.wtmi.dark_oak_picnic_table_entity": "Dark Oak Picnic Table Entity",
   "block_entity.wtmi.crimson_picnic_table_entity": "Crimson Picnic Table Entity",
   "block_entity.wtmi.warped_picnic_table_entity": "Warped Picnic Table Entity",
-
   "category.wtmi.condiments": "Condiments",
   "category.wtmi.ingredients": "Ingredients",
   "category.wtmi.picnic_tables": "Picnic Tables",
-  
-  "effect.wtmi.egg_power_normal": "Egg Power (Normal)",
-  "effect.wtmi.egg_power_fighting": "Egg Power (Fighting)",
-  "effect.wtmi.egg_power_flying": "Egg Power (Flying)",
-  "effect.wtmi.egg_power_poison": "Egg Power (Poison)",
-  "effect.wtmi.egg_power_ground": "Egg Power (Ground)",
-  "effect.wtmi.egg_power_rock": "Egg Power (Rock)",
-  "effect.wtmi.egg_power_bug": "Egg Power (Bug)",
-  "effect.wtmi.egg_power_ghost": "Egg Power (Ghost)",
-  "effect.wtmi.egg_power_steel": "Egg Power (Steel)",
-  "effect.wtmi.egg_power_fire": "Egg Power (Fire)",
-  "effect.wtmi.egg_power_water": "Egg Power (Water)",
-  "effect.wtmi.egg_power_grass": "Egg Power (Grass)",
-  "effect.wtmi.egg_power_electric": "Egg Power (Electric)",
-  "effect.wtmi.egg_power_psychic": "Egg Power (Psychic)",
-  "effect.wtmi.egg_power_ice": "Egg Power (Ice)",
-  "effect.wtmi.egg_power_dragon": "Egg Power (Dragon)",
-  "effect.wtmi.egg_power_dark": "Egg Power (Dark)",
-  "effect.wtmi.egg_power_fairy": "Egg Power (Fairy)",
-
+  "effect.wtmi.egg_power_normal": "Egg Power",
+  "effect.wtmi.egg_power_fighting": "Egg Power",
+  "effect.wtmi.egg_power_flying": "Egg Power",
+  "effect.wtmi.egg_power_poison": "Egg Power",
+  "effect.wtmi.egg_power_ground": "Egg Power",
+  "effect.wtmi.egg_power_rock": "Egg Power",
+  "effect.wtmi.egg_power_bug": "Egg Power",
+  "effect.wtmi.egg_power_ghost": "Egg Power",
+  "effect.wtmi.egg_power_steel": "Egg Power",
+  "effect.wtmi.egg_power_fire": "Egg Power",
+  "effect.wtmi.egg_power_water": "Egg Power",
+  "effect.wtmi.egg_power_grass": "Egg Power",
+  "effect.wtmi.egg_power_electric": "Egg Power",
+  "effect.wtmi.egg_power_psychic": "Egg Power",
+  "effect.wtmi.egg_power_ice": "Egg Power",
+  "effect.wtmi.egg_power_dragon": "Egg Power",
+  "effect.wtmi.egg_power_dark": "Egg Power",
+  "effect.wtmi.egg_power_fairy": "Egg Power",
   "effect.wtmi.catching_power_normal": "Catching Power (Normal)",
   "effect.wtmi.catching_power_fighting": "Catching Power (Fighting)",
   "effect.wtmi.catching_power_flying": "Catching Power (Flying)",
@@ -172,7 +163,6 @@
   "effect.wtmi.catching_power_dragon": "Catching Power (Dragon)",
   "effect.wtmi.catching_power_dark": "Catching Power (Dark)",
   "effect.wtmi.catching_power_fairy": "Catching Power (Fairy)",
-
   "effect.wtmi.exp_point_power_normal": "Exp. Point Power (Normal)",
   "effect.wtmi.exp_point_power_fighting": "Exp. Point Power (Fighting)",
   "effect.wtmi.exp_point_power_flying": "Exp. Point Power (Flying)",
@@ -191,7 +181,6 @@
   "effect.wtmi.exp_point_power_dragon": "Exp. Point Power (Dragon)",
   "effect.wtmi.exp_point_power_dark": "Exp. Point Power (Dark)",
   "effect.wtmi.exp_point_power_fairy": "Exp. Point Power (Fairy)",
-
   "effect.wtmi.item_drop_power_normal": "Item Drop Power (Normal)",
   "effect.wtmi.item_drop_power_fighting": "Item Drop Power (Fighting)",
   "effect.wtmi.item_drop_power_flying": "Item Drop Power (Flying)",
@@ -210,7 +199,6 @@
   "effect.wtmi.item_drop_power_dragon": "Item Drop Power (Dragon)",
   "effect.wtmi.item_drop_power_dark": "Item Drop Power (Dark)",
   "effect.wtmi.item_drop_power_fairy": "Item Drop Power (Fairy)",
-
   "effect.wtmi.raid_power_normal": "Raid Power (Normal)",
   "effect.wtmi.raid_power_fighting": "Raid Power (Fighting)",
   "effect.wtmi.raid_power_flying": "Raid Power (Flying)",
@@ -229,7 +217,6 @@
   "effect.wtmi.raid_power_dragon": "Raid Power (Dragon)",
   "effect.wtmi.raid_power_dark": "Raid Power (Dark)",
   "effect.wtmi.raid_power_fairy": "Raid Power (Fairy)",
-
   "effect.wtmi.sparkling_power_normal": "Sparkling Power (Normal)",
   "effect.wtmi.sparkling_power_fighting": "Sparkling Power (Fighting)",
   "effect.wtmi.sparkling_power_flying": "Sparkling Power (Flying)",
@@ -248,7 +235,6 @@
   "effect.wtmi.sparkling_power_dragon": "Sparkling Power (Dragon)",
   "effect.wtmi.sparkling_power_dark": "Sparkling Power (Dark)",
   "effect.wtmi.sparkling_power_fairy": "Sparkling Power (Fairy)",
-
   "effect.wtmi.title_power_normal": "Title Power (Normal)",
   "effect.wtmi.title_power_fighting": "Title Power (Fighting)",
   "effect.wtmi.title_power_flying": "Title Power (Flying)",
@@ -267,7 +253,6 @@
   "effect.wtmi.title_power_dragon": "Title Power (Dragon)",
   "effect.wtmi.title_power_dark": "Title Power (Dark)",
   "effect.wtmi.title_power_fairy": "Title Power (Fairy)",
-
   "effect.wtmi.humungo_power_normal": "Humungo Power (Normal)",
   "effect.wtmi.humungo_power_fighting": "Humungo Power (Fighting)",
   "effect.wtmi.humungo_power_flying": "Humungo Power (Flying)",
@@ -286,7 +271,6 @@
   "effect.wtmi.humungo_power_dragon": "Humungo Power (Dragon)",
   "effect.wtmi.humungo_power_dark": "Humungo Power (Dark)",
   "effect.wtmi.humungo_power_fairy": "Humungo Power (Fairy)",
-
   "effect.wtmi.teensy_power_normal": "Teensy Power (Normal)",
   "effect.wtmi.teensy_power_fighting": "Teensy Power (Fighting)",
   "effect.wtmi.teensy_power_flying": "Teensy Power (Flying)",
@@ -305,7 +289,6 @@
   "effect.wtmi.teensy_power_dragon": "Teensy Power (Dragon)",
   "effect.wtmi.teensy_power_dark": "Teensy Power (Dark)",
   "effect.wtmi.teensy_power_fairy": "Teensy Power (Fairy)",
-
   "effect.wtmi.encounter_power_normal": "Encounter Power (Normal)",
   "effect.wtmi.encounter_power_fighting": "Encounter Power (Fighting)",
   "effect.wtmi.encounter_power_flying": "Encounter Power (Flying)",
@@ -324,7 +307,6 @@
   "effect.wtmi.encounter_power_dragon": "Encounter Power (Dragon)",
   "effect.wtmi.encounter_power_dark": "Encounter Power (Dark)",
   "effect.wtmi.encounter_power_fairy": "Encounter Power (Fairy)",
-
   "gui.wtmi.recipes_tab_text": "Recipes",
   "gui.wtmi.creative_tab_text": "Creative",
   "gui.wtmi.create_sandwich_button_text": "Craft",
@@ -349,7 +331,6 @@
   "gui.wtmi.slot_hint.filling": "Filling Slot (1-6 Fillings)",
   "gui.wtmi.slot_hint.condiment": "Condiment Slot (1-4 Condiments)",
   "gui.wtmi.slot_hint.result": "Sandwich Output Slot",
-
   "gui.wtmi.settings.title": "WTMI Admin Settings",
   "gui.wtmi.settings.reload": "Reload Datapacks & Overrides",
   "gui.wtmi.settings.reload.desc": "Reloads datapacks and config/wtmi_overrides.json",
@@ -390,7 +371,6 @@
   "gui.wtmi.settings.addon.raiddens_loaded": "Cobblemon Raid Dens: Loaded",
   "gui.wtmi.settings.addon.raiddens_missing": "Cobblemon Raid Dens: Not installed",
   "gui.wtmi.settings.close": "Close",
-
   "message.wtmi.picnictable.place_fail": "Could not place Picnic Table",
   "message.wtmi.result_slot_full": "Take the finished sandwich from the output slot first!",
   "message.wtmi.missing_bread": "Add bread to craft a sandwich.",
@@ -405,11 +385,13 @@
   "message.wtmi.admin.reloaded": "[WTMI] Datapacks and overrides reloaded and synced to all players.",
   "message.wtmi.admin.reset_done": "[WTMI] All runtime overrides cleared and restored to datapack defaults.",
   "message.wtmi.admin.size_datapack_only": "Humungo/Teensy size ranges are configured in power_settings datapack JSON.",
-
   "entity.minecraft.villager.sandwich_maker": "Dedicated Picnicker",
   "entity.minecraft.villager.sandwich_maker.novice": "Novice Picnicker",
   "entity.minecraft.villager.sandwich_maker.apprentice": "Apprentice Picnicker",
   "entity.minecraft.villager.sandwich_maker.journeyman": "Journeyman Picnicker",
   "entity.minecraft.villager.sandwich_maker.expert": "Expert Picnicker",
-  "entity.minecraft.villager.sandwich_maker.master": "Master Picnicker"
+  "entity.minecraft.villager.sandwich_maker.master": "Master Picnicker",
+  "entity.minecraft.villager.wtmi.sandwich_maker": "Sandwich Maker",
+  "tooltip.wtmi.duration": "Duration: %s",
+  "tooltip.wtmi.disabled": "(Disabled)"
 }

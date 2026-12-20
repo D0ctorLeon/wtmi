@@ -12,6 +12,7 @@ import kotlin.jvm.functions.Function1;
 import net.minecraft.component.ComponentType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
@@ -33,12 +34,16 @@ public final class CobblemonRaidDensCompat {
     private static final String RAID_EVENTS_CLASS = "com.necro.raid.dens.common.events.RaidEvents";
     private static final String MOD_COMPONENTS_CLASS = "com.necro.raid.dens.common.components.ModComponents";
 
-    private static Method getPlayerMethod;
-    private static Method getPouchMethod;
-    private static Method getRewardsMethod;
-    private static Method addRewardMethod;
-    private static ComponentType<?> cachedTypeComponent;
-    private static boolean typeComponentLookedUp = false;
+    private record OpenPouchHandles(
+            Method getPlayer,
+            Method getPouch,
+            Method getRewards,
+            Method addReward
+    ) {}
+
+    private static volatile OpenPouchHandles cachedHandles;
+    private static volatile ComponentType<?> cachedTypeComponent;
+    private static volatile boolean typeComponentLookedUp = false;
 
     private CobblemonRaidDensCompat() {
     }
@@ -90,20 +95,23 @@ public final class CobblemonRaidDensCompat {
             return;
         }
         try {
-            if (getPlayerMethod == null) {
+            OpenPouchHandles handles = cachedHandles;
+            if (handles == null) {
                 Class<?> eventClass = event.getClass();
-                getPlayerMethod = eventClass.getMethod("getPlayer");
-                getPouchMethod = eventClass.getMethod("getPouch");
-                getRewardsMethod = eventClass.getMethod("getRewards");
-                addRewardMethod = eventClass.getMethod("addReward", ItemStack.class);
+                Method getPlayer = eventClass.getMethod("getPlayer");
+                Method getPouch = eventClass.getMethod("getPouch");
+                Method getRewards = eventClass.getMethod("getRewards");
+                Method addReward = eventClass.getMethod("addReward", ItemStack.class);
+                handles = new OpenPouchHandles(getPlayer, getPouch, getRewards, addReward);
+                cachedHandles = handles;
             }
 
-            Object playerObj = getPlayerMethod.invoke(event);
+            Object playerObj = handles.getPlayer().invoke(event);
             if (!(playerObj instanceof ServerPlayerEntity player)) {
                 return;
             }
 
-            Object pouchObj = getPouchMethod.invoke(event);
+            Object pouchObj = handles.getPouch().invoke(event);
             if (!(pouchObj instanceof ItemStack pouch) || pouch.isEmpty()) {
                 return;
             }
@@ -130,7 +138,7 @@ public final class CobblemonRaidDensCompat {
                 return;
             }
 
-            Object rewardsObj = getRewardsMethod.invoke(event);
+            Object rewardsObj = handles.getRewards().invoke(event);
             if (!(rewardsObj instanceof List<?> rawRewards) || rawRewards.isEmpty()) {
                 return;
             }
@@ -141,7 +149,7 @@ public final class CobblemonRaidDensCompat {
             for (int i = 0; i < extraRewards; i++) {
                 ItemStack template = rewards.get(rng.nextInt(poolSize));
                 if (template != null && !template.isEmpty()) {
-                    addRewardMethod.invoke(event, template.copy());
+                    handles.addReward().invoke(event, template.copyWithCount(1));
                 }
             }
         } catch (Throwable t) {
@@ -179,12 +187,16 @@ public final class CobblemonRaidDensCompat {
         }
         typeComponentLookedUp = true;
 
-        // 1. Try public ModComponents.TYPE_COMPONENT field first
+        // 1. Try public ModComponents.TYPE_COMPONENT field first (may be ComponentType or RegistryEntry/Holder)
         try {
             Class<?> modComponents = Class.forName(MOD_COMPONENTS_CLASS);
             Field field = modComponents.getField("TYPE_COMPONENT");
             Object obj = field.get(null);
             if (obj instanceof ComponentType<?> ct) {
+                cachedTypeComponent = ct;
+                return cachedTypeComponent;
+            }
+            if (obj instanceof RegistryEntry<?> re && re.value() instanceof ComponentType<?> ct) {
                 cachedTypeComponent = ct;
                 return cachedTypeComponent;
             }

@@ -1,20 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "[2,)"
-#issueTrackerURL = ""
 license = "All Rights Reserved"
-# A file name (in the root of the mod JAR) containing a logo for display
-logoFile="assets/wtmi/icon.jpg" #optional
+logoFile = "assets/wtmi/icon.png"
+
 [[mods]]
 modId = "wtmi"
 version = "${version}"
-displayName = "WayTooManyIngredients"
+displayName = "Way Too Many Ingredients"
 authors = "D0ctorLeon"
 description = '''
-    New villagers, new trades and new beautiful and useful workstations.
+Brings Pokémon Scarlet & Violet Sandwich Crafting, all 151 Recipes, and Meal Powers natively to Cobblemon.
 '''
-#logoFile = ""
-constructor = "de.zeroskill.wtmi.neoforge.WtmiNeoForge"
-
 
 [[dependencies.wtmi]]
 modId = "neoforge"
@@ -41,6 +37,20 @@ side = "BOTH"
 modId = "cobblemon"
 type = "required"
 versionRange = "[1.8.4,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.wtmi]]
+modId = "cobbreeding"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.wtmi]]
+modId = "cobblemonraiddens"
+type = "optional"
+versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
 

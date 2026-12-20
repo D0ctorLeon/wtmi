@@ -124,19 +124,24 @@ public class SandwichItem extends Item {
             }
         }
 
+        var settings = WtmiDataManager.getEffectivePowerSettings();
         for (CalculatedPower power : powers) {
+            boolean enabled = settings.isPowerEnabled(power.powerType());
             MutableText line = Text.translatable("tooltip.wtmi.power." + power.powerType().id())
-                    .formatted(Formatting.AQUA);
+                    .formatted(enabled ? Formatting.AQUA : Formatting.DARK_GRAY);
             if (power.elementType() != null) {
                 line.append(Text.literal(": ").formatted(Formatting.GRAY))
                         .append(Text.translatable("tooltip.wtmi.element." + power.elementType().id())
-                                .formatted(Formatting.YELLOW));
+                                .formatted(enabled ? Formatting.YELLOW : Formatting.DARK_GRAY));
             }
-            line.append(Text.literal(" Lv. " + power.level()).formatted(Formatting.GREEN));
+            line.append(Text.literal(" Lv. " + power.level()).formatted(enabled ? Formatting.GREEN : Formatting.DARK_GRAY));
+            if (!enabled) {
+                line.append(Text.literal(" ").append(Text.translatable("tooltip.wtmi.disabled")).formatted(Formatting.RED));
+            }
             tooltip.add(line);
         }
 
-        tooltip.add(Text.literal("Duration: " + ActiveMeal.formatDuration(durationTicks)).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.wtmi.duration", ActiveMeal.formatDuration(durationTicks)).formatted(Formatting.GRAY));
         super.appendTooltip(stack, context, tooltip, type);
     }
 

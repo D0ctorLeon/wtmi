@@ -109,6 +109,14 @@ public final class WtmiSettingsMenu {
         return Platform.isModLoaded("cobblemonraiddens") || Platform.isModLoaded("cobblemon_raid_dens");
     }
 
+    /**
+     * Scales buff multipliers by scaling only the bonus delta above 1.0 so scales < 1.0
+     * (e.g. 0.5x, 0.75x) reduce the buff rather than turning it into a <1.0x penalty.
+     */
+    public static double[] scaleMultipliers(double[] base, double scale) {
+        return WtmiSettingsScreenHandler.scaleMultipliers(base, scale);
+    }
+
     public static final class WtmiSettingsScreenHandler extends GenericContainerScreenHandler {
         private final SimpleInventory menuInventory;
         private final ServerPlayerEntity viewer;
@@ -144,12 +152,13 @@ public final class WtmiSettingsMenu {
                     boolean shift = (actionType == SlotActionType.QUICK_MOVE);
                     handleControlClick(sp, slotIndex, rightClick, shift);
                     populateItems();
-                    this.sendContentUpdates();
                 }
+                this.syncState();
                 return;
             }
             // Prevent shift-clicking player items into the admin menu
             if (actionType == SlotActionType.QUICK_MOVE) {
+                this.syncState();
                 return;
             }
             super.onSlotClick(slotIndex, button, actionType, player);
@@ -279,12 +288,12 @@ public final class WtmiSettingsMenu {
         private static double inferCurrentScale(CalcPowerType powerType, PowerSettings base, PowerSettings effective) {
             return switch (powerType) {
                 case ENCOUNTER_POWER -> safeRatio(effective.encounterForceChance(1), base.encounterForceChance(1));
-                case CATCHING_POWER -> safeRatio(effective.catchingMultiplier(1), base.catchingMultiplier(1));
-                case EXP_POINT_POWER -> safeRatio(effective.expPointMultiplier(1), base.expPointMultiplier(1));
+                case CATCHING_POWER -> safeDeltaRatio(effective.catchingMultiplier(1), base.catchingMultiplier(1));
+                case EXP_POINT_POWER -> safeDeltaRatio(effective.expPointMultiplier(1), base.expPointMultiplier(1));
                 case ITEM_DROP_POWER -> safeRatio(effective.itemDropExtraChance(1), base.itemDropExtraChance(1));
                 case SPARKLING_POWER -> safeRatio(effective.sparklingExtraRolls(2), base.sparklingExtraRolls(2));
                 case TITLE_POWER -> safeRatio(effective.titleExtraRolls(2), base.titleExtraRolls(2));
-                case EGG_POWER -> safeRatio(effective.eggHatchSpeedMultiplier(1), base.eggHatchSpeedMultiplier(1));
+                case EGG_POWER -> safeDeltaRatio(effective.eggHatchSpeedMultiplier(1), base.eggHatchSpeedMultiplier(1));
                 case RAID_POWER -> safeRatio(effective.raidExtraRewards(2), base.raidExtraRewards(2));
                 default -> 1.0;
             };
@@ -295,6 +304,14 @@ public final class WtmiSettingsMenu {
                 return 1.0;
             }
             return eff / base;
+        }
+
+        private static double safeDeltaRatio(double eff, double base) {
+            double baseDelta = base - 1.0;
+            if (baseDelta <= 0.0001) {
+                return 1.0;
+            }
+            return Math.max(0.0, eff - 1.0) / baseDelta;
         }
 
         private static void applyPowerScale(CalcPowerType powerType, PowerSettings base, WtmiRuntimeOverrides overrides, double scale) {
@@ -324,10 +341,11 @@ public final class WtmiSettingsMenu {
             return out;
         }
 
-        private static double[] scaleMultipliers(double[] base, double scale) {
+        public static double[] scaleMultipliers(double[] base, double scale) {
             double[] out = new double[3];
             for (int i = 0; i < 3; i++) {
-                out[i] = Math.round(Math.max(0.1, base[i] * scale) * 100.0) / 100.0;
+                double scaled = 1.0 + Math.max(0.0, (base[i] - 1.0) * scale);
+                out[i] = Math.round(scaled * 1000.0) / 1000.0;
             }
             return out;
         }

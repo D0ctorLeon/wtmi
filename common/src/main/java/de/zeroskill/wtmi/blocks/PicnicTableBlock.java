@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import de.zeroskill.wtmi.Wtmi;
 import de.zeroskill.wtmi.blockentities.PicnicTableBlockEntity;
 import de.zeroskill.wtmi.enums.TablePart;
-import de.zeroskill.wtmi.util.TableLimitManager;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.DataComponentTypes;
@@ -152,12 +151,6 @@ public class PicnicTableBlock extends BlockWithEntity {
     @Override
     public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.isOf(newState.getBlock())) {
-            // Decrement limit if broken
-            if (!world.isClient && state.get(PART) == TablePart.LEFT) {
-                if (world.getBlockEntity(pos) instanceof PicnicTableBlockEntity be && be.getOwner() != null) {
-                    TableLimitManager.get((ServerWorld) world).removeTable(be.getOwner());
-                }
-            }
             // Only drop items if this was the LEFT (Main) part
             if (state.get(PART) == TablePart.LEFT) {
                 BlockEntity blockEntity = world.getBlockEntity(pos);
@@ -175,18 +168,22 @@ public class PicnicTableBlock extends BlockWithEntity {
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && player.isCreative()) {
+        if (!world.isClient) {
             TablePart part = state.get(PART);
             Direction facing = state.get(FACING);
-
-            // FIX: Logik analog zu getStateForNeighborUpdate angepasst
             Direction dirToOther = (part == TablePart.LEFT) ? facing.rotateYCounterclockwise() : facing.rotateYClockwise();
-
             BlockPos otherPos = pos.offset(dirToOther);
             BlockState otherState = world.getBlockState(otherPos);
 
             if (otherState.isOf(this) && otherState.get(PART) != part) {
-                world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+                if (player.isCreative()) {
+                    world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+                } else if (part == TablePart.RIGHT) {
+                    // Loot tables only drop on part=left to avoid explosion double-drops,
+                    // so breaking the RIGHT half in Survival explicitly drops the LEFT half cleanly.
+                    Block.dropStacks(otherState, world, otherPos, world.getBlockEntity(otherPos), player, player.getMainHandStack());
+                    world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+                }
             }
         }
         return super.onBreak(world, pos, state, player);
@@ -276,6 +273,6 @@ public class PicnicTableBlock extends BlockWithEntity {
     @Nullable
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new PicnicTableBlockEntity(pos, state);
+        return state.get(PART) == TablePart.LEFT ? new PicnicTableBlockEntity(pos, state) : null;
     }
 }

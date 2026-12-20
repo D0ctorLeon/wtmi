@@ -1,10 +1,14 @@
 package de.zeroskill.wtmi.cobblemon.event;
 
 import com.cobblemon.mod.common.api.Priority;
+import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.drop.DropEntry;
 import com.cobblemon.mod.common.api.drop.DropTable;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
+import com.cobblemon.mod.common.battles.BattleRegistry;
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import de.zeroskill.wtmi.calculator.CalcPowerType;
@@ -16,6 +20,7 @@ import kotlin.ranges.IntRange;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -42,11 +47,25 @@ public final class ItemDropPowerEventHandler {
     }
 
     private static void handleLoot(LootDroppedEvent event) {
-        ServerPlayerEntity player = event.getPlayer();
-        if (player == null) {
+        if (!(event.getEntity() instanceof PokemonEntity pokemonEntity)) {
             return;
         }
-        if (!(event.getEntity() instanceof PokemonEntity pokemonEntity)) {
+        ServerPlayerEntity player = event.getPlayer();
+        if (player == null) {
+            UUID battleId = pokemonEntity.getBattleId();
+            if (battleId != null) {
+                PokemonBattle battle = BattleRegistry.INSTANCE.getBattle(battleId);
+                if (battle != null && battle.isPvW()) {
+                    for (BattleActor actor : battle.getActors()) {
+                        if (actor instanceof PlayerBattleActor pba && pba.getEntity() != null) {
+                            player = pba.getEntity();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (player == null) {
             return;
         }
         Pokemon pokemon = pokemonEntity.getPokemon();
@@ -79,12 +98,16 @@ public final class ItemDropPowerEventHandler {
             return;
         }
 
+        boolean hasSingleQuantityEntry = table.getEntries().stream()
+                .anyMatch(e -> e.getQuantity() <= 1 && e.canDrop(pokemon));
         List<DropEntry> extra = table.getDrops(new IntRange(1, 1), pokemon);
         if (extra.isEmpty()) {
-            // Fallback when all entries in the DropTable have quantity > 1
-            List<DropEntry> fallback = table.getDrops(table.getAmount(), pokemon);
-            if (!fallback.isEmpty()) {
-                event.getDrops().add(fallback.get(0));
+            // Fallback ONLY when no eligible entry has quantity <= 1 (avoid double-rolling rare <100% drops)
+            if (!hasSingleQuantityEntry) {
+                List<DropEntry> fallback = table.getDrops(table.getAmount(), pokemon);
+                if (!fallback.isEmpty()) {
+                    event.getDrops().add(fallback.get(0));
+                }
             }
             return;
         }

@@ -154,6 +154,7 @@ public final class WtmiDataManager {
 
         WtmiDataSnapshot next = result.snapshot().orElseThrow();
         SERVER_SNAPSHOT.set(next);
+        de.zeroskill.wtmi.cobblemon.spawning.WtmiSpawnTypeResolver.clearCache();
         TradeOfferUtil.applySnapshot(next);
         syncToAllPlayers();
 

@@ -131,9 +131,9 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
                 this.previewPanelX = this.x + TABLE_W + PANEL_GAP;
                 this.showPreviewPanel = false;
             } else {
-                // Very small window: collapse recipe book to avoid clipping offscreen
-                this.recipeBookOpen = false;
+                // Narrow window (e.g. GUI Scale 4): keep Recipe Book open as a left-aligned overlay
                 this.x = Math.max(2, (this.width - TABLE_W) / 2);
+                this.recipePanelX = Math.max(4, this.x - 4);
                 this.showPreviewPanel = false;
             }
         } else {
@@ -218,7 +218,6 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
         renderExtraTooltips(context, mouseX, mouseY);
@@ -327,7 +326,7 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
         Text header = Text.translatable("gui.wtmi.preview_title");
         context.drawTextWithShadow(this.textRenderer, header, px + 6, py + 6, 0xFFE8C89E);
 
-        CalculatorResult result = SandwichUtil.calculateFromInventory(this.handler.inventory, this.handler.getViewerCount());
+        CalculatorResult result = SandwichUtil.calculateFromInventory(this.handler.inventory, 1);
         int cursorY = py + 24;
 
         if (!result.isValid()) {

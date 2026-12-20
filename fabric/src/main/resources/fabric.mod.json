@@ -2,16 +2,17 @@
   "schemaVersion": 1,
   "id": "wtmi",
   "version": "${version}",
-  "name": "Way too many Ingredients",
-  "description": "",
+  "name": "Way Too Many Ingredients",
+  "description": "Brings Pokémon Scarlet & Violet Sandwich Crafting, all 151 Recipes, and Meal Powers natively to Cobblemon.",
   "authors": [
     "D0ctorLeon"
   ],
   "contact": {
-    "homepage": ""
+    "homepage": "https://github.com/D0ctorLeon/wtmi",
+    "sources": "https://github.com/D0ctorLeon/wtmi"
   },
   "license": "All-Rights-Reserved",
-  "icon": "assets/wtmi/icon.jpg",
+  "icon": "assets/wtmi/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -33,7 +34,8 @@
     "cobblemon": ">=1.8.4"
   },
   "suggests": {
-    "another-mod": "*"
+    "cobbreeding": "*",
+    "cobblemonraiddens": "*"
   },
   "accessWidener": "wtmi.accesswidener"
 }

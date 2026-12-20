@@ -37,11 +37,6 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
     implementation(libs.bundles.fabric.implementation)
-
-
-    // Include toml4j directly since it's not part of a bundle
-    modApi(libs.toml4j)
-    include(libs.toml4j)
 }
 
 processResources {
