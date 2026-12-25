@@ -160,4 +160,62 @@ class DatapackValidationTest {
         reloaded.clear();
         assertEquals(36000, reloaded.applyTo(base).defaultDurationTicks());
     }
+
+    @Test
+    void foreignNamespaceVillagerTradesAndPowerSettingsAreSafelyIgnored(@TempDir Path tempDir) throws Exception {
+        Path foreignPackData = tempDir.resolve("data");
+
+        // Foreign mod villager_trades with completely unrelated schema (no WTMI fields)
+        Path foreignClericTrades = foreignPackData.resolve("other_villager_mod/villager_trades/cleric_trades.json");
+        Files.createDirectories(foreignClericTrades.getParent());
+        Files.writeString(foreignClericTrades, """
+                {
+                  "profession": "minecraft:cleric",
+                  "offers": [
+                    { "cost": "minecraft:rotten_flesh", "result": "minecraft:emerald" }
+                  ]
+                }
+                """, StandardCharsets.UTF_8);
+
+        // Foreign mod villager_trades that happens to use a "trades" key with non-WTMI elements
+        Path foreignCustomTrades = foreignPackData.resolve("other_villager_mod/villager_trades/farmer_trades.json");
+        Files.writeString(foreignCustomTrades, """
+                {
+                  "trades": [
+                    { "wants": "minecraft:wheat", "gives": "minecraft:emerald" }
+                  ]
+                }
+                """, StandardCharsets.UTF_8);
+
+        // Foreign mod power_settings with unrelated schema
+        Path foreignPowerSettings = foreignPackData.resolve("other_magic_mod/power_settings/mana_rules.json");
+        Files.createDirectories(foreignPowerSettings.getParent());
+        Files.writeString(foreignPowerSettings, """
+                {
+                  "max_mana": 500,
+                  "regen_per_second": 5
+                }
+                """, StandardCharsets.UTF_8);
+
+        WtmiDataLoader.LoadResult result = WtmiDataLoader.loadFromDirectories(List.of(bundledDataRoot(), foreignPackData));
+        assertTrue(result.isSuccess(), () -> "Foreign mod files must not break WTMI reload: " + result.errors());
+        WtmiDataSnapshot snap = result.snapshot().orElseThrow();
+        assertEquals(35, snap.catalog().ingredientsById().size(), "All 35 SV fillings must load");
+        assertEquals(23, snap.catalog().condimentsById().size(), "All 23 SV condiments must load");
+        assertEquals(151, snap.catalog().recipes().size(), "All 151 SV recipes must load");
+        assertEquals(151, snap.catalog().enabledRecipes().size(), "All 151 SV recipes must be enabled");
+    }
+
+    @Test
+    void bundledDefaultSnapshotLoadsAll151RecipesOutOfTheBox() {
+        WtmiDataSnapshot bundled = WtmiDataManager.loadBundledDefaultSnapshot();
+        assertNotNull(bundled, "Bundled classpath default snapshot must load without ResourceManager");
+        assertEquals(35, bundled.catalog().ingredientsById().size(), "Expected 35 bundled fillings");
+        assertEquals(23, bundled.catalog().condimentsById().size(), "Expected 23 bundled condiments");
+        assertEquals(151, bundled.catalog().recipes().size(), "Expected 151 bundled recipes");
+        assertEquals(151, bundled.catalog().enabledRecipes().size(), "Expected 151 enabled bundled recipes");
+
+        // Also verify WtmiDataManager.getCatalog() returns all 151 recipes immediately
+        assertEquals(151, WtmiDataManager.getCatalog().recipes().size());
+    }
 }

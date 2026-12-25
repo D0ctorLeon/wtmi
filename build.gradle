@@ -63,6 +63,12 @@ subprojects {
             url = 'https://thedarkcolour.github.io/KotlinForForge/'
         }
 
+        //TerraformersMC (EMI)
+        maven {
+            name = "TerraformersMC"
+            url = "https://maven.terraformersmc.com/"
+        }
+
     }
 
     dependencies {

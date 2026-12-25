@@ -9,6 +9,7 @@ architectury-plugin = "3.4-SNAPSHOT"
 # Common
 cobblemon = "1.8.4+1.21.1"
 architectury_api = "13.0.8"
+emi = "1.1.24+1.21.1"
 
 # Fabric
 fabric-loader = "0.18.1"
@@ -30,6 +31,7 @@ kotlin = { group = "org.jetbrains.kotlin.jvm", name = "kotlin", version.ref = "k
 # Common
 cobblemon-common = { group = "com.cobblemon", name = "mod", version.ref = "cobblemon" }
 architectury-common = { group = "dev.architectury", name = "architectury", version.ref = "architectury_api" }
+emi-common-api = { group = "dev.emi", name = "emi-xplat-intermediary", version.ref = "emi" }
 
 # Fabric
 fabric-loader = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fabric-loader" }
@@ -37,12 +39,14 @@ fabric-api = { group = "net.fabricmc.fabric-api", name = "fabric-api", version.r
 fabric-kotlin = { group = "net.fabricmc", name = "fabric-language-kotlin", version.ref = "fabric-kotlin" }
 cobblemon-fabric = { group = "com.cobblemon", name = "fabric", version.ref = "cobblemon" }
 architectury-fabric = { group = "dev.architectury", name = "architectury-fabric", version.ref = "architectury_api" }
+emi-fabric-api = { group = "dev.emi", name = "emi-fabric", version.ref = "emi" }
 
 # NeoForge
 neoforge = { group = "net.neoforged", name = "neoforge", version.ref = "neoforge" }
 neo-kotlin-forge = { group = "thedarkcolour", name = "kotlinforforge-neoforge", version.ref = "neo-kotlin-for-forge" }
 cobblemon-neoforge = { group = "com.cobblemon", name = "neoforge", version.ref = "cobblemon" }
 architectury-neoforge = { group = "dev.architectury", name = "architectury-neoforge", version.ref = "architectury_api" }
+emi-neoforge-api = { group = "dev.emi", name = "emi-neoforge", version.ref = "emi" }
 
 [bundles]
 # Common Dependencies (shared across Fabric and NeoForge)

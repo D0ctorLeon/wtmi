@@ -8,6 +8,7 @@ dependencies {
     // Do NOT use other classes from Fabric Loader.
     modImplementation(libs.bundles.common.modimplementation)
     modApi(libs.bundles.common.modapi)
+    modCompileOnly(variantOf(libs.emi.common.api) { classifier("api") })
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

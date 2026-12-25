@@ -37,6 +37,8 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
     implementation(libs.bundles.fabric.implementation)
+
+    modCompileOnly(variantOf(libs.emi.fabric.api) { classifier("api") })
 }
 
 processResources {

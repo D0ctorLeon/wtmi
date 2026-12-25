@@ -21,12 +21,22 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.JarURLConnection;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
 import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Atomic, fail-closed datapack manager for WTMI.
@@ -137,7 +147,9 @@ public final class WtmiDataManager {
             collectFromResourceManager(manager, WtmiDataLoader.DIR_CONDIMENTS, raw.condiments, raw);
             collectFromResourceManager(manager, WtmiDataLoader.DIR_RECIPES, raw.recipes, raw);
             collectFromResourceManager(manager, WtmiDataLoader.DIR_POWER_SETTINGS, raw.powerSettings, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_WTMI_POWER_SETTINGS, raw.powerSettings, raw);
             collectFromResourceManager(manager, WtmiDataLoader.DIR_VILLAGER_TRADES, raw.villagerTrades, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_WTMI_VILLAGER_TRADES, raw.villagerTrades, raw);
         } catch (Exception e) {
             Wtmi.LOGGER.error("[WTMI] Failed reading datapack resources; keeping previous valid snapshot.", e);
             return false;
@@ -219,13 +231,6 @@ public final class WtmiDataManager {
         for (Map.Entry<Identifier, Resource> entry : resources.entrySet()) {
             Identifier id = entry.getKey();
             Resource resource = entry.getValue();
-            String packId = resource.getPackId();
-            if (packId != null && !packId.contains(Wtmi.MOD_ID) && !packId.equals("mod_resources")) {
-                raw.modifiedFromDefault = true;
-            }
-            if (!Wtmi.MOD_ID.equals(id.getNamespace())) {
-                raw.modifiedFromDefault = true;
-            }
             String relPath = id.getPath();
             String prefix = directory + "/";
             if (relPath.startsWith(prefix)) {
@@ -235,10 +240,31 @@ public final class WtmiDataManager {
                 relPath = relPath.substring(0, relPath.length() - ".json".length());
             }
             String canonicalId = id.getNamespace() + ":" + relPath;
+            String content;
             try (InputStream in = resource.getInputStream();
                  BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                target.put(canonicalId, reader.lines().collect(Collectors.joining("\n")));
+                content = reader.lines().collect(Collectors.joining("\n"));
             }
+
+            if (WtmiDataLoader.DIR_VILLAGER_TRADES.equals(directory)
+                    && WtmiDataLoader.isForeignVillagerTradesFile(id.getNamespace(), content)) {
+                Wtmi.LOGGER.debug("[WTMI] Skipping foreign villager_trades resource: {}", id);
+                continue;
+            }
+            if (WtmiDataLoader.DIR_POWER_SETTINGS.equals(directory)
+                    && WtmiDataLoader.isForeignPowerSettingsFile(id.getNamespace(), content)) {
+                Wtmi.LOGGER.debug("[WTMI] Skipping foreign power_settings resource: {}", id);
+                continue;
+            }
+
+            String packId = resource.getPackId();
+            if (packId != null && !packId.contains(Wtmi.MOD_ID) && !packId.equals("mod_resources")) {
+                raw.modifiedFromDefault = true;
+            }
+            if (!Wtmi.MOD_ID.equals(id.getNamespace())) {
+                raw.modifiedFromDefault = true;
+            }
+            target.put(canonicalId, content);
         }
     }
 
@@ -246,8 +272,12 @@ public final class WtmiDataManager {
         if (SERVER_SNAPSHOT.get() != null) {
             return;
         }
-        // Minimal safe fallback snapshot until ResourceManager fires on server start;
-        // real bundled JSONs are always loaded by ResourceManager on world/server start.
+        WtmiDataSnapshot bundled = loadBundledDefaultSnapshot();
+        if (bundled != null) {
+            SERVER_SNAPSHOT.compareAndSet(null, bundled);
+            return;
+        }
+        // Last-resort empty fallback only if bundled classpath data could not be read at all.
         PowerSettings defaults = PowerSettings.scarletVioletDefault();
         SandwichCatalog emptyCatalog = new SandwichCatalog(
                 Collections.emptyMap(),
@@ -256,6 +286,136 @@ public final class WtmiDataManager {
                 defaults.calculatorRules()
         );
         SERVER_SNAPSHOT.compareAndSet(null, new WtmiDataSnapshot(emptyCatalog, defaults, Collections.emptyMap(), false));
+    }
+
+    /**
+     * Loads WTMI's bundled SV default JSONs directly from the classpath (supporting both
+     * unpacked dev/test resource directories and packaged Fabric/NeoForge mod JARs) so the
+     * catalog always contains all 35 fillings, 23 condiments, and 151 recipes immediately
+     * at startup, even before {@link ResourceManager} fires.
+     */
+    public static WtmiDataSnapshot loadBundledDefaultSnapshot() {
+        WtmiDataLoader.RawDatapackInputs raw = new WtmiDataLoader.RawDatapackInputs();
+        raw.modifiedFromDefault = false;
+
+        try {
+            URL anchor = WtmiDataManager.class.getClassLoader().getResource("data/wtmi/power_settings/default.json");
+            if (anchor != null) {
+                if ("jar".equals(anchor.getProtocol())) {
+                    JarURLConnection conn = (JarURLConnection) anchor.openConnection();
+                    try (JarFile jarFile = conn.getJarFile()) {
+                        collectBundledFromJar(jarFile, raw);
+                    }
+                } else {
+                    try {
+                        Path anchorPath = Path.of(anchor.toURI());
+                        Path wtmiDataDir = anchorPath.getParent().getParent();
+                        if (wtmiDataDir != null && Files.isDirectory(wtmiDataDir)) {
+                            collectBundledFromDirectory(wtmiDataDir, raw);
+                        }
+                    } catch (Exception ignored) {
+                        // Fall through to CodeSource fallback below
+                    }
+                }
+            }
+
+            if (raw.recipes.isEmpty()) {
+                CodeSource codeSource = WtmiDataManager.class.getProtectionDomain().getCodeSource();
+                if (codeSource != null && codeSource.getLocation() != null) {
+                    Path loc = Path.of(codeSource.getLocation().toURI());
+                    if (Files.isRegularFile(loc)) {
+                        try (JarFile jarFile = new JarFile(loc.toFile())) {
+                            collectBundledFromJar(jarFile, raw);
+                        }
+                    } else if (Files.isDirectory(loc)) {
+                        Path wtmiDataDir = loc.resolve("data/wtmi");
+                        if (Files.isDirectory(wtmiDataDir)) {
+                            collectBundledFromDirectory(wtmiDataDir, raw);
+                        }
+                    }
+                }
+            }
+
+            if (!raw.ingredients.isEmpty() && !raw.condiments.isEmpty()) {
+                WtmiDataLoader.LoadResult result = WtmiDataLoader.parseAndValidate(raw);
+                if (result.isSuccess()) {
+                    WtmiDataSnapshot snap = result.snapshot().orElseThrow();
+                    Wtmi.LOGGER.info("[WTMI] Initialized bundled default snapshot: {} fillings, {} condiments, {} recipes.",
+                            snap.catalog().ingredientsById().size(),
+                            snap.catalog().condimentsById().size(),
+                            snap.catalog().recipes().size());
+                    return snap;
+                } else {
+                    Wtmi.LOGGER.warn("[WTMI] Bundled default snapshot validation failed: {}", result.errors());
+                }
+            }
+        } catch (IOException | URISyntaxException e) {
+            Wtmi.LOGGER.warn("[WTMI] Could not load bundled default snapshot from classpath: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    private static void collectBundledFromDirectory(Path wtmiDataDir, WtmiDataLoader.RawDatapackInputs raw) throws IOException {
+        collectDirJson(wtmiDataDir.resolve(WtmiDataLoader.DIR_INGREDIENTS), raw.ingredients);
+        collectDirJson(wtmiDataDir.resolve(WtmiDataLoader.DIR_CONDIMENTS), raw.condiments);
+        collectDirJson(wtmiDataDir.resolve(WtmiDataLoader.DIR_RECIPES), raw.recipes);
+        collectDirJson(wtmiDataDir.resolve(WtmiDataLoader.DIR_POWER_SETTINGS), raw.powerSettings);
+        collectDirJson(wtmiDataDir.resolve(WtmiDataLoader.DIR_VILLAGER_TRADES), raw.villagerTrades);
+    }
+
+    private static void collectDirJson(Path dir, Map<String, String> target) throws IOException {
+        if (!Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(dir)) {
+            List<Path> files = walk
+                    .filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".json"))
+                    .sorted()
+                    .toList();
+            for (Path file : files) {
+                String rel = dir.relativize(file).toString().replace('\\', '/');
+                String pathWithoutExt = rel.substring(0, rel.length() - ".json".length());
+                target.put(Wtmi.MOD_ID + ":" + pathWithoutExt, Files.readString(file, StandardCharsets.UTF_8));
+            }
+        }
+    }
+
+    private static void collectBundledFromJar(JarFile jarFile, WtmiDataLoader.RawDatapackInputs raw) throws IOException {
+        final String base = "data/wtmi/";
+        Enumeration<JarEntry> entries = jarFile.entries();
+        while (entries.hasMoreElements()) {
+            JarEntry entry = entries.nextElement();
+            if (entry.isDirectory()) {
+                continue;
+            }
+            String name = entry.getName();
+            if (!name.startsWith(base) || !name.endsWith(".json")) {
+                continue;
+            }
+            String sub = name.substring(base.length());
+            int slash = sub.indexOf('/');
+            if (slash <= 0) {
+                continue;
+            }
+            String dir = sub.substring(0, slash);
+            String rel = sub.substring(slash + 1, sub.length() - ".json".length());
+            Map<String, String> target = switch (dir) {
+                case WtmiDataLoader.DIR_INGREDIENTS -> raw.ingredients;
+                case WtmiDataLoader.DIR_CONDIMENTS -> raw.condiments;
+                case WtmiDataLoader.DIR_RECIPES -> raw.recipes;
+                case WtmiDataLoader.DIR_POWER_SETTINGS -> raw.powerSettings;
+                case WtmiDataLoader.DIR_VILLAGER_TRADES -> raw.villagerTrades;
+                default -> null;
+            };
+            if (target == null) {
+                continue;
+            }
+            try (InputStream in = jarFile.getInputStream(entry);
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                target.put(Wtmi.MOD_ID + ":" + rel, reader.lines().collect(Collectors.joining("\n")));
+            }
+        }
     }
 
     private static Path getOverridesFile() {

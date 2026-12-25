@@ -47,6 +47,8 @@ dependencies {
     implementation(libs.bundles.neoforge.implementation) {
         exclude group: "net.neoforged.fancymodloader", module: "loader"
     }
+
+    modCompileOnly(variantOf(libs.emi.neoforge.api) { classifier("api") })
 }
 
 processResources {

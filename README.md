@@ -4,14 +4,14 @@ WTMI überträgt die Sandwich-Berechnung, alle **151 offiziellen Sandwich-Rezept
 
 ---
 
-## Unterstützte Versionslinien (v1.0.0)
+## Unterstützte Versionslinien (v1.0.1)
 
 Jede Ziel-/Loader-Kombination wird als eigenes geprüftes Artefakt gebaut (keine Universal-JAR):
 
 | Linie | Branch | Version | Minecraft | Cobblemon | Java | Loader |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Modern** | `main` | `1.0.0+1.21.1` | `1.21.1` | `1.8.4` | Java 21 | **Fabric**, **NeoForge** |
-| **Legacy** | `mc-1.20.1-cobblemon-1.5.2` | `1.0.0+1.20.1` | `1.20.1` | `1.5.2` | Java 17 | **Fabric**, **Forge** |
+| **Modern** | `main` | `1.0.1+1.21.1` | `1.21.1` | `1.8.4` | Java 21 | **Fabric**, **NeoForge** |
+| **Legacy** | `mc-1.20.1-cobblemon-1.5.2` | `1.0.1+1.20.1` | `1.20.1` | `1.5.2` | Java 17 | **Fabric**, **Forge** |
 
 ### Optionale Addon-Integrationen (keine Pflichtabhängigkeiten)
 - **Cobbreeding** (`2.4.x` auf `1.21.1` / `1.7.x` auf `1.20.1`): aktiviert **Egg Power** (Schlüpfgeschwindigkeit im Inventar `×1.25 / ×1.50 / ×2.00` + Weideblock/Pasture-Eierzeugungsrate `×5 / ×7 / ×10`).
@@ -37,13 +37,13 @@ Jede Ziel-/Loader-Kombination wird als eigenes geprüftes Artefakt gebaut (keine
 ./gradlew clean test build
 ```
 Erzeugt:
-- `fabric/build/libs/wtmi-fabric-1.0.0+1.21.1.jar`
-- `neoforge/build/libs/wtmi-neoforge-1.0.0+1.21.1.jar`
+- `fabric/build/libs/wtmi-fabric-1.0.1+1.21.1.jar`
+- `neoforge/build/libs/wtmi-neoforge-1.0.1+1.21.1.jar`
 
 ### Legacy-Linie (`mc-1.20.1-cobblemon-1.5.2` — MC 1.20.1 / Cobblemon 1.5.2, Java 17+)
 ```bash
 ./gradlew clean test build
 ```
 Erzeugt:
-- `fabric/build/libs/wtmi-fabric-1.0.0+1.20.1.jar`
-- `forge/build/libs/wtmi-forge-1.0.0+1.20.1.jar`
+- `fabric/build/libs/wtmi-fabric-1.0.1+1.20.1.jar`
+- `forge/build/libs/wtmi-forge-1.0.1+1.20.1.jar`

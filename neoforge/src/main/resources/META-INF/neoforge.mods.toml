@@ -54,5 +54,12 @@ versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies.wtmi]]
+modId = "emi"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
 [[mixins]]
 config = "wtmi.mixins.json"

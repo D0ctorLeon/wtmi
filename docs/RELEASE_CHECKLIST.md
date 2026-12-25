@@ -1,6 +1,6 @@
-# WTMI v1.0.0 — Release & Upload Checklist (Owner: D0ctorLeon)
+# WTMI v1.0.1 — Release & Upload Checklist (Owner: D0ctorLeon)
 
-Kompakte Upload-Checkliste für **Modrinth**, **CurseForge** und **GitHub Releases** für die 4 geprüften Ziel-Artefakte von **Way Too Many Ingredients v1.0.0**.
+Kompakte Upload-Checkliste für **Modrinth**, **CurseForge** und **GitHub Releases** für die 4 geprüften Ziel-Artefakte von **Way Too Many Ingredients v1.0.1**.
 
 ---
 
@@ -8,10 +8,10 @@ Kompakte Upload-Checkliste für **Modrinth**, **CurseForge** und **GitHub Releas
 
 | # | Datei | Version-Tag | Minecraft | Loader | Cobblemon | Java |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `wtmi-fabric-1.0.0+1.21.1.jar` | `1.0.0+1.21.1` | `1.21.1` | Fabric | `1.8.4` | Java 21 |
-| 2 | `wtmi-neoforge-1.0.0+1.21.1.jar` | `1.0.0+1.21.1` | `1.21.1` | NeoForge | `1.8.4` | Java 21 |
-| 3 | `wtmi-fabric-1.0.0+1.20.1.jar` | `1.0.0+1.20.1` | `1.20.1` | Fabric | `1.5.2` | Java 17 |
-| 4 | `wtmi-forge-1.0.0+1.20.1.jar` | `1.0.0+1.20.1` | `1.20.1` | Forge | `1.5.2` | Java 17 |
+| 1 | `wtmi-fabric-1.0.1+1.21.1.jar` | `1.0.1+1.21.1` | `1.21.1` | Fabric | `1.8.4` | Java 21 |
+| 2 | `wtmi-neoforge-1.0.1+1.21.1.jar` | `1.0.1+1.21.1` | `1.21.1` | NeoForge | `1.8.4` | Java 21 |
+| 3 | `wtmi-fabric-1.0.1+1.20.1.jar` | `1.0.1+1.20.1` | `1.20.1` | Fabric | `1.5.2` | Java 17 |
+| 4 | `wtmi-forge-1.0.1+1.20.1.jar` | `1.0.1+1.20.1` | `1.20.1` | Forge | `1.5.2` | Java 17 |
 
 *(Hinweis: Keine Universal-JAR behaupten — jede Ziel-/Loader-Kombination als eigene Datei mit exakt zugeordnetem Loader- und MC-Version-Tag hochladen.)*
 
@@ -69,4 +69,4 @@ Kompakte Upload-Checkliste für **Modrinth**, **CurseForge** und **GitHub Releas
 - [ ] Modrinth- & CurseForge-Metadaten: Environment = **Client & Server** (Required on both).
 - [ ] Abhängigkeiten (Required vs. Optional) pro Datei korrekt verknüpft (insbesondere `Cobblemon Raid Dens` **nicht** auf `1.20.1` verlinken).
 - [ ] `TEST_GROUP_GUIDE.md` an die Testgruppe / Discord verteilt und Feedback-Runde abgewartet.
-- [ ] Git-Tags `v1.0.0+1.21.1` und `v1.0.0+1.20.1` gesetzt und GitHub Release mit Changelog + allen 4 JARs veröffentlicht.
+- [ ] Git-Tags `v1.0.1+1.21.1` und `v1.0.1+1.20.1` gesetzt und GitHub Release mit Changelog + allen 4 JARs veröffentlicht.

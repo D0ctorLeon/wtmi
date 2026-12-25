@@ -393,5 +393,9 @@
   "entity.minecraft.villager.sandwich_maker.master": "Master Picnicker",
   "entity.minecraft.villager.wtmi.sandwich_maker": "Sandwich Maker",
   "tooltip.wtmi.duration": "Duration: %s",
-  "tooltip.wtmi.disabled": "(Disabled)"
+  "tooltip.wtmi.disabled": "(Disabled)",
+  "gui.wtmi.toggle_preview": "Sandwich Preview (%s)",
+  "gui.wtmi.toggle_preview_show": "Click to show",
+  "gui.wtmi.toggle_preview_hide": "Click to hide",
+  "emi.category.wtmi.picnic_table": "Picnic Table"
 }
