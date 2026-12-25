@@ -19,6 +19,9 @@ fabric-kotlin = "1.10.19+kotlin.1.9.23"
 forge = "1.20.1-47.3.0"
 kotlin-for-forge = "4.11.0"
 
+# Optional Compat
+emi = "1.1.24+1.20.1"
+
 [libraries]
 
 # Plugins
@@ -43,6 +46,11 @@ forge = { group = "net.minecraftforge", name = "forge", version.ref = "forge" }
 kotlin-forge = { group = "thedarkcolour", name = "kotlinforforge", version.ref = "kotlin-for-forge" }
 cobblemon-forge = { group = "com.cobblemon", name = "forge", version.ref = "cobblemon" }
 architectury-forge = { group = "dev.architectury", name = "architectury-forge", version.ref = "architectury_api" }
+
+# Optional Compat (EMI API)
+emi-common-api = { group = "dev.emi", name = "emi-xplat-intermediary", version.ref = "emi" }
+emi-fabric-api = { group = "dev.emi", name = "emi-fabric", version.ref = "emi" }
+emi-forge-api = { group = "dev.emi", name = "emi-forge", version.ref = "emi" }
 
 [bundles]
 # Common Dependencies (shared across Fabric and Forge)

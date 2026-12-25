@@ -19,6 +19,9 @@
     ],
     "client": [
       "de.zeroskill.wtmi.fabric.client.WtmiFabricClient"
+    ],
+    "emi": [
+      "de.zeroskill.wtmi.compat.emi.WtmiEmiPlugin"
     ]
   },
   "mixins": [
@@ -33,7 +36,8 @@
     "cobblemon": ">=1.5.2"
   },
   "suggests": {
-    "cobbreeding": "*"
+    "cobbreeding": "*",
+    "emi": "*"
   },
   "accessWidener": "wtmi.accesswidener"
 }

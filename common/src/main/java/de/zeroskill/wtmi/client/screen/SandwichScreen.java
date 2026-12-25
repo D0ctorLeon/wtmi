@@ -46,21 +46,26 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
 
     private static final int TABLE_W = 190;
     private static final int TABLE_H = 192;
-    private static final int RECIPE_PANEL_W = 152;
-    private static final int PREVIEW_PANEL_W = 136;
-    private static final int PANEL_GAP = 4;
+    private static final int RECIPE_PANEL_W = 132;
+    private static final int RECIPE_GAP = 4;
+    private static final int PREVIEW_PANEL_W = 120;
+    private static final int PREVIEW_GAP = 14;
     private static final int ROW_HEIGHT = 18;
     private static final int VISIBLE_ROWS = 7;
 
     private ButtonWidget craftButton;
     private ButtonWidget recipeToggleButton;
+    private ButtonWidget previewToggleButton;
     private TextFieldWidget searchField;
 
     private boolean recipeBookOpen = false;
+    private boolean previewUserEnabled = true;
+    private boolean forcePreviewOverlay = false;
     private boolean showPreviewPanel = true;
     private int recipePanelX;
     private int previewPanelX;
 
+    private SandwichCatalog lastCatalog;
     private String searchQuery = "";
     private List<FixedRecipeDefinition> filteredRecipes = new ArrayList<>();
     private int scrollOffset = 0;
@@ -87,8 +92,22 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
                 this.searchField.setFocused(false);
             }
             recomputeLayout();
-        }).position(0, 0).size(52, 16).build();
+        }).position(0, 0).size(50, 16).build();
         this.addDrawableChild(this.recipeToggleButton);
+
+        this.previewToggleButton = ButtonWidget.builder(Text.literal("i"), button -> {
+            int rightSpace = this.width - (this.x + TABLE_W);
+            boolean fitsNaturally = rightSpace >= PREVIEW_GAP + PREVIEW_PANEL_W + 2;
+            if (fitsNaturally) {
+                this.previewUserEnabled = !this.previewUserEnabled;
+                this.forcePreviewOverlay = false;
+            } else {
+                this.forcePreviewOverlay = !this.forcePreviewOverlay;
+                this.previewUserEnabled = this.forcePreviewOverlay;
+            }
+            recomputeLayout();
+        }).position(0, 0).size(18, 16).build();
+        this.addDrawableChild(this.previewToggleButton);
 
         this.craftButton = ButtonWidget.builder(Text.translatable("gui.wtmi.create_sandwich_button_text"), button -> {
             if (this.handler.canCraft()) {
@@ -113,55 +132,68 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
     }
 
     private void recomputeLayout() {
-        int fullThreeW = RECIPE_PANEL_W + PANEL_GAP + TABLE_W + PANEL_GAP + PREVIEW_PANEL_W;
-        int recipeAndTableW = RECIPE_PANEL_W + PANEL_GAP + TABLE_W;
-        int tableAndPreviewW = TABLE_W + PANEL_GAP + PREVIEW_PANEL_W;
+        // Keep central Picnic Table always centered so slots/cursor never jump and EMI gets symmetric margins
+        this.x = Math.max(2, (this.width - TABLE_W) / 2);
+        this.y = Math.max(4, (this.height - TABLE_H) / 2);
 
-        if (this.recipeBookOpen) {
-            if (this.width >= fullThreeW + 8) {
-                this.recipePanelX = (this.width - fullThreeW) / 2;
-                this.x = this.recipePanelX + RECIPE_PANEL_W + PANEL_GAP;
-                this.previewPanelX = this.x + TABLE_W + PANEL_GAP;
-                this.showPreviewPanel = true;
-            } else if (this.width >= recipeAndTableW + 6) {
-                this.recipePanelX = (this.width - recipeAndTableW) / 2;
-                this.x = this.recipePanelX + RECIPE_PANEL_W + PANEL_GAP;
-                this.previewPanelX = this.x + TABLE_W + PANEL_GAP;
-                this.showPreviewPanel = false;
-            } else {
-                // Narrow window (e.g. GUI Scale 4): render recipe book as clamped overlay instead of forcing closed
-                this.x = Math.max(2, (this.width - TABLE_W) / 2);
-                this.recipePanelX = Math.max(4, this.x - 4);
-                this.showPreviewPanel = false;
-            }
+        this.recipePanelX = Math.max(2, this.x - RECIPE_GAP - RECIPE_PANEL_W);
+
+        int rightSpace = this.width - (this.x + TABLE_W);
+        if (rightSpace >= PREVIEW_GAP + PREVIEW_PANEL_W + 2) {
+            this.forcePreviewOverlay = false;
+            this.previewPanelX = this.x + TABLE_W + PREVIEW_GAP;
+            this.showPreviewPanel = this.previewUserEnabled;
+        } else if (this.forcePreviewOverlay && this.width >= PREVIEW_PANEL_W + 8) {
+            this.previewPanelX = Math.max(4, this.width - PREVIEW_PANEL_W - 4);
+            this.showPreviewPanel = true;
         } else {
-            if (this.width >= tableAndPreviewW + 8) {
-                this.x = (this.width - tableAndPreviewW) / 2;
-                this.previewPanelX = this.x + TABLE_W + PANEL_GAP;
-                this.showPreviewPanel = true;
-            } else {
-                this.x = Math.max(2, (this.width - TABLE_W) / 2);
-                this.showPreviewPanel = false;
-            }
-            this.recipePanelX = Math.max(2, this.x - RECIPE_PANEL_W - PANEL_GAP);
+            this.previewPanelX = this.x + TABLE_W + PREVIEW_GAP;
+            this.showPreviewPanel = false;
         }
 
-        this.y = Math.max(4, (this.height - this.backgroundHeight) / 2);
-
         if (this.recipeToggleButton != null) {
-            this.recipeToggleButton.setPosition(this.x + 130, this.y + 8);
+            this.recipeToggleButton.setPosition(this.x + 112, this.y + 8);
+        }
+        if (this.previewToggleButton != null) {
+            this.previewToggleButton.setPosition(this.x + 164, this.y + 8);
         }
         if (this.craftButton != null) {
             this.craftButton.setPosition(this.x + 130, this.y + 38);
         }
         if (this.searchField != null) {
             this.searchField.setPosition(this.recipePanelX + 6, this.y + 22);
+            this.searchField.setWidth(RECIPE_PANEL_W - 12);
             this.searchField.setVisible(this.recipeBookOpen);
         }
     }
 
+    /**
+     * Exposes active side-panel rectangles ({@code [x, y, width, height]}) for recipe viewer mods (EMI).
+     * Bridges the gap between the Picnic Table and side panels so EMI never places stray columns in the gap.
+     */
+    public List<int[]> getExclusionZones() {
+        List<int[]> zones = new ArrayList<>(2);
+        if (this.recipeBookOpen) {
+            int rx = this.recipePanelX;
+            int rw = Math.max(RECIPE_PANEL_W, this.x - rx);
+            zones.add(new int[]{rx, this.y, rw, TABLE_H});
+        }
+        if (this.showPreviewPanel) {
+            int px = this.x + TABLE_W;
+            int pw = (this.previewPanelX + PREVIEW_PANEL_W) - px;
+            if (pw > 0) {
+                zones.add(new int[]{px, this.y, pw, TABLE_H});
+            } else {
+                zones.add(new int[]{this.previewPanelX, this.y, PREVIEW_PANEL_W, TABLE_H});
+            }
+        }
+        return zones;
+    }
+
     private void refreshFilteredRecipes() {
-        List<FixedRecipeDefinition> all = WtmiDataManager.getCatalog().enabledRecipes();
+        SandwichCatalog catalog = WtmiDataManager.getCatalog();
+        this.lastCatalog = catalog;
+        List<FixedRecipeDefinition> all = catalog.enabledRecipes();
         String query = this.searchQuery.trim().toLowerCase(Locale.ROOT);
         List<FixedRecipeDefinition> out = new ArrayList<>();
         for (FixedRecipeDefinition recipe : all) {
@@ -209,6 +241,9 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
     @Override
     protected void handledScreenTick() {
         super.handledScreenTick();
+        if (WtmiDataManager.getCatalog() != this.lastCatalog) {
+            refreshFilteredRecipes();
+        }
         if (this.craftButton != null) {
             this.craftButton.active = this.handler.canCraft();
         }
@@ -418,6 +453,13 @@ public class SandwichScreen extends HandledScreen<SandwichScreenHandler> {
     }
 
     private void renderExtraTooltips(DrawContext context, int mouseX, int mouseY) {
+        // 0. Preview toggle button tooltip
+        if (this.previewToggleButton != null && this.previewToggleButton.isHovered()) {
+            Text stateText = Text.translatable(this.showPreviewPanel ? "gui.wtmi.toggle_preview.hide" : "gui.wtmi.toggle_preview.show");
+            context.drawTooltip(this.textRenderer, Text.translatable("gui.wtmi.toggle_preview", stateText), mouseX, mouseY);
+            return;
+        }
+
         // 1. Craft button disabled explanation tooltip
         if (this.craftButton != null && this.craftButton.isHovered() && !this.craftButton.active) {
             List<Text> tip = new ArrayList<>();

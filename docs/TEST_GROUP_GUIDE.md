@@ -1,6 +1,6 @@
-# Way Too Many Ingredients (WTMI) v1.0.0 — Testgruppen-Prüfleitfaden
+# Way Too Many Ingredients (WTMI) v1.0.1 — Testgruppen-Prüfleitfaden
 
-Willkommen im **WTMI v1.0.0** Test!  
+Willkommen im **WTMI v1.0.1** Test!  
 **Way Too Many Ingredients** bringt das Sandwich-System und alle 10 Meal Powers aus *Pokémon Scarlet & Violet* so originalgetreu wie möglich nach **Cobblemon** — inklusive aller **151 offiziellen Rezepte**, Picknicktisch in 11 Holzarten, Dorfbewohner-Beruf *Sandwich-Macher*, Datapack-Anpassbarkeit und optionaler Addon-Unterstützung.
 
 Dieser Leitfaden enthält alles, was du zum Testen brauchst: Ziel-Umgebungen, Schnellstart-Befehle, exakte Erwartungswerte für alle 10 Kräfte, Stabilitäts-/Anti-Dupe-Checks und eine kopierbare Feedback-Vorlage für Discord/GitHub.
@@ -9,14 +9,14 @@ Dieser Leitfaden enthält alles, was du zum Testen brauchst: Ziel-Umgebungen, Sc
 
 ## 1. Überblick & Test-Umgebungen (4 Ziel-JARs)
 
-WTMI v1.0.0 wird als **4 separate, geprüfte Artefakte** ausgeliefert (keine Universal-JAR):
+WTMI v1.0.1 wird als **4 separate, geprüfte Artefakte** ausgeliefert (keine Universal-JAR):
 
 | Linie | Minecraft | Cobblemon | Loader | JAR-Datei | Pflicht-Abhängigkeiten |
 | --- | --- | --- | --- | --- | --- |
-| **Modern** | `1.21.1` | `1.8.4` | **Fabric** | `wtmi-fabric-1.0.0+1.21.1.jar` | Fabric API, Architectury API, Cobblemon `1.8.4+1.21.1` |
-| **Modern** | `1.21.1` | `1.8.4` | **NeoForge** | `wtmi-neoforge-1.0.0+1.21.1.jar` | Architectury API, Kotlin for Forge, Cobblemon `1.8.4+1.21.1` |
-| **Legacy** | `1.20.1` | `1.5.2` | **Fabric** | `wtmi-fabric-1.0.0+1.20.1.jar` | Fabric API, Architectury API, Cobblemon `1.5.2+1.20.1` |
-| **Legacy** | `1.20.1` | `1.5.2` | **Forge** | `wtmi-forge-1.0.0+1.20.1.jar` | Architectury API, Kotlin for Forge, Cobblemon `1.5.2+1.20.1` |
+| **Modern** | `1.21.1` | `1.8.4` | **Fabric** | `wtmi-fabric-1.0.1+1.21.1.jar` | Fabric API, Architectury API, Cobblemon `1.8.4+1.21.1` |
+| **Modern** | `1.21.1` | `1.8.4` | **NeoForge** | `wtmi-neoforge-1.0.1+1.21.1.jar` | Architectury API, Kotlin for Forge, Cobblemon `1.8.4+1.21.1` |
+| **Legacy** | `1.20.1` | `1.5.2` | **Fabric** | `wtmi-fabric-1.0.1+1.20.1.jar` | Fabric API, Architectury API, Cobblemon `1.5.2+1.20.1` |
+| **Legacy** | `1.20.1` | `1.5.2` | **Forge** | `wtmi-forge-1.0.1+1.20.1.jar` | Architectury API, Kotlin for Forge, Cobblemon `1.5.2+1.20.1` |
 
 ### Optionale Addons (keine Pflicht — bitte **mit UND ohne** testen!)
 WTMI muss **ohne** diese Addons fehlerfrei starten und spielbar sein. Wenn sie installiert sind, werden die jeweiligen Meal Powers automatisch aktiv:
@@ -166,6 +166,10 @@ Zum schnellen Durchtesten einzelner Kräfte ohne erst ein Sandwich zu bauen (OP/
 
 ## 4. Addon-Kompatibilität, Admin-Menü & Datapacks
 
+- **Native EMI-Integration (optional, keine Pflicht):**
+  - **Kein Überlappen (Exclusion Zones):** Öffne den Picknicktisch mit aktiviertem EMI (linke Favoriten + rechte Item-Suche). EMI weicht dem linken Rezeptbuch und der rechten Sandwich-Vorschau automatisch aus; auch der `[<->]`-Sortierbutton von *Inventory Profiles Next* hat Platz.
+  - **`[i]`-Vorschau-Toggle:** Über den `i`-Button oben rechts am Picknicktisch lässt sich die rechte Vorschau jederzeit ein-/ausklappen.
+  - **Alle 151 Rezepte & `[+]`-Auto-Fill direkt in EMI:** Rechtsklick/`R`/`U` auf Zutaten, Gewürze oder Picknicktische zeigt alle Sandwich-Rezepte inkl. Kräften direkt in EMI; ein Klick auf EMIs `[+]`-Button füllt die Zutaten direkt in den offenen Picknicktisch!
 - **Weitere Cobblemon- & QoL-Mods:** Teste WTMI gerne zusammen mit euren üblichen Server-Mods (z. B. Shiny-Charm-/Outbreak-Addons, Minimap/Spawn-Radar, Claim-Mods, JEI/EMI/REI). Bestehende Modifikatoren anderer Mods müssen erhalten bleiben.
 - **Ingame-Admin-Menü (`/wtmi settings`):**
   - Versuche, Icons aus dem Kisten-Menü zu stehlen: Linksklick, Rechtsklick, **Shift-Klick**, Zahlentasten **`1–9`**, **`F`** (Offhand), **`Q`** (Wegwerfen) und Mittelklick → **kein einziges Item** darf im Inventar oder auf dem Cursor hängen bleiben!
@@ -201,7 +205,7 @@ Bitte gezielt diese kritischen Kantenfälle prüfen:
 Kopiere einfach diesen Block für deinen Testbericht:
 
 ```markdown
-### WTMI v1.0.0 Testbericht
+### WTMI v1.0.1 Testbericht
 - **Linie & Loader:** [ ] 1.21.1 Fabric | [ ] 1.21.1 NeoForge | [ ] 1.20.1 Fabric | [ ] 1.20.1 Forge
 - **Modus:** [ ] Singleplayer | [ ] Dedicated Server (Multiplayer)
 - **Optionale Addons getestet:**

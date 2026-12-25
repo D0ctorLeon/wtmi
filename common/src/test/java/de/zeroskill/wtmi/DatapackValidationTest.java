@@ -160,4 +160,63 @@ class DatapackValidationTest {
         reloaded.clear();
         assertEquals(36000, reloaded.applyTo(base).defaultDurationTicks());
     }
+
+    @Test
+    void foreignModVillagerTradesAndPowerSettingsAreSafelyIgnored(@TempDir Path tempDir) throws Exception {
+        Path foreignData = tempDir.resolve("data");
+
+        // Foreign mod's villager_trades with completely foreign schema (like BigChadGuys Plus mods)
+        Path clericTrades = foreignData.resolve("other_villager_mod/villager_trades/cleric_trades.json");
+        Files.createDirectories(clericTrades.getParent());
+        Files.writeString(clericTrades, """
+                {
+                  "profession": "minecraft:cleric",
+                  "offers": [
+                    { "tier": 1, "want": "minecraft:rotten_flesh", "give": "minecraft:emerald" }
+                  ]
+                }
+                """, StandardCharsets.UTF_8);
+
+        Path masonTrades = foreignData.resolve("another_trade_mod/villager_trades/mason.json");
+        Files.createDirectories(masonTrades.getParent());
+        Files.writeString(masonTrades, """
+                {
+                  "trades": [
+                    { "offer_item": "minecraft:clay_ball", "cost_emeralds": 2 }
+                  ]
+                }
+                """, StandardCharsets.UTF_8);
+
+        Path foreignPowerSettings = foreignData.resolve("other_magic_mod/power_settings/mana_rules.json");
+        Files.createDirectories(foreignPowerSettings.getParent());
+        Files.writeString(foreignPowerSettings, """
+                {
+                  "mana_regen_per_tick": 5,
+                  "max_mana": 200
+                }
+                """, StandardCharsets.UTF_8);
+
+        WtmiDataLoader.LoadResult result = WtmiDataLoader.loadFromDirectories(List.of(bundledDataRoot(), foreignData));
+        assertTrue(result.isSuccess(), () -> "Foreign mod files must not fail WTMI reload: " + result.errors());
+
+        WtmiDataSnapshot snap = result.snapshot().orElseThrow();
+        assertEquals(35, snap.catalog().ingredientsById().size());
+        assertEquals(23, snap.catalog().condimentsById().size());
+        assertEquals(151, snap.catalog().enabledRecipes().size());
+    }
+
+    @Test
+    void defaultSnapshotLoadsAll151RecipesFromBundledClasspathBeforeResourceManager() {
+        WtmiDataLoader.LoadResult bundled = WtmiDataLoader.loadBundledDefaults();
+        assertTrue(bundled.isSuccess(), () -> "Bundled classpath defaults failed: " + bundled.errors());
+        WtmiDataSnapshot bundledSnap = bundled.snapshot().orElseThrow();
+        assertEquals(35, bundledSnap.catalog().ingredientsById().size());
+        assertEquals(23, bundledSnap.catalog().condimentsById().size());
+        assertEquals(151, bundledSnap.catalog().enabledRecipes().size());
+
+        // WtmiDataManager.getCatalog() must also have all 151 recipes out-of-the-box
+        assertEquals(35, WtmiDataManager.getCatalog().ingredientsById().size());
+        assertEquals(23, WtmiDataManager.getCatalog().condimentsById().size());
+        assertEquals(151, WtmiDataManager.getCatalog().enabledRecipes().size());
+    }
 }

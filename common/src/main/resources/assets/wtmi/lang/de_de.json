@@ -398,5 +398,9 @@
   "tooltip.wtmi.duration": "Dauer: %s",
   "tooltip.wtmi.disabled": "(Deaktiviert)",
   "message.wtmi.admin.unsupported_title_1_5_2": "Titel-Kraft kann in Cobblemon 1.5.2 nicht aktiviert werden (Zeichen wurden erst ab Cobblemon 1.7+ hinzugefügt).",
-  "message.wtmi.admin.unsupported_raid_1_5_2": "Raid-Kraft kann in Minecraft 1.20.1 nicht aktiviert werden (Cobblemon Raid Dens ist für 1.20.1 nicht verfügbar)."
+  "message.wtmi.admin.unsupported_raid_1_5_2": "Raid-Kraft kann in Minecraft 1.20.1 nicht aktiviert werden (Cobblemon Raid Dens ist für 1.20.1 nicht verfügbar).",
+  "gui.wtmi.toggle_preview": "Sandwich-Vorschau (%s)",
+  "gui.wtmi.toggle_preview.show": "Anzeigen",
+  "gui.wtmi.toggle_preview.hide": "Ausblenden",
+  "emi.category.wtmi.picnic_table": "Picknicktisch"
 }

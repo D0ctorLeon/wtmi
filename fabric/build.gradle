@@ -32,6 +32,7 @@ dependencies {
     modApi(libs.bundles.fabric.modapi)
 
     modApi(libs.bundles.fabric.modimplementation)
+    modCompileOnly(libs.emi.fabric.api) { artifact { classifier = 'api' } }
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')

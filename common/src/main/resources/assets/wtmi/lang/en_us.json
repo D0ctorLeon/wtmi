@@ -398,5 +398,9 @@
   "tooltip.wtmi.duration": "Duration: %s",
   "tooltip.wtmi.disabled": "(Disabled)",
   "message.wtmi.admin.unsupported_title_1_5_2": "Title Power cannot be enabled on Cobblemon 1.5.2 (Marks were added in Cobblemon 1.7+).",
-  "message.wtmi.admin.unsupported_raid_1_5_2": "Raid Power cannot be enabled on Minecraft 1.20.1 (Cobblemon Raid Dens is not available on 1.20.1)."
+  "message.wtmi.admin.unsupported_raid_1_5_2": "Raid Power cannot be enabled on Minecraft 1.20.1 (Cobblemon Raid Dens is not available on 1.20.1).",
+  "gui.wtmi.toggle_preview": "Sandwich Preview (%s)",
+  "gui.wtmi.toggle_preview.show": "Show",
+  "gui.wtmi.toggle_preview.hide": "Hide",
+  "emi.category.wtmi.picnic_table": "Picnic Table"
 }

@@ -132,11 +132,13 @@ public final class WtmiDataManager {
     public static boolean reloadFromResourceManager(ResourceManager manager) {
         WtmiDataLoader.RawDatapackInputs raw = new WtmiDataLoader.RawDatapackInputs();
         try {
-            collectFromResourceManager(manager, WtmiDataLoader.DIR_INGREDIENTS, raw.ingredients, raw);
-            collectFromResourceManager(manager, WtmiDataLoader.DIR_CONDIMENTS, raw.condiments, raw);
-            collectFromResourceManager(manager, WtmiDataLoader.DIR_RECIPES, raw.recipes, raw);
-            collectFromResourceManager(manager, WtmiDataLoader.DIR_POWER_SETTINGS, raw.powerSettings, raw);
-            collectFromResourceManager(manager, WtmiDataLoader.DIR_VILLAGER_TRADES, raw.villagerTrades, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_INGREDIENTS, raw.ingredients, null, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_CONDIMENTS, raw.condiments, null, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_RECIPES, raw.recipes, null, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_POWER_SETTINGS, raw.powerSettings, null, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_WTMI_POWER_SETTINGS, raw.powerSettings, raw.strictPowerSettingsIds, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_VILLAGER_TRADES, raw.villagerTrades, null, raw);
+            collectFromResourceManager(manager, WtmiDataLoader.DIR_WTMI_VILLAGER_TRADES, raw.villagerTrades, raw.strictVillagerTradeIds, raw);
         } catch (Exception e) {
             Wtmi.LOGGER.error("[WTMI] Failed reading datapack resources; keeping previous valid snapshot.", e);
             return false;
@@ -212,19 +214,13 @@ public final class WtmiDataManager {
             ResourceManager manager,
             String directory,
             Map<String, String> target,
+            java.util.Set<String> strictIds,
             WtmiDataLoader.RawDatapackInputs raw
     ) throws IOException {
         Map<Identifier, Resource> resources = manager.findResources(directory, id -> id.getPath().endsWith(".json"));
         for (Map.Entry<Identifier, Resource> entry : resources.entrySet()) {
             Identifier id = entry.getKey();
             Resource resource = entry.getValue();
-            String packId = resource.getResourcePackName();
-            if (packId != null && !packId.contains(Wtmi.MOD_ID) && !packId.equals("mod_resources")) {
-                raw.modifiedFromDefault = true;
-            }
-            if (!Wtmi.MOD_ID.equals(id.getNamespace())) {
-                raw.modifiedFromDefault = true;
-            }
             String relPath = id.getPath();
             String prefix = directory + "/";
             if (relPath.startsWith(prefix)) {
@@ -234,10 +230,53 @@ public final class WtmiDataManager {
                 relPath = relPath.substring(0, relPath.length() - ".json".length());
             }
             String canonicalId = id.getNamespace() + ":" + relPath;
+            String content;
             try (InputStream in = resource.getInputStream();
                  BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                target.put(canonicalId, reader.lines().collect(Collectors.joining("\n")));
+                content = reader.lines().collect(Collectors.joining("\n"));
             }
+
+            // Skip foreign-namespace files in generic shared directories (e.g. other mods' villager_trades/)
+            if (strictIds == null && !Wtmi.MOD_ID.equals(id.getNamespace())
+                    && (WtmiDataLoader.DIR_VILLAGER_TRADES.equals(directory)
+                    || WtmiDataLoader.DIR_POWER_SETTINGS.equals(directory))) {
+                if (isForeignGenericSchema(directory, id.getNamespace(), content)) {
+                    Wtmi.LOGGER.debug("[WTMI] Skipping foreign-namespace {} resource '{}'.", directory, id);
+                    continue;
+                }
+            }
+
+            String packId = resource.getResourcePackName();
+            if (packId != null && !packId.contains(Wtmi.MOD_ID) && !packId.equals("mod_resources")) {
+                raw.modifiedFromDefault = true;
+            }
+            if (!Wtmi.MOD_ID.equals(id.getNamespace())) {
+                raw.modifiedFromDefault = true;
+            }
+            target.put(canonicalId, content);
+            if (strictIds != null) {
+                strictIds.add(canonicalId);
+            }
+        }
+    }
+
+    private static boolean isForeignGenericSchema(String directory, String namespace, String content) {
+        try {
+            com.google.gson.JsonElement el = com.google.gson.JsonParser.parseString(content);
+            if (!el.isJsonObject()) {
+                return true;
+            }
+            com.google.gson.JsonObject obj = el.getAsJsonObject();
+            if (WtmiDataLoader.DIR_VILLAGER_TRADES.equals(directory)) {
+                return !WtmiDataLoader.isCompatibleVillagerTradeFile(namespace, obj);
+            }
+            if (WtmiDataLoader.DIR_POWER_SETTINGS.equals(directory)) {
+                return !WtmiDataLoader.isCompatiblePowerSettingsFile(namespace, obj);
+            }
+            return false;
+        } catch (Exception ignored) {
+            // Let parseAndValidate report malformed JSON syntax errors
+            return false;
         }
     }
 
@@ -245,8 +284,19 @@ public final class WtmiDataManager {
         if (SERVER_SNAPSHOT.get() != null) {
             return;
         }
-        // Minimal safe fallback snapshot until ResourceManager fires on server start;
-        // real bundled JSONs are always loaded by ResourceManager on world/server start.
+        WtmiDataLoader.LoadResult bundled = WtmiDataLoader.loadBundledDefaults();
+        if (bundled.isSuccess()) {
+            WtmiDataSnapshot snap = bundled.snapshot().orElseThrow();
+            if (SERVER_SNAPSHOT.compareAndSet(null, snap)) {
+                Wtmi.LOGGER.info("[WTMI] Loaded bundled SV default snapshot ({} fillings, {} condiments, {} recipes).",
+                        snap.catalog().ingredientsById().size(),
+                        snap.catalog().condimentsById().size(),
+                        snap.catalog().recipes().size());
+            }
+            return;
+        }
+        Wtmi.LOGGER.warn("[WTMI] Could not load bundled classpath defaults ({}); falling back to empty catalog until ResourceManager reload.",
+                bundled.errors());
         PowerSettings defaults = PowerSettings.scarletVioletDefault();
         SandwichCatalog emptyCatalog = new SandwichCatalog(
                 Collections.emptyMap(),

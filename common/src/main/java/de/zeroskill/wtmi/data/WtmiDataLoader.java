@@ -16,18 +16,32 @@ import de.zeroskill.wtmi.calculator.FixedRecipeDefinition;
 import de.zeroskill.wtmi.calculator.IngredientDefinition;
 import de.zeroskill.wtmi.calculator.SandwichCatalog;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.JarURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -36,6 +50,7 @@ import java.util.stream.Stream;
  * and no partial snapshot is produced.
  */
 public final class WtmiDataLoader {
+    private static final Logger LOGGER = LoggerFactory.getLogger("WayTooManyIngredients");
     private static final Gson GSON = new GsonBuilder().create();
     private static final Pattern NAMESPACED_ID = Pattern.compile("^[a-z0-9_.-]+:[a-z0-9_./-]+$");
     private static final Pattern TAG_ID = Pattern.compile("^#?[a-z0-9_.-]+:[a-z0-9_./-]+$");
@@ -45,6 +60,27 @@ public final class WtmiDataLoader {
     public static final String DIR_RECIPES = "sandwich_recipes";
     public static final String DIR_POWER_SETTINGS = "power_settings";
     public static final String DIR_VILLAGER_TRADES = "villager_trades";
+    public static final String DIR_WTMI_POWER_SETTINGS = "wtmi/power_settings";
+    public static final String DIR_WTMI_VILLAGER_TRADES = "wtmi/villager_trades";
+
+    private static final Set<String> KNOWN_POWER_SETTINGS_KEYS = Set.of(
+            "default_duration_ticks",
+            "lifecycle",
+            "enabled_powers",
+            "powers",
+            "calculator",
+            "calculator_rules",
+            "encounter",
+            "catching",
+            "exp_point",
+            "item_drop",
+            "sparkling",
+            "humungo",
+            "teensy",
+            "title",
+            "egg",
+            "raid"
+    );
 
     private WtmiDataLoader() {
     }
@@ -108,7 +144,80 @@ public final class WtmiDataLoader {
         public final Map<String, String> recipes = new LinkedHashMap<>();
         public final Map<String, String> powerSettings = new LinkedHashMap<>();
         public final Map<String, String> villagerTrades = new LinkedHashMap<>();
+        /** Resource IDs loaded from canonical {@code wtmi/*} paths (always strictly validated). */
+        public final Set<String> strictPowerSettingsIds = new HashSet<>();
+        public final Set<String> strictVillagerTradeIds = new HashSet<>();
         public boolean modifiedFromDefault = false;
+    }
+
+    /**
+     * Loads WTMI's bundled Scarlet/Violet default data directly from the mod's classpath
+     * (supports both unpacked dev directories, Fabric JARs, and Forge ModLauncher union filesystems).
+     */
+    public static LoadResult loadBundledDefaults() {
+        URL marker = WtmiDataLoader.class.getResource("/data/wtmi/power_settings/default.json");
+        if (marker == null) {
+            return LoadResult.failure(List.of(new ValidationError(
+                    "classpath:/data/wtmi",
+                    "Bundled default datapack marker /data/wtmi/power_settings/default.json not found on classpath"
+            )));
+        }
+        try {
+            if ("jar".equals(marker.getProtocol())) {
+                return loadBundledDefaultsFromJar(marker);
+            }
+            Path markerPath = Path.of(marker.toURI());
+            Path dataRoot = markerPath.getParent().getParent().getParent();
+            return loadFromDirectories(List.of(dataRoot));
+        } catch (Exception e) {
+            return LoadResult.failure(List.of(new ValidationError(
+                    marker.toString(),
+                    "Failed to load bundled classpath defaults: " + e.getMessage()
+            )));
+        }
+    }
+
+    private static LoadResult loadBundledDefaultsFromJar(URL markerUrl) throws IOException {
+        RawDatapackInputs raw = new RawDatapackInputs();
+        raw.modifiedFromDefault = false;
+        JarURLConnection conn = (JarURLConnection) markerUrl.openConnection();
+        JarFile jarFile = conn.getJarFile();
+        Enumeration<JarEntry> entries = jarFile.entries();
+        while (entries.hasMoreElements()) {
+            JarEntry entry = entries.nextElement();
+            if (entry.isDirectory()) {
+                continue;
+            }
+            String name = entry.getName();
+            if (!name.startsWith("data/wtmi/") || !name.endsWith(".json")) {
+                continue;
+            }
+            String sub = name.substring("data/wtmi/".length());
+            int slash = sub.indexOf('/');
+            if (slash <= 0) {
+                continue;
+            }
+            String dir = sub.substring(0, slash);
+            String pathWithoutExt = sub.substring(slash + 1, sub.length() - ".json".length());
+            String resId = "wtmi:" + pathWithoutExt;
+
+            Map<String, String> target = switch (dir) {
+                case DIR_INGREDIENTS -> raw.ingredients;
+                case DIR_CONDIMENTS -> raw.condiments;
+                case DIR_RECIPES -> raw.recipes;
+                case DIR_POWER_SETTINGS -> raw.powerSettings;
+                case DIR_VILLAGER_TRADES -> raw.villagerTrades;
+                default -> null;
+            };
+            if (target == null) {
+                continue;
+            }
+            try (InputStream in = jarFile.getInputStream(entry);
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                target.put(resId, reader.lines().collect(Collectors.joining("\n")));
+            }
+        }
+        return parseAndValidate(raw);
     }
 
     /**
@@ -129,11 +238,13 @@ public final class WtmiDataLoader {
                 List<Path> sortedNamespaces = namespaces.filter(Files::isDirectory).sorted().toList();
                 for (Path nsDir : sortedNamespaces) {
                     String namespace = nsDir.getFileName().toString();
-                    collectCategory(nsDir.resolve(DIR_INGREDIENTS), namespace, raw.ingredients, ioErrors);
-                    collectCategory(nsDir.resolve(DIR_CONDIMENTS), namespace, raw.condiments, ioErrors);
-                    collectCategory(nsDir.resolve(DIR_RECIPES), namespace, raw.recipes, ioErrors);
-                    collectCategory(nsDir.resolve(DIR_POWER_SETTINGS), namespace, raw.powerSettings, ioErrors);
-                    collectCategory(nsDir.resolve(DIR_VILLAGER_TRADES), namespace, raw.villagerTrades, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_INGREDIENTS), namespace, raw.ingredients, null, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_CONDIMENTS), namespace, raw.condiments, null, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_RECIPES), namespace, raw.recipes, null, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_POWER_SETTINGS), namespace, raw.powerSettings, null, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_WTMI_POWER_SETTINGS), namespace, raw.powerSettings, raw.strictPowerSettingsIds, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_VILLAGER_TRADES), namespace, raw.villagerTrades, null, ioErrors);
+                    collectCategory(nsDir.resolve(DIR_WTMI_VILLAGER_TRADES), namespace, raw.villagerTrades, raw.strictVillagerTradeIds, ioErrors);
                 }
             } catch (IOException e) {
                 ioErrors.add(new ValidationError(dataRoot.toString(), "Failed to scan datapack root: " + e.getMessage()));
@@ -146,7 +257,13 @@ public final class WtmiDataLoader {
         return parseAndValidate(raw);
     }
 
-    private static void collectCategory(Path dir, String namespace, Map<String, String> target, List<ValidationError> errors) {
+    private static void collectCategory(
+            Path dir,
+            String namespace,
+            Map<String, String> target,
+            Set<String> strictIds,
+            List<ValidationError> errors
+    ) {
         if (!Files.isDirectory(dir)) {
             return;
         }
@@ -162,6 +279,9 @@ public final class WtmiDataLoader {
                 String resourceId = namespace + ":" + pathWithoutExt;
                 try {
                     target.put(resourceId, Files.readString(file, StandardCharsets.UTF_8));
+                    if (strictIds != null) {
+                        strictIds.add(resourceId);
+                    }
                 } catch (IOException e) {
                     errors.add(new ValidationError(file.toString(), "Failed to read file: " + e.getMessage()));
                 }
@@ -169,6 +289,58 @@ public final class WtmiDataLoader {
         } catch (IOException e) {
             errors.add(new ValidationError(dir.toString(), "Failed to walk directory: " + e.getMessage()));
         }
+    }
+
+    /**
+     * Checks whether a JSON object found in a generic {@code villager_trades/} directory under a
+     * non-{@code wtmi} namespace matches WTMI's trade file schema. Foreign mod trade files
+     * (e.g. from other villager mods in modpacks) are skipped rather than failing WTMI's reload.
+     */
+    public static boolean isCompatibleVillagerTradeFile(String namespace, JsonObject obj) {
+        if ("wtmi".equals(namespace)) {
+            return true;
+        }
+        if (obj.has("profession") && obj.get("profession").isJsonPrimitive()) {
+            if (!"wtmi:sandwich_maker".equals(obj.get("profession").getAsString())) {
+                return false;
+            }
+        }
+        if (!obj.has("trades") || !obj.get("trades").isJsonArray()) {
+            return false;
+        }
+        JsonArray arr = obj.getAsJsonArray("trades");
+        if (!arr.isEmpty()) {
+            JsonElement first = arr.get(0);
+            if (!first.isJsonObject()) {
+                return false;
+            }
+            JsonObject t = first.getAsJsonObject();
+            if (!t.has("id") && !t.has("buy") && !t.has("buy_a") && !t.has("sell") && !t.has("enabled")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Checks whether a JSON object found in a generic {@code power_settings/} directory under a
+     * non-{@code wtmi} namespace contains at least one recognized WTMI power settings key.
+     */
+    public static boolean isCompatiblePowerSettingsFile(String namespace, JsonObject obj) {
+        if ("wtmi".equals(namespace)) {
+            return true;
+        }
+        for (String key : obj.keySet()) {
+            if (KNOWN_POWER_SETTINGS_KEYS.contains(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String extractNamespace(String resId) {
+        int colon = resId.indexOf(':');
+        return colon > 0 ? resId.substring(0, colon) : "";
     }
 
     public static LoadResult parseAndValidate(RawDatapackInputs raw) {
@@ -234,8 +406,22 @@ public final class WtmiDataLoader {
             }
             for (String resId : keys) {
                 String path = DIR_POWER_SETTINGS + "/" + resId;
+                String namespace = extractNamespace(resId);
+                boolean strict = "wtmi".equals(namespace) || raw.strictPowerSettingsIds.contains(resId);
                 try {
-                    JsonObject obj = parseObject(raw.powerSettings.get(resId));
+                    JsonElement parsedEl = JsonParser.parseString(raw.powerSettings.get(resId));
+                    if (!parsedEl.isJsonObject()) {
+                        if (!strict) {
+                            LOGGER.debug("[WTMI] Skipping foreign non-object JSON in {}: {}", DIR_POWER_SETTINGS, resId);
+                            continue;
+                        }
+                        throw new IllegalArgumentException("Expected JSON object");
+                    }
+                    JsonObject obj = parsedEl.getAsJsonObject();
+                    if (!strict && !isCompatiblePowerSettingsFile(namespace, obj)) {
+                        LOGGER.debug("[WTMI] Skipping foreign-namespace {} file '{}' (no WTMI power_settings keys).", DIR_POWER_SETTINGS, resId);
+                        continue;
+                    }
                     powerSettings = parsePowerSettings(obj, powerSettings);
                 } catch (Exception e) {
                     errors.add(new ValidationError(path, e.getMessage()));
@@ -271,8 +457,22 @@ public final class WtmiDataLoader {
         }
         for (String resId : tradeFileKeys) {
             String path = DIR_VILLAGER_TRADES + "/" + resId;
+            String namespace = extractNamespace(resId);
+            boolean strict = "wtmi".equals(namespace) || raw.strictVillagerTradeIds.contains(resId);
             try {
-                JsonObject obj = parseObject(raw.villagerTrades.get(resId));
+                JsonElement parsedEl = JsonParser.parseString(raw.villagerTrades.get(resId));
+                if (!parsedEl.isJsonObject()) {
+                    if (!strict) {
+                        LOGGER.debug("[WTMI] Skipping foreign non-object JSON in {}: {}", DIR_VILLAGER_TRADES, resId);
+                        continue;
+                    }
+                    throw new IllegalArgumentException("Expected JSON object");
+                }
+                JsonObject obj = parsedEl.getAsJsonObject();
+                if (!strict && !isCompatibleVillagerTradeFile(namespace, obj)) {
+                    LOGGER.debug("[WTMI] Skipping foreign-namespace {} file '{}' (non-WTMI schema).", DIR_VILLAGER_TRADES, resId);
+                    continue;
+                }
                 List<VillagerTradeDefinition> parsed = parseTradeFile(resId, obj);
                 for (VillagerTradeDefinition trade : parsed) {
                     tradesById.put(trade.id(), trade);

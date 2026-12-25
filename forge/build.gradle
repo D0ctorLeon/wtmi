@@ -50,6 +50,7 @@ dependencies {
     forge(libs.forge)
 
     modImplementation(libs.bundles.forge.modImplementation)
+    modCompileOnly(libs.emi.forge.api) { artifact { classifier = 'api' } }
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
